@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Citlali: Run (Simulator)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "powershell -NoProfile -File tools/run.ps1",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Citlali: Debug (Lua)",
+      "type": "playdate",
+      "request": "launch",
+      "preLaunchTask": "Playdate: Build"
+    }
+  ]
+}

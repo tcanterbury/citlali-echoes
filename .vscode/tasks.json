@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Citlali: Build (pdc)",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-NoProfile", "-File", "${workspaceFolder}/tools/run.ps1", "-NoRun"],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Citlali: Build and Run (Simulator)",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-NoProfile", "-File", "${workspaceFolder}/tools/run.ps1"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Citlali: Regenerate room + art",
+      "type": "shell",
+      "command": "python tools/slice_art.py; python tools/slice_kenney.py; python tools/gen_room.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "Playdate: Build",
+      "type": "pdc",
+      "problemMatcher": ["$pdc-lua", "$pdc-external"]
+    }
+  ]
+}

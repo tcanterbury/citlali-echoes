@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Citlali — Playdate Dev Quickstart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--dark:#312f28;--light:#b1aea7;--paper:#e9e5d8;--marigold:#f2a516;--rosa:#d6336c;--teal:#1c9c8f;--azul:#2f6fb5;--verde:#6aa84f;--card:#3d3a31;--line:#59554a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--dark);color:var(--paper);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+  header{padding:40px 24px 28px;text-align:center;border-bottom:3px solid var(--marigold);position:relative}
+  .banner{position:absolute;top:0;left:0;right:0;height:22px;display:flex;overflow:hidden}
+  .banner i{flex:1;min-width:22px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+  h1{margin:6px 0 0;letter-spacing:.08em} h1 span{color:var(--marigold)}
+  .sub{color:var(--light)}
+  main{max-width:960px;margin:0 auto;padding:10px 20px 70px}
+  h2{border-left:8px solid var(--marigold);padding-left:12px;margin-top:40px}
+  .note{background:var(--card);border-left:4px solid var(--teal);padding:10px 14px;border-radius:4px;margin:12px 0}
+  .warn{border-left-color:var(--rosa)}
+  .ok{color:var(--verde);font-weight:700}
+  code,pre{font-family:Consolas,monospace}
+  code{background:#26241e;padding:1px 6px;border-radius:4px;color:#f6d58a}
+  .cmd{display:flex;align-items:center;gap:10px;background:#26241e;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}
+  .cmd code{flex:1;background:none;padding:0;font-size:.95rem;color:#f6d58a;white-space:pre-wrap}
+  button{background:var(--marigold);border:0;color:#1d1b16;font-weight:700;padding:5px 12px;border-radius:6px;cursor:pointer}
+  .flow{display:flex;flex-wrap:wrap;margin:18px 0}
+  .step{flex:1 1 170px;min-width:170px;background:var(--card);border:2px solid var(--c);border-radius:10px;padding:12px;position:relative;margin:0 24px 18px 0}
+  .step:not(:last-child)::after{content:"▶";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--c)}
+  .step b.n{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--c);color:#111;margin-right:6px}
+  .step small{display:block;color:var(--light)}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.93rem}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+  th{background:#26241e;color:var(--marigold)}
+  pre{background:#26241e;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;color:#f6d58a}
+  .dev{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;margin:20px 0}
+  .pd{width:150px;background:#f2c200;border-radius:18px;padding:10px;box-shadow:0 5px 0 #8a6d00;position:relative}
+  .pd .scr{height:90px;background:var(--light);border:3px solid #222;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--dark);font-weight:700;text-align:center}
+  .pd .dp{position:absolute;left:14px;bottom:12px;width:30px;height:30px;background:#222;border-radius:6px;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
+  .pd .ab{position:absolute;right:12px;bottom:14px;display:flex;gap:6px}.pd .ab i{width:16px;height:16px;border-radius:50%;background:#7a1f33}
+  .pd .cr{position:absolute;right:-14px;top:30px;width:14px;height:34px;background:#222;border-radius:0 8px 8px 0}
+  .pd .lk{position:absolute;top:-6px;left:22px;width:30px;height:6px;background:#888;border-radius:3px 3px 0 0}
+  .cable{align-self:center;color:var(--marigold);font-size:2rem}
+  .pc{width:200px;background:#26241e;border:3px solid var(--light);border-radius:8px;padding:8px;font-size:.78rem}
+  .pc .bar{background:var(--line);padding:2px 6px;border-radius:3px;margin-bottom:6px}
+  .pc .menu{background:#3d3a31;border:1px solid var(--marigold);padding:4px 6px;margin-top:4px;color:var(--marigold);font-weight:700}
+  footer{text-align:center;color:var(--light);padding:26px;border-top:1px solid var(--line);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="banner" id="banner"></div>
+  <h1><span>★</span> Playdate Dev Quickstart</h1>
+  <div class="sub">Citlali • connect, build, play • SDK 3.1.2 on this PC</div>
+</header>
+<main>
+
+<div class="note"><span class="ok">✔ Verified on this PC:</span> SDK <b>3.1.2</b> in <code>C:\PlaydateSDK</code>, <code>PLAYDATE_SDK_PATH</code> set, <code>pdc.exe</code> and <code>PlaydateSimulator.exe</code> on PATH, VS Code with the sumneko Lua extension. Source of truth: <code>DEV_QUICKSTART.md</code>.</div>
+
+<h2>1 · The 30-second loop</h2>
+<div class="flow">
+  <div class="step" style="--c:var(--azul)"><b class="n">1</b><b>Edit</b><small>.lua files in <code>source/</code></small></div>
+  <div class="step" style="--c:var(--marigold)"><b class="n">2</b><b>Compile</b><small><code>pdc source Citlali.pdx</code></small></div>
+  <div class="step" style="--c:var(--teal)"><b class="n">3</b><b>Simulator</b><small><code>PlaydateSimulator Citlali.pdx</code></small></div>
+  <div class="step" style="--c:var(--rosa)"><b class="n">4</b><b>Device</b><small>Device ▸ Upload Game to Device</small></div>
+</div>
+<div class="cmd"><code>pdc source Citlali.pdx</code><button data-c="pdc source Citlali.pdx">Copy</button></div>
+<div class="cmd"><code>PlaydateSimulator Citlali.pdx</code><button data-c="PlaydateSimulator Citlali.pdx">Copy</button></div>
+<table>
+  <tr><th>pdc flag</th><th>What it does</th></tr>
+  <tr><td><code>-s</code></td><td>Strip debug symbols (release builds)</td></tr>
+  <tr><td><code>-u</code></td><td>Don’t compress output</td></tr>
+  <tr><td><code>-v</code> / <code>-q</code></td><td>Verbose / quiet</td></tr>
+  <tr><td><code>-k</code></td><td>Skip unrecognized files instead of copying them into the .pdx (keeps stray <code>.ldtk</code> files out)</td></tr>
+  <tr><td><code>-I &lt;path&gt;</code></td><td>Extra import path</td></tr>
+</table>
+<p style="color:var(--light);font-size:.9rem">Note: <code>pdc --help</code> isn’t a flag. Run <code>pdc</code> with no valid args to see usage.</p>
+
+<h2>2 · Connect the real Playdate</h2>
+<div class="dev">
+  <div class="pd"><div class="lk"></div><div class="scr">CITLALI<br>running…</div><div class="dp"></div><div class="ab"><i></i><i></i></div><div class="cr"></div><div style="height:48px"></div></div>
+  <div class="cable">⇄<div style="font-size:.7rem;color:var(--light)">USB-C</div></div>
+  <div class="pc"><div class="bar">Playdate Simulator</div><div style="height:30px;background:var(--light);color:var(--dark);text-align:center;line-height:30px;font-weight:700">game</div>
+    <div class="menu">Device ▸ Upload Game to Device</div></div>
+</div>
+<div class="flow">
+  <div class="step" style="--c:var(--marigold)"><b class="n">1</b>Plug in the <b>USB-C</b> cable</div>
+  <div class="step" style="--c:var(--teal)"><b class="n">2</b>Press the metal <b>Lock / Unlock</b> button on top so it’s powered and unlocked</div>
+  <div class="step" style="--c:var(--azul)"><b class="n">3</b>Run the game in the <b>Simulator</b></div>
+  <div class="step" style="--c:var(--rosa)"><b class="n">4</b><b>Device ▸ Upload Game to Device</b><small>it starts on the Playdate automatically</small></div>
+</div>
+<div class="note warn"><b>No Device menu?</b> The Playdate is probably locked, asleep or not connected. Unlock it, try another cable (some USB-C cables are charge-only), and reopen the Simulator.</div>
+
+<h3 style="color:var(--marigold)">Use the Playdate as the Simulator’s controller</h3>
+<ol>
+  <li>Cable attached, device unlocked.</li>
+  <li>Click the small <b>Playdate icon</b> at the lower-right of the Simulator window.</li>
+  <li>Choose <b>Use Device as Controller</b>. Your real d-pad, A/B and <b>crank</b> now drive the Simulator.</li>
+</ol>
+<div class="note">Great for Citlali: the flashlight is crank-powered, and the on-screen crank doesn’t feel like the real one.</div>
+<div class="note warn"><b>Performance:</b> the SDK says the Simulator is <i>considerably faster</i> than the hardware. Test dark rooms and busy rooms on the device often.</div>
+
+<h2>3 · Project layout <small style="color:var(--light)">(scaffolded)</small></h2>
+<pre>PD_Citlalli/
+  source/                 &lt;- everything the game ships (pdc compiles this)
+    main.lua              &lt;- entry point (M1: move + roll in a 2x2 room)
+    pdxinfo               &lt;- name, bundleID (placeholder com.example.citlali), version
+    core/config.lua       &lt;- constants (tile size, speeds)
+    world/room.lua        &lt;- loads a room: tilemap, wall sprites, props
+    world/camera.lua      &lt;- follows the player, clamps to room size
+    entities/player.lua   &lt;- d-pad move, B to roll
+    ui/hud.lua            &lt;- debug panel + minimap
+    rooms/valle_2x2.lua   &lt;- GENERATED room data (50 x 30 tiles)
+    images/               &lt;- tiles-table-16-16.png, props/, sprites/, items/ (GENERATED from the art packs)
+  tools/
+    slice_art.py          &lt;- cuts the 1-bit Oracles sheet into tiles + trees
+    slice_kenney.py       &lt;- cuts named Kenney 1-Bit sprites (hero, creatures, chest...)
+    gen_room.py           &lt;- builds rooms/valle_2x2.lua + docs/valle_2x2_preview.png
+    run.ps1               &lt;- pdc build (+ open the Simulator)
+  art/third_party/1-bit-oracles/   &lt;- terrain tiles (license unknown, personal project)
+  art/third_party/kenney-1-bit/    &lt;- Kenney 1-Bit Pack (CC0): characters, props, items
+  docs/                   &lt;- these docs
+  .vscode/                &lt;- tasks.json, launch.json (Run + Debug), settings, extensions
+  build/Citlali.pdx       &lt;- build output (git-ignored)</pre>
+<div class="cmd"><code>python tools/slice_art.py; python tools/slice_kenney.py; python tools/gen_room.py</code><button data-c="python tools/slice_art.py; python tools/slice_kenney.py; python tools/gen_room.py">Copy</button></div>
+<p style="color:var(--light);font-size:.9rem">Regenerate art + room after changing the tools.</p>
+
+<h2>4 · VS Code: Run and Debug</h2>
+<p>Open the folder <code>c:\Loads\Claude\Games\PD_Citlalli</code> as the workspace (<code>.vscode/</code> is at its root).</p>
+<table>
+  <tr><th>Want</th><th>Do this</th></tr>
+  <tr><td><b>Run</b> (build + open Simulator)</td><td>Run and Debug view ▸ <b>Citlali: Run (Simulator)</b> ▸ F5. Or <b>Ctrl+Shift+B</b> (default build task). No extension needed.</td></tr>
+  <tr><td><b>Debug</b> (Lua breakpoints)</td><td>Install <b>midouest.playdate-debug</b> (VS Code will offer it), then ▸ <b>Citlali: Debug (Lua)</b> ▸ F5. It builds with the extension’s own <code>pdc</code> task first.</td></tr>
+  <tr><td>Build only</td><td>Task “Citlali: Build (pdc)” or <code>powershell -File tools/run.ps1 -NoRun</code></td></tr>
+  <tr><td>Lua autocomplete</td><td>sumneko Lua is installed; <code>.vscode/settings.json</code> points it at the SDK CoreLibs and declares our globals</td></tr>
+</table>
+<div class="note warn">The Debug config follows the extension’s README (type <code>playdate</code>, <code>preLaunchTask</code>), but I have <b>not</b> been able to run it from here. If breakpoints don’t hit, check the extension’s page and the Playdate forum threads about Windows debugger issues. <code>print()</code> goes to the Simulator console either way. The Simulator may show an “SDK Update” dialog on first launch; dismiss it before testing.</div>
+
+<h2>5 · Hard facts that shape the game</h2>
+<table>
+  <tr><th>Fact</th><th>Consequence</th></tr>
+  <tr><td>400 × 240, <b>1-bit</b></td><td>Dither for shading and light</td></tr>
+  <tr><td>30 FPS default (up to 50)</td><td>Cap sprites (~40); test on device</td></tr>
+  <tr><td>16 px tiles</td><td>Exactly <b>25 × 15</b> tiles per screen</td></tr>
+  <tr><td>D-pad, A, B, Crank, Menu</td><td>Crank = flashlight charge</td></tr>
+  <tr><td><code>playdate.datastore</code></td><td>Save flags, items, current room</td></tr>
+  <tr><td>Menu button is the system’s</td><td>Add “Equipment” / “Save” via <code>playdate.getSystemMenu()</code></td></tr>
+</table>
+
+<h2>6 · Local reference</h2>
+<table>
+  <tr><td><code>C:\PlaydateSDK\Inside Playdate.html</code></td><td>Lua API</td></tr>
+  <tr><td><code>C:\PlaydateSDK\Designing for Playdate.html</code></td><td>Design and device guidance</td></tr>
+  <tr><td><code>C:\PlaydateSDK\Examples\</code></td><td><i>Single File Examples\tilemaptest.lua</i>, <i>Level 1-1</i>, <i>Game Template</i>, <i>VSCode-PlaydateTemplate-master</i></td></tr>
+  <tr><td><code>C:\PlaydateSDK\CoreLibs\</code></td><td>sprites, timer, animation, crank, nineslice, ui, keyboard, easing…</td></tr>
+</table>
+
+<h2>7 · Status and next step</h2>
+<div class="note"><span class="ok">✔ Built (M0 scaffold + M1):</span> project skeleton, Run/Debug configs, a 2×2-screen room (50 × 30 tiles, 800 × 480 px) using the 1-bit Oracles tiles, scrolling camera, movement and <b>roll (B)</b>, wall and tree collisions, a status panel and a minimap. Two doors exist as data (south, east); walking into one just shows its name in the panel.</div>
+<p><b>To check on your machine:</b> F5 on “Citlali: Run (Simulator)”, walk all four screens, roll with B, and try it with “Use Device as Controller”.</p>
+<p><b>Next:</b> M2 door transitions + LDtk import, then M3 (tutorial rooms + flashlight).</p>
+<img class="pixel" style="width:100%;max-width:800px;image-rendering:pixelated;border:3px solid var(--light);border-radius:6px" src="valle_2x2_preview.png" alt="2x2 room preview">
+<p style="color:var(--light);font-size:.85rem">Preview of the generated 2×2 room (red lines = screen boundaries; white box = player spawn).</p>
+</main>
+<footer>Citlali dev quickstart • local file for Tyler</footer>
+<script>
+(function(){const c=['#f2a516','#d6336c','#1c9c8f','#2f6fb5','#6aa84f','#7a4fb0'];const b=document.getElementById('banner');for(let i=0;i<60;i++){const e=document.createElement('i');e.style.setProperty('--c',c[i%c.length]);b.appendChild(e);}})();
+document.querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.c);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);});
+</script>
+</body>
+</html>

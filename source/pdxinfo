@@ -1,0 +1,6 @@
+name=Citlali
+author=PD Citlali
+description=A top-down, gear-gated adventure celebrating Mexican-American culture.
+bundleID=com.example.citlali
+version=0.1.0
+buildNumber=1

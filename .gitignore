@@ -1,0 +1,9 @@
+# Playdate build output
+*.pdx/
+build/
+
+# Editor / OS
+Thumbs.db
+.DS_Store
+__pycache__/
+.sentry-native/
