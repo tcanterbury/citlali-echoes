@@ -1,0 +1,22 @@
+:root{--dark:#312f28;--darker:#26241e;--light:#b1aea7;--paper:#e9e5d8;--marigold:#f2a516;--rosa:#d6336c;--teal:#1c9c8f;--azul:#2f6fb5;--verde:#6aa84f;--line:#59554a;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--dark);color:var(--paper);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+a{color:var(--marigold)}
+.banner{display:flex;height:22px;overflow:hidden}
+.banner i{flex:1;min-width:26px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+header.hero{text-align:center;padding:34px 16px 18px;background:radial-gradient(ellipse at 50% 0,#4a463b,var(--dark) 70%)}
+header.hero img{image-rendering:pixelated;display:block;margin:0 auto}
+.tag{color:var(--light);margin:10px 0 0}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px 50px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.btn{display:inline-block;padding:11px 22px;border-radius:8px;border:2px solid var(--marigold);color:var(--paper);text-decoration:none;font-weight:700}
+.btn.primary{background:var(--marigold);color:#1d1b16}
+.btn:hover{filter:brightness(1.12)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:26px 0}
+.shots img{width:100%;image-rendering:pixelated;border:3px solid var(--light);border-radius:6px;background:#000}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:#3d3a31;border-left:6px solid var(--c,var(--marigold));border-radius:8px;padding:12px 14px}
+.card h3{margin:0 0 4px;font-size:1rem;color:var(--c,var(--marigold))}
+.card p{margin:0;color:var(--light);font-size:.92rem}
+footer{color:var(--light);font-size:.85rem;text-align:center;padding:26px 16px;border-top:1px solid var(--line)}
+h2{border-left:8px solid var(--marigold);padding-left:10px}

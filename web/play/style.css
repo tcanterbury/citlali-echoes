@@ -1,0 +1,27 @@
+:root{--dark:#312f28;--paper:#e9e5d8;--marigold:#f2a516;--light:#b1aea7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#1d1b16;color:var(--paper);font:14px/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center}
+a{color:var(--marigold)}
+nav{width:100%;padding:8px 16px;background:#26241e;border-bottom:3px solid var(--marigold);display:flex;gap:18px;align-items:center}
+nav b{color:var(--marigold);font:700 16px ui-monospace,Consolas,monospace}
+nav .sp{margin-left:auto}
+.console{--s:2;margin:18px 12px 8px;padding:18px 22px 20px;border-radius:26px 26px 40px 40px;background:linear-gradient(160deg,#ffd24a,#f0b516 60%,#dba50f);box-shadow:0 10px 0 #b98a0a,0 18px 40px #000a;display:flex;gap:18px;align-items:center;max-width:100%}
+.bezel{background:#26241e;padding:14px;border-radius:10px;box-shadow:inset 0 0 0 3px #111}
+#screen{display:block;width:calc(400px * var(--s));height:calc(240px * var(--s));image-rendering:pixelated;background:#312f28;cursor:default}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:2px;touch-action:none}
+.pad button,.ab button{border:0;background:#2b2a24;color:#e9e5d8;font:700 15px ui-monospace,Consolas,monospace;box-shadow:0 3px 0 #000;cursor:pointer;touch-action:none;user-select:none}
+.pad button{border-radius:8px}.pad .c{background:#2b2a24;box-shadow:none;border-radius:0}
+.ab{display:flex;gap:14px;align-items:center;transform:rotate(-18deg)}
+.ab button{width:54px;height:54px;border-radius:50%;background:#8c1d40;box-shadow:0 4px 0 #4a0f21}
+.ab button.down,.pad button.down{transform:translateY(3px);box-shadow:none}
+.side{display:flex;flex-direction:column;align-items:center;gap:14px}
+#crank{width:96px;height:96px;touch-action:none;cursor:grab}
+.cap{font:11px ui-monospace,Consolas,monospace;color:#5b4a14;text-align:center;line-height:1.2}
+.bar{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}
+@media (max-width:900px){.console{flex-direction:column}}
+#help{max-width:760px;margin:10px 16px 30px;color:var(--light)}
+#help table{border-collapse:collapse;width:100%}
+#help td{padding:3px 10px;border-bottom:1px solid #3d3a31}
+kbd{font:700 12px ui-monospace,Consolas,monospace;background:#0004;border:1px solid #59554a;border-radius:99px;padding:0 7px}
+button.plain{background:#3d3a31;color:var(--paper);border:1px solid #59554a;border-radius:6px;padding:4px 12px;cursor:pointer;font:inherit}
+#loading{color:var(--marigold);margin:60px;font:16px ui-monospace,Consolas,monospace}

@@ -27,6 +27,51 @@
       }
     },
     {
+      "name": "Loteria Lab: Run",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "node tools/loteria_lab/server.mjs",
+      "cwd": "${workspaceFolder}",
+      "serverReadyAction": {
+        "pattern": "running at (https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "Loteria Lab: Debug",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/tools/loteria_lab/server.mjs",
+      "cwd": "${workspaceFolder}",
+      "serverReadyAction": {
+        "pattern": "running at (https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "Citlali Web: Run (build + serve)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "python tools/build_site.py --serve",
+      "cwd": "${workspaceFolder}",
+      "serverReadyAction": {
+        "pattern": "(http://localhost:\\d+/)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "Citlali Web: Debug (build script)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/tools/build_site.py",
+      "args": ["--serve"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
       "name": "Sound Lab: Debug",
       "type": "node",
       "request": "launch",

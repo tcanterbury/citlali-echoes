@@ -7,3 +7,6 @@ Thumbs.db
 .DS_Store
 __pycache__/
 .sentry-native/
+
+# Generated website (tools/build_site.py)
+site/

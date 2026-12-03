@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citlali Loteria Lab</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23312f28'/%3E%3Cpath d='M8 2l1.8 4 4.2.4-3.2 2.8 1 4.2L8 11.2 4.2 13.4l1-4.2L2 6.4l4.2-.4z' fill='%23f2a516'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="star">&#9733;</span> Citlali <b>Loteria Lab</b></div>
+  <div class="prog" id="prog"></div>
+  <div class="how">Pick a card &rarr; tune the sliders &rarr; touch up pixels &rarr; <b>Save card</b> &rarr; <b>Done &amp; next</b></div>
+</header>
+
+<div class="app">
+  <aside class="side">
+    <div class="filters">
+      <label><input type="checkbox" id="fTodo"> only not done</label>
+      <label><input type="checkbox" id="fWeak"> known weak</label>
+      <label><input type="checkbox" id="fPin"> pinned</label>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="legend"><span class="dot ov"></span> tuned &nbsp; <span class="dot dn"></span> done &nbsp; <span class="dot sv"></span> saved by lab</div>
+  </aside>
+
+  <main>
+    <div class="titlebar">
+      <h2 id="cardName">&hellip;</h2>
+      <div class="nav">
+        <button class="primary" id="save">Save card <kbd>Ctrl+S</kbd></button>
+        <button id="pin" title="Mark this card to come back to (P)"><span>📌 Pin for later</span> <kbd>P</kbd></button>
+        <button id="nextPin" title="Jump to the next pinned card">Next pinned &#9193;</button>
+        <button class="primary alt" id="done">Done &amp; next <kbd>Enter</kbd></button>
+        <span class="gap"></span>
+        <button id="prev" title="Left arrow">&larr; Prev</button>
+        <button id="next" title="Right arrow">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="panels">
+      <figure id="figOrig"><div class="cwrap"><canvas id="cOrig" class="zoom pick"></canvas><div class="pgrid"></div><div class="mark"></div></div><figcaption>Original colour <small id="bgInfo"></small> <small id="inkInfo"></small></figcaption></figure>
+      <figure id="figRes"><div class="cwrap"><canvas id="cRes" class="zoom"></canvas><div class="pgrid"></div><div class="mark"></div></div><figcaption>Result <small id="editInfo"></small> <small id="hoverInfo"></small></figcaption></figure>
+      <figure id="figGame"><canvas id="cGame" class="zoom"></canvas><figcaption>In the game now <small id="gameInfo"></small></figcaption></figure>
+    </div>
+
+    <div class="tools">
+      <div class="grp">
+        <b>Pixel pencil</b>
+        <button class="tool on" data-tool="none" title="Pencil off: just look">Off</button>
+        <button class="tool" data-tool="0" title="Paint black">&#9632; Black</button>
+        <button class="tool" data-tool="1" title="Paint white">&#9633; White</button>
+        <button class="tool" data-tool="x" title="Put the dithered pixel back">&#9003; Restore</button>
+        <button id="undo" title="Ctrl+Z">&#8630; Undo</button>
+        <button id="clearEdits">Clear touch-ups</button>
+        <button id="clearInk" title="Remove everything drawn on the Original">Clear ink</button>
+        <span class="hint">Draw on the <b>Original</b> to trace into the source (the 1-bit redraws live) or on the <b>Result</b> to set single pixels.</span>
+      </div>
+      <div class="grp">
+        <button id="eyedrop" title="Then click the original to choose the background colour">&#9998; Pick background</button>
+        <label><input type="checkbox" id="pd"> Playdate colours</label>
+        <label>Zoom <input type="range" id="zoom" min="2" max="16" value="4" step="1"> <b id="zoomTxt">4&times;</b></label>
+        <button id="focus" title="Hide the other two panels and use the whole width for editing (F)">&#128269; Focus on Result <kbd>F</kbd></button>
+        <label><input type="checkbox" id="grid"> Pixel grid</label>
+      </div>
+    </div>
+
+    <div class="lower">
+      <section class="controls">
+        <div class="scope">
+          <label><input type="radio" name="scope" value="card" checked> This card only</label>
+          <label><input type="radio" name="scope" value="defaults"> Starting point for <i>all</i> cards</label>
+        </div>
+        <div id="ctl"></div>
+        <div class="row-btns">
+          <button id="resetCard">Reset this card to the starting point</button>
+        </div>
+      </section>
+
+      <section class="ingame">
+        <h3>At game size</h3>
+        <div class="at1"><canvas id="p1"></canvas><canvas id="p2"></canvas></div>
+        <p class="small">1&times; and 2&times;. The Playdate shows black ink on a pale grey screen.</p>
+        <h3>Compare</h3>
+        <p class="small">Hold <kbd>C</kbd> to flip the Result panel to the original.</p>
+        <div class="actions">
+          <button id="saveAll">Save all cards &amp; contact sheet</button>
+        </div>
+        <div id="status" class="status">Loading&hellip;</div>
+      </section>
+    </div>
+  </main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citlali: the Lotería deck</title><link rel="stylesheet" href="../style.css">
+<style>.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}.deck figure{margin:0;text-align:center}.deck img{width:128px;image-rendering:pixelated;background:#b1aea7;border:3px solid #b1aea7;border-radius:4px}.deck figcaption{font-size:.82rem;color:var(--light);margin-top:4px}</style></head>
+<body><div class="wrap"><p><a href="../">&larr; Home</a></p><h1>The Lotería deck</h1>
+<p>Fifty-four cards, converted to the Playdate’s 1-bit screen with ordered dithering, and tuned by hand where the automatic version was weak.</p>
+<div class="deck" id="deck">Loading&hellip;</div></div>
+<script>
+fetch('../data.json').then(r=>r.json()).then(d=>{var L=d.loteria,box=document.getElementById('deck');box.textContent='';
+var all=L.cards.slice();all.push({n:'+',name:L.bonus.name,file:L.bonus.file});all.push({n:'',name:'Card back',file:L.back});
+all.forEach(function(c){var f=document.createElement('figure');f.innerHTML='<img alt="" src="../assets/images/loteria/'+c.file+'.png"><figcaption>'+(c.n?c.n+'. ':'')+c.name+'</figcaption>';f.firstChild.alt=c.name;box.appendChild(f);});});
+</script></body></html>

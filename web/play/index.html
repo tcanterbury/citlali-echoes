@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Citlali</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<nav><b>&#9733; Citlali</b><a href="../">Home</a><a href="../spec/">Spec</a><a href="../cards/">Lotería</a><span class="sp"><button class="plain" id="mute">Sound: on</button></span></nav>
+<div id="loading">Loading the Valle&hellip;</div>
+<div class="console" id="console">
+  <div class="pad" aria-label="D-pad">
+    <span></span><button data-btn="up" aria-label="up">&#9650;</button><span></span>
+    <button data-btn="left" aria-label="left">&#9664;</button><span class="c"></span><button data-btn="right" aria-label="right">&#9654;</button>
+    <span></span><button data-btn="down" aria-label="down">&#9660;</button><span></span>
+  </div>
+  <div class="bezel"><canvas id="screen" tabindex="0" aria-label="Citlali game screen"></canvas></div>
+  <div class="side">
+    <div class="ab"><button data-btn="B" aria-label="B button">B</button><button data-btn="A" aria-label="A button">A</button></div>
+    <canvas id="crank" width="96" height="96" aria-label="Crank: drag in circles"></canvas>
+    <div class="cap">CRANK<br>drag in circles</div>
+  </div>
+</div>
+<div id="help" hidden>
+  <table>
+    <tr><td><kbd>Arrows</kbd> / <kbd>WASD</kbd></td><td>Move</td></tr>
+    <tr><td><kbd>X</kbd> / <kbd>Space</kbd></td><td><b>A</b>: read, take, swing the machete</td></tr>
+    <tr><td><kbd>Z</kbd></td><td><b>B</b>: roll (once you have the huaraches)</td></tr>
+    <tr><td><kbd>Q</kbd> / <kbd>E</kbd> (hold), mouse wheel on the screen, or drag the crank</td><td>Turn the crank: charges the flashlight</td></tr>
+  </table>
+  <p>The path: the Valle &rarr; south into the ruin (Room A: the huaraches, then roll over the gap) &rarr; Room B (the machete, cut the vines, snakes) &rarr; Room C (dark, take the flashlight and keep cranking).</p>
+</div>
+<script src="game.js"></script>
+<script>
+(function(){ // fit the screen to the window with whole-number scaling so the pixels stay crisp
+  var c=document.getElementById('console');
+  function fit(){var narrow=innerWidth<900,room=narrow?innerWidth-90:innerWidth-340;var s=Math.max(1,Math.min(4,Math.floor(room/400)));c.style.setProperty('--s',s);}
+  addEventListener('resize',fit);fit();
+})();
+</script>
+</body></html>

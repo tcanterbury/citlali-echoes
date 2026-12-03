@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citlali: Echoes of the Future</title><link rel="stylesheet" href="style.css">
+<meta name="description" content="Citlali is a top-down adventure for the Playdate. Play the opening in your browser.">
+</head><body>
+<div class="banner" id="banner"></div>
+<header class="hero">
+  <img src="assets/images/intro/title.png" alt="Citlali" style="width:392px;max-width:80%">
+  <img src="assets/images/intro/subtitle.png" alt="Echoes of the Future" style="width:315px;max-width:70%;margin-top:6px">
+  <p class="tag">A Playdate adventure: top-down, gear-gated, crank-powered. “citlali” means star in Nahuatl.</p>
+</header>
+<div class="wrap">
+  <div class="cta">
+    <a class="btn primary" href="play/">&#9654; Play the opening</a>
+    <a class="btn" href="spec/">Design spec</a>
+    <a class="btn" href="cards/">The Lotería deck</a>
+  </div>
+  <div class="shots">
+    <img src="spec/m3/04_a_item.png" alt="Room A: a pedestal with the huaraches">
+    <img src="spec/m3/07_room_b.png" alt="Room B">
+    <img src="spec/m3/14_c_beam.png" alt="Room C, the flashlight beam in the dark">
+  </div>
+  <h2>What this is</h2>
+  <div class="cards">
+    <div class="card" style="--c:var(--marigold)"><h3>A real port</h3><p>The web version runs the game’s own rooms, sprites and rules, read from the same files the Playdate build uses. The first four rooms are playable.</p></div>
+    <div class="card" style="--c:var(--rosa)"><h3>The crank matters</h3><p>In the dark room the flashlight drains. Spin the on-screen crank, scroll the wheel on the screen, or hold Q or E to recharge it.</p></div>
+    <div class="card" style="--c:var(--teal)"><h3>Made for a 1-bit screen</h3><p>400 × 240, two colours, ordered dithering. Lotería cards are converted and tuned by hand.</p></div>
+    <div class="card" style="--c:var(--azul)"><h3>Work in progress</h3><p>This is an early build. The spec page shows where it is going: regions, bosses, a forge and a Codex Lens.</p></div>
+  </div>
+</div>
+<footer>Built for the Playdate. This site is an unofficial browser preview of a work in progress.</footer>
+<script>(function(){var c=['#f2a516','#d6336c','#1c9c8f','#2f6fb5','#6aa84f','#7a4fb0'],b=document.getElementById('banner');for(var i=0;i<80;i++){var e=document.createElement('i');e.style.setProperty('--c',c[i%6]);b.appendChild(e);}})();</script>
+</body></html>
