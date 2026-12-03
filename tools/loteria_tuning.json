@@ -1,0 +1,152 @@
+{
+ "defaults": {},
+ "overrides": {
+  "01_elgallo": {
+   "contrast": 0.77,
+   "gamma": 1.54,
+   "brightness": 0.04,
+   "bg": [
+    126,
+    208,
+    77
+   ],
+   "separation": 0.18,
+   "sharpen": 0.25,
+   "lo": 0.31
+  },
+  "02_eldiablito": {
+   "bg": [
+    248,
+    243,
+    141
+   ],
+   "curve": 0.79,
+   "contrast": 1.26,
+   "gamma": 1.39,
+   "separation": 0,
+   "sharpen": 0.55,
+   "brightness": 0.19
+  },
+  "04_elcatrin": {
+   "contrast": 0.86,
+   "brightness": -0.14,
+   "bg": [
+    248,
+    243,
+    141
+   ],
+   "sharpen": 0.75,
+   "curve": 0.5,
+   "gamma": 0.65
+  },
+  "05_elparaguas": {
+   "gamma": 1.02,
+   "brightness": -0.17,
+   "bg": [
+    167,
+    196,
+    248
+   ],
+   "curve": 0.71,
+   "contrast": 1.81,
+   "lo": 0.2
+  },
+  "06_lasirena": {
+   "contrast": 0.72,
+   "bg": [
+    89,
+    117,
+    234
+   ],
+   "method": "bayer8",
+   "sharpen": 1.15,
+   "gamma": 1.1,
+   "brightness": -0.24,
+   "lo": 0.45
+  },
+  "08_labotella": {
+   "bg": [
+    211,
+    129,
+    137
+   ],
+   "method": "atkinson",
+   "contrast": 1.12,
+   "sharpen": 1.4,
+   "separation": 0,
+   "capThr": 0.29
+  },
+  "12_elvaliente": {
+   "contrast": 0.94,
+   "bg": [
+    224,
+    161,
+    248
+   ],
+   "lo": 0.11,
+   "gamma": 1.23,
+   "brightness": -0.04,
+   "separation": 0.18,
+   "sharpen": 0.45
+  },
+  "13_elgorrito": {
+   "bg": [
+    248,
+    243,
+    141
+   ]
+  },
+  "10_elarbol": {
+   "contrast": 0.94,
+   "brightness": -0.07,
+   "bg": [
+    235,
+    151,
+    208
+   ],
+   "curve": 0.62,
+   "sharpen": 0,
+   "separation": 0,
+   "lo": 0.16
+  },
+  "11_elmelon": {
+   "curve": 0.89
+  },
+  "03_ladama": {
+   "bg": [
+    167,
+    196,
+    248
+   ]
+  }
+ },
+ "edits": {},
+ "inks": {
+  "03_ladama": {
+   "36,20": 0
+  }
+ },
+ "done": {
+  "01_elgallo": true,
+  "04_elcatrin": true,
+  "05_elparaguas": true,
+  "12_elvaliente": true,
+  "07_laescalera": true,
+  "09_elbarril": true,
+  "10_elarbol": true
+ },
+ "pinned": {
+  "02_eldiablito": true
+ },
+ "version": 1,
+ "written": [
+  "01_elgallo",
+  "04_elcatrin",
+  "05_elparaguas",
+  "06_lasirena",
+  "12_elvaliente",
+  "07_laescalera",
+  "09_elbarril",
+  "10_elarbol"
+ ]
+}
