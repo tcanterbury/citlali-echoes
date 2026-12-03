@@ -5,12 +5,14 @@
     python tools/build_site.py --serve    # builds, then serves http://localhost:8000/
 
 What goes in site/:
-  index.html, play/, cards/   hand-written pages from web/
+  index.html                  the front page: docs/GAME_SPEC.html (the design spec), with its image paths
+                              rewritten and Play / Lotería links added to its top bar
+  play/, cards/               hand-written pages from web/
   assets/images/, assets/audio/   copied from source/ (the same art the Playdate game uses)
   data.json                   the game data, parsed from the game's own Lua files
                               (source/rooms/*.lua, data/items.lua, data/strings.lua, core/config.lua,
                               data/loteria.lua), so the web build never drifts from the real game
-  spec/                       docs/GAME_SPEC.html with its image paths rewritten
+  spec/                       the spec's own screenshots (docs/*.png, docs/m3/), plus a redirect to the front page
 
 site/ is generated: it is in .gitignore and the GitHub Pages workflow rebuilds it on every push.
 Pure standard library; works on any Python 3.
@@ -153,8 +155,10 @@ def main():
     for old in OUT.iterdir():  # empty it, but keep the folder (a dev server may be sitting in it)
         shutil.rmtree(old) if old.is_dir() else old.unlink()
 
-    # pages
+    # pages (web/index.html is the old landing page: the spec is the front page now, see below)
     for item in WEB.iterdir():
+        if item.name == "index.html":
+            continue
         if item.is_dir():
             shutil.copytree(item, OUT / item.name)
         else:
@@ -170,11 +174,12 @@ def main():
     data = build_data()
     (OUT / "data.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
 
-    # the spec page, with its image paths pointed at the copied assets
+    # the front page is the spec, with its image paths pointed at the copied assets.
+    # Its own screenshots (docs/*.png, docs/m3/) go in spec/, and the page reaches them as spec/...
     spec = OUT / "spec"
     spec.mkdir()
     html = (DOCS / "GAME_SPEC.html").read_text(encoding="utf-8")
-    html = html.replace("../source/images/", "../assets/images/")
+    html = html.replace("../source/images/", "assets/images/")
     # the spec also shows a few third-party colour images from art/: copy just the ones it uses
     for rel in sorted(set(re.findall(r"\.\./art/([^\"'\s)]+)", html))):
         src = ROOT / "art" / rel
@@ -182,8 +187,17 @@ def main():
             dst = OUT / "assets" / "art" / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
-    html = html.replace("../art/", "../assets/art/")
-    (spec / "index.html").write_text(html, encoding="utf-8")
+    html = html.replace("../art/", "assets/art/")
+    html = re.sub(r'src="((?:m3/)?[\w.-]+\.png)"', r'src="spec/\1"', html)
+    # the top bar gets the two pages that are not the spec
+    if "<nav>" not in html:
+        raise SystemExit("build_site: docs/GAME_SPEC.html has no <nav> to add the Play / Loteria links to")
+    links = '<a href="play/"><b>&#9654; Play the opening</b></a><a href="cards/"><b>The Loter&iacute;a deck</b></a>'
+    html = html.replace("<nav>", "<nav>\n  " + links, 1)
+    (OUT / "index.html").write_text(html, encoding="utf-8")
+    (spec / "index.html").write_text(  # old links to /spec/ still land on the spec
+        '<!DOCTYPE html><meta charset="utf-8"><title>Citlali: design spec</title>'
+        '<meta http-equiv="refresh" content="0; url=../"><a href="../">Design spec</a>', encoding="utf-8")
     for png in DOCS.glob("*.png"):
         shutil.copy2(png, spec / png.name)
     if (DOCS / "m3").is_dir():
