@@ -1,13 +1,17 @@
--- Door transitions between rooms (docs/GAME_SPEC.md section 2).
--- Walk into a door -> dither wipe to black -> unload this room, load the target
--- room, put the player at the paired door's landing spot -> wipe back in.
--- Doors are paired by name (targetRoom + targetDoor), never by coordinates.
+-- Room changes (docs/GAME_SPEC.md section 2): doors, falling, being knocked out.
+-- Every change is a dither wipe to black, then the change, then a wipe back in.
+--   door:  unload this room, load the paired room, put the player at the paired
+--          door's landing spot. Doors are paired by name (targetRoom + targetDoor).
+--   other: RoomManager.transition(fn) runs fn() while the screen is black.
+-- RoomManager.arrival remembers where the player last entered a room, so falling into
+-- a gap or being knocked out puts them back there.
 local gfx = playdate.graphics
 
 RoomManager = {
   state = "idle",   -- "idle" | "out" (wiping to black) | "in" (wiping back)
   t = 0,            -- frames spent in the current wipe state
-  door = nil,       -- the door being walked through (while "out")
+  action = nil,     -- what to do when the screen is black
+  arrival = nil,    -- { room, door | spawn, x, y, dx, dy }
 }
 
 local WIPE_FRAMES = 10 -- each way, at 30 fps
@@ -23,7 +27,7 @@ local function ensureOverlay()
   overlay:setCenter(0, 0)
   overlay:moveTo(0, 0)
   overlay:setIgnoresDrawOffset(true)
-  overlay:setZIndex(30000) -- above the HUD
+  overlay:setZIndex(30000) -- above everything
   overlay:add()
   overlay:setVisible(false)
 end
@@ -60,6 +64,8 @@ local function enterRoom(roomName, spawn, door)
     x, y, dx, dy = sp.x, sp.y, 0, 1
   end
   Player.place(x, y, dx, dy)
+  RoomManager.arrival = { room = roomName, door = door and door.name or nil, spawn = spawn,
+                          x = x, y = y, dx = dx, dy = dy }
   Camera.reset()
   Camera.follow(Player.sprite.x, Player.sprite.y - 8)
 end
@@ -76,20 +82,40 @@ function RoomManager.startGame()
   enterRoom(RoomStart.room, RoomStart.spawn)
 end
 
--- Direct jump to a room by name, e.g. from a debug key. Uses a spawn name.
+-- Direct jump to a room by name (debug / tests). Uses a spawn name.
 function RoomManager.jump(roomName, spawn)
   enterRoom(roomName, spawn or "start")
+end
+
+-- Reload the current room fresh at the place the player entered it (after being
+-- knocked out: enemies come back, hearts are restored by the caller).
+function RoomManager.reloadArrival()
+  local a = RoomManager.arrival
+  local def = Rooms[a.room]
+  enterRoom(a.room, a.spawn, a.door and findDoor(def, a.door) or nil)
 end
 
 function RoomManager.busy()
   return RoomManager.state ~= "idle"
 end
 
-local function beginWipe(door)
+-- Wipe to black, run fn() there, wipe back in.
+function RoomManager.transition(fn)
+  if RoomManager.state ~= "idle" then return end
   ensureOverlay()
-  RoomManager.door = door
+  RoomManager.action = fn
   RoomManager.state = "out"
   RoomManager.t = 0
+end
+
+local function throughDoor(from)
+  return function()
+    local target = Rooms[from.targetRoom]
+    assert(target, "door " .. from.name .. " leads to unknown room " .. from.targetRoom)
+    local arrival = findDoor(target, from.targetDoor)
+    assert(arrival, "room " .. from.targetRoom .. " has no door " .. from.targetDoor)
+    enterRoom(from.targetRoom, nil, arrival)
+  end
 end
 
 -- Call once a frame after the player has moved.
@@ -97,19 +123,17 @@ function RoomManager.update()
   ensureOverlay()
   local s = RoomManager.state
   if s == "idle" then
-    local d = Room.doorAt(Player.sprite.x, Player.sprite.y)
-    if d then beginWipe(d) end
+    if not Dialog.active() then
+      local d = Room.doorAt(Player.sprite.x, Player.sprite.y)
+      if d then RoomManager.transition(throughDoor(d)) end
+    end
   elseif s == "out" then
     RoomManager.t = RoomManager.t + 1
     drawOverlay(RoomManager.t / WIPE_FRAMES)
     if RoomManager.t >= WIPE_FRAMES then
-      local from = RoomManager.door
-      local target = Rooms[from.targetRoom]
-      assert(target, "door " .. from.name .. " leads to unknown room " .. from.targetRoom)
-      local arrival = findDoor(target, from.targetDoor)
-      assert(arrival, "room " .. from.targetRoom .. " has no door " .. from.targetDoor)
-      enterRoom(from.targetRoom, nil, arrival)
-      RoomManager.door = nil
+      local fn = RoomManager.action
+      RoomManager.action = nil
+      fn()
       RoomManager.state = "in"
       RoomManager.t = 0
     end

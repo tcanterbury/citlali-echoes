@@ -362,6 +362,7 @@
             <td>Carvings and glyph panels<br>Aztec/Mesoamerican stonework<br>Tianguis stalls, papel picado, marigolds<br>Player, NPCs (incl. Xipe Tótec), enemies, bosses<br>Items, HUD, title, Lotería and food icons</td></tr>
       </table>
       <div class="note"><b>Grid:</b> a 16 px margin, with 8×8 sub-tiles forming 16×16 metatiles (to confirm when slicing in LDtk). That matches our 25×15-tile screen.</div>
+      <div class="note"><b>Convex wall corners:</b> where a solid tile has open ground on two adjacent sides (ring corners, wall ends at door gaps), <code>room.lua</code> cuts that outer corner with a black 8 px quarter-circle at draw time, so walls end in rounded boulders, not flat slabs.</div>
       <div class="note"><b>License:</b> unknown (no readme in the folder). Personal project, so not a blocker. Revisit only if the game is ever shared or released.</div>
     </div>
   </div>
@@ -445,7 +446,13 @@
     <li style="--c:var(--verde)"><b>M0</b> Scaffold + Run/Debug, hello-world on Simulator and device — <b>scaffold done</b>, device test pending</li>
     <li style="--c:var(--verde)"><b>M1</b> Move, roll, camera in a 2×2 room — <b>built</b> (generated room; Simulator playtest pending)<br><img class="pixel" style="width:520px;max-width:100%;margin-top:6px" src="valle_2x2_preview.png" alt="2x2 room preview"></li>
     <li style="--c:var(--verde)"><b>M2</b> Door transitions + LDtk import — <b>built</b>: <code>levels/citlali.ldtk</code> (3 linked rooms), <code>ldtk_to_lua.py</code>, dither-wipe <code>room_manager</code>; compiled + geometry-checked, Simulator playtest pending, LDtk editor not yet tried</li>
-    <li style="--c:var(--teal)"><b>M3</b> Tutorial (Valle → A → B → C), flashlight + crank, HUD brightness follows the flashlight level</li>
+    <li style="--c:var(--verde)"><b>M3</b> Tutorial (Valle → A → B → C), flashlight + crank, HUD brightness follows the flashlight level — <b>built and scripted-playtested</b> (27 checks pass in the Simulator, <code>tools/playtest.ps1</code>); human playtest on Simulator/device pending. Rooms A/B/C are placeholder layouts; crank only tested simulated.
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/04_a_item.png" alt="Room A: roll pickup">
+        <img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/07_room_b.png" alt="Room B: machete, snakes, vines">
+        <img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/14_c_beam.png" alt="Room C: the flashlight beam">
+        <img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/16_c_low.png" alt="Low battery: the HUD dims with the light">
+      </div></li>
     <li style="--c:var(--azul)"><b>M3.5</b> Title screen + Equipment/pause screen</li>
     <li style="--c:var(--azul)"><b>M4</b> First puzzle cave + chest + save/load</li>
     <li style="--c:var(--morado)"><b>M5</b> First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec’s forge + bellows minigame)</li>

@@ -20,7 +20,14 @@
     {
       "label": "Citlali: Regenerate art",
       "type": "shell",
-      "command": "python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py",
+      "command": "python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py; python tools/gen_icons.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "Citlali: Playtest (scripted)",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-NoProfile", "-File", "${workspaceFolder}/tools/playtest.ps1"],
       "problemMatcher": []
     },
     {

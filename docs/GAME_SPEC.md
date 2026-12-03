@@ -135,7 +135,7 @@ After Room C the player returns to the valley, and the first teasers (dark cave 
 
 - **Dark rooms** are drawn dark; the flashlight reveals a **cone/circle** of the room in a dithered gradient.
 - **Battery** drains while the light is on in a dark room. **Cranking** refills it.
-- **Starting values (tuning):** capacity 20 s, 1 crank revolution adds ~1.5 s. Upgrades (found in chests, bought in shops): capacity (3 tiers), refill speed, beam range/width.
+- **Starting values (tuning):** capacity 20 s, 1 crank revolution adds ~1.5 s. **Built** in `source/core/config.lua` (`BATTERY_CAPACITY`, `CRANK_SECONDS_PER_REV`, `HUD_FLOOR`) and `source/systems/light.lua`; measured in the scripted playtest: 1 s of battery per second in a dark room, +5.4 s for 5 crank turns (30 degrees x 60 frames = 5 turns, 1.5 s each, less the drain). Upgrades (found in chests, bought in shops): capacity (3 tiers), refill speed, beam range/width.
 - **Light level:** one value, `light = battery / capacity` (0 to 1; always 1 in lit rooms and outside). It drives both the beam in the world **and the HUD's brightness** (section 10.1), so the whole screen dims together as the battery runs down.
 - **Out of battery:** the room goes fully dark except a faint outline right around the player and a **dim HUD floor**, so the player can still read the battery meter and crank their way out. Never a soft-lock.
 - Auto-on in dark rooms while charge remains; can be toggled off from the quick-item strip to save battery.
@@ -173,6 +173,16 @@ Metals are intermediate; **obsidian is the best**, a nod to Aztec craft (the mac
 - Authoring: each carving entity has an `id`, `glyph_text` (display) and `text_key` (translated). Text lives in one table so it can be reviewed by a reader of the language (section 14).
 
 ---
+
+### 5.1 As built (M3)
+
+- **Valle:** a readable sign near the start, a carved stone you cannot read (`valle_carving`), the south door into Room A. East nook (`valle_east`) is reached from Valle's east door and from Room C's far door (the return trip after the flashlight).
+- **Room A:** a pedestal gives the Huaraches (roll). A wall-to-wall **gap** (24 px) splits the room; walking into it drops you back at the entrance (no damage, wipe). A roll carries 36 px, so you must start within about 12 px of the edge. The exit door is beyond the gap.
+- **Room B:** a pedestal with the rusty machete, two snakes (2 hits each, 1 half-heart contact damage), a wall with a 2-tile gap closed by **vines** that only the sword cuts (cut vines stay cut).
+- **Room C (dark):** you arrive with no light (HUD at its floor), the pedestal glows faintly; the flashlight starts a full battery. Its east door leads to the valley nook.
+- **Gates are data:** `Flags.has("roll" | "machete" | "flashlight")`; B and A do nothing before their item.
+- **Health:** 3 hearts (6 half-hearts); a hit is 1 half-heart with a short knockback and blinking invulnerability. Knocked out: wipe, full hearts, back at the room entrance (enemies return).
+- **Not yet:** saving flags (M4), a way to toggle the light off, health pickups, sound.
 
 ## 7. Health, consumables, currency
 
@@ -268,6 +278,7 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 - **What it already covers:** grass and flowers, trees, rocks, cave and brick walls, water and waterfalls, cliffs and stairs, houses and roofs, interiors (beds, shelves, tables, counters), doors, many small objects and icons (from a first look; the sheet is dense, so inventory it properly when slicing). Good for the valley, village hub, interiors and caves.
 - **What we must draw ourselves:** everything that carries the culture: carvings and glyph panels, Aztec/Mesoamerican stonework and pyramids, tianguis stalls, papel picado, marigold fields, adobe and Talavera details, alebrijes, Lotería art, and **all** of: player, NPCs (including Xipe Tótec), enemies, bosses, items, HUD and title art, plus the monarch jar and food icons. The pack gives the *style* and the *terrain*; the cultural identity is ours to add.
 - **License:** unknown (no readme in the folder). This is a personal project, so it is not a blocker. Revisit only if the game is ever shared or released.
+- **Convex wall corners:** wherever a solid tile has open ground on two adjacent sides (boulder-ring corners, wall ends at door gaps, dividers), `source/world/room.lua` cuts that outer corner with a black 8 px quarter-circle at draw time, so walls end in rounded boulders instead of flat slabs. `tools/gen_room.py` applies the same rule to `docs/valle_2x2_preview.png`.
 - **Pipeline:** slice the transparent sheet into an LDtk tileset (16 x 16), paint rooms in LDtk, export JSON; for sprites, cut image tables. `pdc` converts PNGs to the device format at build time.
 
 ### 13.2 Characters, props and items: *Kenney 1-Bit Pack* (v1.2, CC0, 16 x 16)
@@ -335,7 +346,7 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 | M0 | Scaffold + Run/Debug configs, hello-world on Simulator and device. **Scaffold done** (see Dev Quickstart); device test pending |
 | M1 | Player move, roll, camera in a **2 x 2 room**. **Built** (`source/rooms/valle_2x2.lua`, generated; preview in `docs/valle_2x2_preview.png`); Simulator playtest pending |
 | M2 | Door transitions + **LDtk import**. **Built**: `levels/citlali.ldtk` (3 linked rooms), `tools/ldtk_to_lua.py`, `world/room_manager.lua` (dither wipe, paired doors); compiled and geometry-checked, Simulator playtest pending. LDtk editor not yet installed/tried |
-| M3 | Tutorial (Valle -> A -> B -> C), flashlight + crank, **HUD brightness follows the flashlight level** |
+| M3 | Tutorial (Valle -> A -> B -> C), flashlight + crank, **HUD brightness follows the flashlight level**. **Built and scripted-playtested** (27 checks pass in the Simulator: `tools/playtest.ps1`); a human playtest on the Simulator and the device is still pending. Rooms A/B/C are placeholders in look and layout; the crank is only tested with a simulated crank |
 | M3.5 | Title screen + Equipment/pause screen |
 | M4 | First real cave (puzzle) + chest + save/load |
 | M5 | First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec's forge + bellows minigame) |

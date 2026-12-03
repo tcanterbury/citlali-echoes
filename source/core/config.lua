@@ -8,4 +8,13 @@ Config = {
   ROLL_SPEED = 4.5,   -- px per frame while rolling (tuning)
   ROLL_FRAMES = 8,    -- length of a roll (tuning)
   ROLL_COOLDOWN = 10, -- frames before the next roll (tuning)
+
+  PLAYER_MAX_HP = 6,       -- half-hearts (3 hearts)
+  INVULN_FRAMES = 45,      -- after being hit
+  SWORD_FRAMES = 8,        -- swing length
+  SWORD_COOLDOWN = 6,
+
+  BATTERY_CAPACITY = 20,   -- seconds of light (tuning; spec 6.3)
+  CRANK_SECONDS_PER_REV = 1.5, -- seconds of light per crank revolution (tuning)
+  HUD_FLOOR = 0.25,        -- the HUD never dims below this density (spec 10.1)
 }

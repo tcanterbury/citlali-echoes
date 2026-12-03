@@ -7,7 +7,13 @@ The project has two layers per level:
             Spawn(name)                          - feet position, pivot bottom-centre,
             Prop(img, cw, ch)                    - tree/chest/..., pivot bottom-centre;
                                                    cw/ch = collision box size, 0 = automatic,
-            Creature(img, fly)                   - idle sprite, pivot bottom-centre.
+            Creature(img, fly)                   - idle sprite, pivot bottom-centre,
+            Sign(text, img)                      - readable (A); text = key in data/strings.lua,
+            Pedestal(item)                       - item pickup; item = id in data/items.lua,
+            Pit(rect)                            - gap: falls unless rolling across,
+            Vine(rect)                           - blocks until cut with the sword,
+            Enemy(img, hp)                       - wandering enemy.
+Level field: dark (Bool) - the room is dark and needs the flashlight.
 
 tools/ldtk_to_lua.py reads the same layout back. Keep the two in step.
 NOTE: written from the LDtk JSON docs without the editor installed here; if LDtk
@@ -21,14 +27,23 @@ TILESET_REL = "../source/images/tiles-table-16-16.png"
 TILESET_CELLS = (13, 2)  # columns, rows of the 208 x 32 tile table
 
 UID_TILESET, UID_L_TILES, UID_L_ENT = 1, 2, 3
-UID_E = {"Door": 10, "Spawn": 11, "Prop": 12, "Creature": 13}
-COLORS = {"Door": "#FFB703", "Spawn": "#2EC4B6", "Prop": "#8AC926", "Creature": "#E63946"}
+UID_E = {"Door": 10, "Spawn": 11, "Prop": 12, "Creature": 13, "Sign": 14, "Pedestal": 15,
+         "Pit": 16, "Vine": 17, "Enemy": 18}
+COLORS = {"Door": "#FFB703", "Spawn": "#2EC4B6", "Prop": "#8AC926", "Creature": "#E63946",
+          "Sign": "#8ECAE6", "Pedestal": "#FFD166", "Pit": "#6D597A", "Vine": "#52B788",
+          "Enemy": "#D00000"}
+UID_LEVEL_DARK = 900
 # entity -> (default w, default h, pivotX, pivotY, resizable, fields)
 ENTITY_DEFS = {
     "Door": (32, 32, 0, 0, True, [("name", "String"), ("target_room", "String"), ("target_door", "String")]),
     "Spawn": (16, 16, 0.5, 1, False, [("name", "String")]),
     "Prop": (16, 16, 0.5, 1, False, [("img", "String"), ("cw", "Int"), ("ch", "Int")]),
     "Creature": (16, 16, 0.5, 1, False, [("img", "String"), ("fly", "Bool")]),
+    "Sign": (16, 16, 0.5, 1, False, [("text", "String"), ("img", "String")]),
+    "Pedestal": (16, 16, 0.5, 1, False, [("item", "String")]),
+    "Pit": (24, 24, 0, 0, True, []),
+    "Vine": (16, 32, 0, 0, True, []),
+    "Enemy": (16, 16, 0.5, 1, False, [("img", "String"), ("hp", "Int")]),
 }
 
 
@@ -101,7 +116,7 @@ class Project:
         self._uid += 1
         return self._uid
 
-    def add_level(self, ident, w_tiles, h_tiles, grid, entities):
+    def add_level(self, ident, w_tiles, h_tiles, grid, entities, dark=False):
         """grid[y][x] = game tile id (1-based). entities: list of dicts
         {kind, x, y, w, h (px), fields{}}; x,y is the pivot position
         (top-left for Door, feet for the others)."""
@@ -148,7 +163,10 @@ class Project:
             "pxWid": w_tiles * T, "pxHei": h_tiles * T, "__bgColor": "#000000", "bgColor": None,
             "useAutoIdentifier": False, "bgRelPath": None, "bgPos": None, "bgPivotX": 0.5,
             "bgPivotY": 0.5, "__smartColor": "#ADADAD", "__bgPos": None,
-            "externalRelPath": None, "fieldInstances": [], "layerInstances": layers,
+            "externalRelPath": None,
+            "fieldInstances": [{"__identifier": "dark", "__type": "Bool", "__value": bool(dark),
+                                "__tile": None, "defUid": UID_LEVEL_DARK, "realEditorValues": []}],
+            "layerInstances": layers,
             "__neighbours": [],
         })
         self._wx += w_tiles * T + 64
@@ -170,9 +188,9 @@ class Project:
             "defs": {
                 "layers": [_layer_def("Entities", "Entities", UID_L_ENT, None),
                            _layer_def("Tiles", "Tiles", UID_L_TILES, UID_TILESET)],
-                "entities": [_entity_def(k) for k in ("Door", "Spawn", "Prop", "Creature")],
+                "entities": [_entity_def(k) for k in ENTITY_DEFS],
                 "tilesets": [_tileset_def(*tileset_px)],
-                "enums": [], "externalEnums": [], "levelFields": [],
+                "enums": [], "externalEnums": [], "levelFields": [_field_def(UID_LEVEL_DARK, "dark", "Bool")],
             },
             "levels": self.levels, "worlds": [],
             "dummyWorldIid": str(uuid.uuid4()),

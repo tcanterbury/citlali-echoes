@@ -1,4 +1,5 @@
--- Player: d-pad to move, B to roll (the first item; "Huaraches del Viento").
+-- Player: d-pad to move, B to roll (Huaraches del Viento), A to use/read/take or swing
+-- the machete. Hearts, damage, falling into gaps.
 -- Art: the animated princess from tools/gen_hero.py (images/hero/hero-table-16-16.png).
 -- Imagetable cells (1-based): down 1-4, up 5-8, left 9-12 (right = left mirrored),
 -- roll 13-16. Walk cycle: stand, step, stand, step; cell 1 of a row is the idle pose.
@@ -12,11 +13,23 @@ Player = {
   cooldown = 0,
   images = nil,          -- the hero imagetable
   animT = 0,             -- frames spent walking (drives the walk cycle)
+  hp = Config.PLAYER_MAX_HP,
+  maxHp = Config.PLAYER_MAX_HP,
+  invuln = 0,            -- frames of invulnerability left (blinking)
+  knockFrames = 0, kx = 0, ky = 0,
+  swing = 0,             -- frames of sword swing left
+  swingCooldown = 0,
+  swingId = 0,           -- counts swings, so an enemy is hit once per swing
+  dead = false,
 }
 
 local DIR_CELL = { down = 0, up = 4, left = 8, right = 8 } -- offset of each row
 local ROLL_CELL = 12
 local WALK_STEP_FRAMES = 6 -- game frames per walk pose (30 fps)
+local FACE = { down = { 0, 1 }, up = { 0, -1 }, left = { -1, 0 }, right = { 1, 0 } }
+local SWORD_ANGLE = { right = 45, down = 135, left = 225, up = 315 } -- blade art points up-right
+
+local swordSprite, swordImages
 
 -- Pick the right cell for what the player is doing and show it.
 -- The art faces left; right-facing is the same cell mirrored.
@@ -50,6 +63,8 @@ function Player.place(x, y, dx, dy)
   end
   Player.rollFrames = 0
   Player.cooldown = 0
+  Player.swing = 0
+  Player.knockFrames = 0
   Player.animT = 0
   animate(false)
   Player.sprite:setZIndex(math.floor(y))
@@ -61,6 +76,8 @@ function Player.create(x, y)
   local s = gfx.sprite.new(Player.images:getImage(1))
   s:setCenter(0.5, 1.0)          -- x,y is the feet position
   s:setCollideRect(4, 8, 8, 8)   -- feet box
+  s:setGroups({ GROUP_PLAYER })
+  s:setCollidesWithGroups({ GROUP_WORLD })
   s:moveTo(x, y)
   s:add()
   Player.sprite = s
@@ -69,6 +86,21 @@ function Player.create(x, y)
   Player.rollFrames = 0
   Player.cooldown = 0
   Player.animT = 0
+  Player.hp = Player.maxHp
+  Player.invuln = 0
+  Player.dead = false
+
+  -- the sword effect: the Kenney blade, pre-rotated for each facing
+  local blade = gfx.image.new("images/items/sword")
+  assert(blade, "missing images/items/sword.png")
+  swordImages = {}
+  for dir, angle in pairs(SWORD_ANGLE) do
+    swordImages[dir] = blade:rotatedImage(angle)
+  end
+  swordSprite = gfx.sprite.new(swordImages.right)
+  swordSprite:setZIndex(5000)
+  swordSprite:add()
+  swordSprite:setVisible(false)
 end
 
 local function readDpad()
@@ -80,11 +112,52 @@ local function readDpad()
   return ix, iy
 end
 
+-- The sword's hit area (x, y, w, h), in front of the player.
+local function swordRect()
+  local s = Player.sprite
+  local f = FACE[Player.facing]
+  local cx, cy = s.x + f[1] * 14, s.y - 8 + f[2] * 14
+  return cx - 9, cy - 9, 18, 18
+end
+
+local function swingUpdate()
+  local f = FACE[Player.facing]
+  local s = Player.sprite
+  local x, y, w, h = swordRect()
+  swordSprite:setImage(swordImages[Player.facing])
+  swordSprite:moveTo(x + w / 2, y + h / 2)
+  swordSprite:setVisible(true)
+  local elapsed = Config.SWORD_FRAMES - Player.swing
+  if elapsed >= 1 and elapsed <= 5 then -- the blade is "out" on these frames
+    for _, e in ipairs(Room.enemies) do
+      local ex, ey = e.sprite.x, e.sprite.y
+      if e.lastHit ~= Player.swingId and ex + 7 > x and ex - 7 < x + w and ey > y and ey - 12 < y + h then
+        e.lastHit = Player.swingId
+        Enemy.hit(e, 1, s.x, s.y)
+      end
+    end
+    Room.cutVines(x, y, w, h)
+  end
+end
+
 function Player.update()
   local s = Player.sprite
   local mx, my = 0, 0
 
-  if Player.rollFrames > 0 then
+  if Player.invuln > 0 then Player.invuln = Player.invuln - 1 end
+  s:setVisible(Player.invuln == 0 or math.floor(Player.invuln / 3) % 2 == 0)
+
+  if Player.knockFrames > 0 then
+    Player.knockFrames = Player.knockFrames - 1
+    mx, my = Player.kx, Player.ky
+  elseif Player.swing > 0 then
+    Player.swing = Player.swing - 1
+    swingUpdate()
+    if Player.swing == 0 then
+      swordSprite:setVisible(false)
+      Player.swingCooldown = Config.SWORD_COOLDOWN
+    end
+  elseif Player.rollFrames > 0 then
     mx = Player.dx * Config.ROLL_SPEED
     my = Player.dy * Config.ROLL_SPEED
     Player.rollFrames = Player.rollFrames - 1
@@ -92,9 +165,8 @@ function Player.update()
       Player.cooldown = Config.ROLL_COOLDOWN
     end
   else
-    if Player.cooldown > 0 then
-      Player.cooldown = Player.cooldown - 1
-    end
+    if Player.cooldown > 0 then Player.cooldown = Player.cooldown - 1 end
+    if Player.swingCooldown > 0 then Player.swingCooldown = Player.swingCooldown - 1 end
 
     local ix, iy = readDpad()
     if ix ~= 0 or iy ~= 0 then
@@ -109,7 +181,20 @@ function Player.update()
       my = Player.dy * Config.PLAYER_SPEED
     end
 
-    if playdate.buttonJustPressed(playdate.kButtonB) and Player.cooldown == 0 then
+    if playdate.buttonJustPressed(playdate.kButtonA) then
+      local f = FACE[Player.facing]
+      local it = Room.interactNear(s.x, s.y, f[1], f[2])
+      if it then
+        it.use()
+        mx, my = 0, 0
+      elseif Flags.has("machete") and Player.swingCooldown == 0 then
+        Player.swing = Config.SWORD_FRAMES
+        Player.swingId = Player.swingId + 1
+        mx, my = 0, 0
+      end
+    end
+
+    if Flags.has("roll") and playdate.buttonJustPressed(playdate.kButtonB) and Player.cooldown == 0 then
       Player.rollFrames = Config.ROLL_FRAMES
     end
   end
@@ -117,10 +202,52 @@ function Player.update()
   if mx ~= 0 or my ~= 0 then
     s:moveWithCollisions(s.x + mx, s.y + my)
   end
-  animate(Player.rollFrames == 0 and (mx ~= 0 or my ~= 0))
+  animate(Player.rollFrames == 0 and Player.swing == 0 and (mx ~= 0 or my ~= 0))
   s:setZIndex(math.floor(s.y)) -- y-sort against trees
+
+  -- a gap only a roll crosses: if you are over one and not mid-roll, you fall
+  if Player.rollFrames == 0 and Room.pitAt(s.x, s.y - 2) then
+    Player.fall()
+  end
 end
 
 function Player.isRolling()
   return Player.rollFrames > 0
+end
+
+-- Fell into a gap: wipe, and come back at the spot you entered the room.
+function Player.fall()
+  RoomManager.transition(function()
+    local a = RoomManager.arrival
+    Player.place(a.x, a.y, a.dx, a.dy)
+    Camera.reset()
+    Camera.follow(Player.sprite.x, Player.sprite.y - 8)
+  end)
+end
+
+-- Take damage (half-hearts), shoved away from (fx, fy).
+function Player.hurt(n, fx, fy)
+  if Player.invuln > 0 or Player.dead then return end
+  local s = Player.sprite
+  Player.hp = math.max(0, Player.hp - n)
+  Player.invuln = Config.INVULN_FRAMES
+  local dx, dy = s.x - fx, (s.y - 6) - (fy - 6)
+  local len = math.sqrt(dx * dx + dy * dy)
+  if len < 0.01 then dx, dy, len = 0, 1, 1 end
+  Player.kx, Player.ky, Player.knockFrames = dx / len * 3, dy / len * 3, 4
+  Player.swing = 0
+  swordSprite:setVisible(false)
+  if Player.hp == 0 then Player.die() end
+end
+
+-- Knocked out: wipe, restore hearts, reload the room at the entrance.
+function Player.die()
+  Player.dead = true
+  RoomManager.transition(function()
+    RoomManager.reloadArrival()
+    Player.hp = Player.maxHp
+    Player.invuln = 0
+    Player.dead = false
+    Dialog.show(Strings.dead)
+  end)
 end

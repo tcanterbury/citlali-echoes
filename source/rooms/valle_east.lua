@@ -4,6 +4,7 @@ Rooms.valle_east = {
   name = "valle_east",
   w = 25, h = 30,
   solidFrom = 17,
+  dark = false,
   spawns = {
   },
   tiles = {
@@ -44,14 +45,23 @@ Rooms.valle_east = {
     { img = "tree_small", x = 200, y = 330 },
     { img = "tree_small2", x = 320, y = 400 },
     { img = "k_cactus", x = 90, y = 380, cw = 8, ch = 6 },
-    { img = "k_sign", x = 80, y = 130, cw = 8, ch = 4 },
   },
   creatures = {
-    { img = "snake", x = 250, y = 300, fly = false },
     { img = "ghost", x = 310, y = 120, fly = true },
+  },
+  signs = {
+    { text = "east_sign", img = "k_sign", x = 80, y = 130 },
+  },
+  pedestals = {
+  },
+  pits = {
+  },
+  vines = {
+  },
+  enemies = {
   },
   doors = {
     { name = "west", x = 0, y = 96, w = 32, h = 32, targetRoom = "valle_2x2", targetDoor = "east", edge = "w", lx = 44, ly = 112 },
-    { name = "south", x = 192, y = 448, w = 32, h = 32, targetRoom = "room_a", targetDoor = "east", edge = "s", lx = 208, ly = 438 },
+    { name = "south", x = 192, y = 448, w = 32, h = 32, targetRoom = "room_c", targetDoor = "east", edge = "s", lx = 208, ly = 438 },
   },
 }

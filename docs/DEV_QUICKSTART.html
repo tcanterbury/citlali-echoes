@@ -108,8 +108,15 @@
     world/room.lua        &lt;- loads a room: tilemap, wall sprites, props
     world/camera.lua      &lt;- follows the player, clamps to room size
     world/room_manager.lua &lt;- doors: dither wipe, unload/load, player at the paired door
-    entities/player.lua   &lt;- d-pad move, B to roll
-    ui/hud.lua            &lt;- debug panel + minimap
+    core/flags.lua        &lt;- what the player owns; not saved yet
+    data/strings.lua      &lt;- every player-facing string (one table)
+    data/items.lua        &lt;- roll / machete / flashlight
+    entities/player.lua   &lt;- move, roll (B), sword/interact (A), hearts, falling
+    entities/enemy.lua    &lt;- wandering enemy
+    systems/light.lua     &lt;- battery, crank, darkness mask, beam
+    ui/dialog.lua         &lt;- typewriter text box
+    ui/hud.lua            &lt;- hearts, battery, A/B boxes (dims with the light)
+    debug/hook.lua        &lt;- empty; test build swaps in tests/autotest.lua
     rooms/*.lua           &lt;- GENERATED from levels/citlali.ldtk + index.lua
     data/loteria.lua      &lt;- GENERATED: the 54 cards
     images/               &lt;- tiles-table-16-16.png, props/, sprites/, items/, loteria/, hero/ (GENERATED from the art packs and tools)
@@ -119,6 +126,8 @@
     gen_hero.py           &lt;- draws the animated princess (-&gt; images/hero/hero-table-16-16.png)
     slice_loteria.py      &lt;- colour Loteria cards -> 1-bit (art dithered, caption crisp)
     gen_room.py           &lt;- SEEDS levels/citlali.ldtk once (never overwrites without --force)
+    gen_icons.py          &lt;- boots, flashlight, pedestal, carved stone
+    playtest.ps1          &lt;- scripted playtest in the Simulator
     ldtk_lib.py           &lt;- tiny LDtk project writer
     ldtk_to_lua.py        &lt;- levels/citlali.ldtk -> source/rooms/*.lua (validates)
     run.ps1               &lt;- pdc build (+ open the Simulator)
@@ -126,11 +135,14 @@
   art/third_party/kenney-1-bit/    &lt;- Kenney 1-Bit Pack (CC0): characters, props, items
   art/third_party/mexican-loteria-sprites/ &lt;- 55 colour Loteria cards + card back
   levels/citlali.ldtk     &lt;- the LDtk project: edit rooms here
+  tests/autotest.lua      &lt;- the scripted playtest (test build only)
   docs/                   &lt;- these docs
   .vscode/                &lt;- tasks.json, launch.json (Run + Debug), settings, extensions
   build/Citlali.pdx       &lt;- build output (git-ignored)</pre>
-<div class="cmd"><code>python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py</code><button data-c="python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py">Copy</button></div>
+<div class="cmd"><code>python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py; python tools/gen_icons.py</code><button data-c="python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py">Copy</button></div>
 <p style="color:var(--light);font-size:.9rem">Regenerate art after changing the tools.</p>
+<div class="note"><b>Scripted playtest (M3):</b> <code>powershell -NoProfile -File tools/playtest.ps1</code> (VS Code task “Citlali: Playtest (scripted)”). A test copy presses the buttons and turns the crank, plays Valle → A → B → C, checks 27 things, writes screenshots + a log to <code>build/playtest/</code> and closes the Simulator. A window opens for about a minute: leave it alone. It plays the real engine, but a person still has to judge feel.</div>
+<div class="note"><b>Level entities (LDtk):</b> Door, Spawn, Prop, Creature, <b>Sign</b> (text key), <b>Pedestal</b> (item id), <b>Pit</b>, <b>Vine</b>, <b>Enemy</b> (img, hp); level field <b>dark</b>. The converter validates them all.</div>
 <div class="note"><b>Level workflow (M2):</b> edit rooms in LDtk (<code>levels/citlali.ldtk</code>), run <code>python tools/ldtk_to_lua.py</code>, rebuild. The converter checks door pairs, edges, landing spots and image names, and writes nothing if anything is wrong. <code>gen_room.py</code> only <i>seeds</i> the project (use <code>--force</code> to reseed and lose edits). LDtk isn’t installed here yet (ldtk.io); the seed file was written from the JSON docs and not yet opened in the editor.</div>
 
 <h2>4 · VS Code: Run and Debug</h2>
@@ -168,7 +180,9 @@
 <div class="note"><span class="ok">✔ Animated hero:</span> our own 16×16 princess (<code>tools/gen_hero.py</code>): 4-pose walk in 3 directions (right mirrored), idle, 4-frame roll. Preview and live demo in the Game Spec art section.<br><img class="pixel" style="width:256px;image-rendering:pixelated" src="hero_preview.png" alt="hero frames"></div>
 <div class="note"><span class="ok">✔ Loteria cards ready:</span> 54 + El Elote converted to 1-bit (<code>source/images/loteria/</code>, <code>source/data/loteria.lua</code>). Not used in-game until the Equipment screen.</div>
 <p><b>To check on your machine:</b> F5 on “Citlali: Run (Simulator)”. South door (Valle → room_a), east door (Valle → valle_east), then loop through the other doors. Does the wipe feel right? Do you ever re-trigger a door on arrival? <i>Compiled with pdc and door geometry checked by script, not yet played.</i></p>
-<p><b>Next:</b> M3 (tutorial rooms Valle → A → B → C, flashlight + crank, HUD brightness).</p>
+<div class="note"><span class="ok">✔ M3 built, scripted-playtested:</span> Valle → Room A (roll + a gap only a roll crosses) → Room B (machete, snakes, vines) → Room C (dark: flashlight, crank, battery) → valley nook. Hearts, sword, dialog, item gates, a HUD that dims with the flashlight. 27 scripted checks pass; <b>not yet played by a human</b>.
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/04_a_item.png" alt="Room A"><img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/14_c_beam.png" alt="Room C beam"><img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/16_c_low.png" alt="low battery"></div></div>
+<p><b>Next:</b> M3.5 (title screen + Equipment/pause screen), then M4 (first real cave, chest, save/load).</p>
 <img class="pixel" style="width:100%;max-width:800px;image-rendering:pixelated;border:3px solid var(--light);border-radius:6px" src="valle_2x2_preview.png" alt="2x2 room preview">
 <p style="color:var(--light);font-size:.85rem">Preview of the generated 2×2 room (red lines = screen boundaries; white box = player spawn).</p>
 </main>

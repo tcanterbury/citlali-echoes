@@ -1,0 +1,2 @@
+-- Empty in the shipped game. tools/playtest.ps1 builds a TEST copy where this file is
+-- replaced by tests/autotest.lua (scripted inputs, screenshots and a log).

@@ -14,7 +14,9 @@ the converter does not cover (auto-layers, int grids, world view).
 Conventions
   * Tiles layer "Tiles": LDtk tile id t (0-based) -> game tile id t + 1. Cells left empty
     become tile 1 (ground). Tiles with id >= SOLID_FROM are solid (see slice_art.py).
-  * Entities layer: Door (rect, in the wall gap on a room edge), Spawn, Prop, Creature.
+  * Entities layer: Door (rect, in the wall gap on a room edge), Spawn, Prop, Creature,
+    Sign (text key), Pedestal (item id), Pit (rect), Vine (rect), Enemy (img, hp).
+  * Level field "dark" (Bool): the room is dark (needs the flashlight).
   * A door's "landing" is where the player appears when arriving through it: just inside
     the room, in front of the door, facing away from the wall.
   * Level identifiers are used as-is for room names and file names (lowercase advised).
@@ -30,11 +32,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LDTK = os.path.join(ROOT, "levels", "citlali.ldtk")
 OUT = os.path.join(ROOT, "source", "rooms")
 IMAGES = os.path.join(ROOT, "source", "images")
+DATA = os.path.join(ROOT, "source", "data")
 T = 16
 SOLID_FROM = 17  # keep in step with tools/slice_art.py / gen_room.py
 
 # landing offset from the door's inner edge, per wall: (axis, sign, distance)
 LANDING = {"s": ("y", -1, 10), "n": ("y", 1, 18), "e": ("x", -1, 12), "w": ("x", 1, 12)}
+
+
+def lua_keys(filename):
+    """Top-level keys of a data table: lines like '  key = ...' (two-space indent)."""
+    path = os.path.join(DATA, filename)
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return set(re.findall(r"^  (\w+) = ", f.read(), re.M))
+
+
+STRING_KEYS = lua_keys("strings.lua")
+ITEM_IDS = lua_keys("items.lua")
 
 
 def fields_of(ent):
@@ -74,8 +90,10 @@ def convert_level(lv, errors):
         if 0 <= cx < w and 0 <= cy < h:
             tiles[cy * w + cx] = gt["t"] + 1
 
+    lvf = {f["__identifier"]: f["__value"] for f in lv.get("fieldInstances", [])}
     room = {"name": name, "w": w, "h": h, "tiles": tiles, "spawns": {}, "props": [],
-            "creatures": [], "doors": []}
+            "creatures": [], "doors": [], "signs": [], "pedestals": [], "pits": [], "vines": [],
+            "enemies": [], "dark": bool(lvf.get("dark"))}
     for e in layers["Entities"]["entityInstances"]:
         kind, f = e["__identifier"], fields_of(e)
         x, y = e["px"]
@@ -96,6 +114,26 @@ def convert_level(lv, errors):
             if not img or not os.path.exists(os.path.join(IMAGES, "sprites", img + ".png")):
                 errors.append("level %s: creature image '%s' not in source/images/sprites" % (name, img))
             room["creatures"].append({"img": img, "x": x, "y": y, "fly": bool(f.get("fly"))})
+        elif kind == "Sign":
+            key, img = f.get("text"), f.get("img") or "k_sign"
+            if key not in STRING_KEYS:
+                errors.append("level %s: sign text key '%s' not in data/strings.lua" % (name, key))
+            if not os.path.exists(os.path.join(IMAGES, "props", img + ".png")):
+                errors.append("level %s: sign image '%s' not in source/images/props" % (name, img))
+            room["signs"].append({"text": key, "img": img, "x": x, "y": y})
+        elif kind == "Pedestal":
+            item = f.get("item")
+            if item not in ITEM_IDS:
+                errors.append("level %s: pedestal item '%s' not in data/items.lua" % (name, item))
+            room["pedestals"].append({"item": item, "x": x, "y": y})
+        elif kind in ("Pit", "Vine"):
+            r = {"x": x, "y": y, "w": e["width"], "h": e["height"]}
+            room["pits" if kind == "Pit" else "vines"].append(r)
+        elif kind == "Enemy":
+            img = f.get("img")
+            if not img or not os.path.exists(os.path.join(IMAGES, "sprites", img + ".png")):
+                errors.append("level %s: enemy image '%s' not in source/images/sprites" % (name, img))
+            room["enemies"].append({"img": img, "x": x, "y": y, "hp": f.get("hp") or 2})
         elif kind == "Door":
             d = {"name": f.get("name"), "x": x, "y": y, "w": e["width"], "h": e["height"],
                  "target_room": f.get("target_room"), "target_door": f.get("target_door")}
@@ -133,6 +171,7 @@ def lua_room(r):
          '  name = "%s",' % r["name"],
          "  w = %d, h = %d," % (r["w"], r["h"]),
          "  solidFrom = %d," % SOLID_FROM,
+         "  dark = %s," % ("true" if r["dark"] else "false"),
          "  spawns = {"]
     for n, (x, y) in sorted(r["spawns"].items()):
         L.append('    ["%s"] = { x = %d, y = %d },' % (n, x, y))
@@ -147,6 +186,19 @@ def lua_room(r):
     for c in r["creatures"]:
         L.append('    { img = "%s", x = %d, y = %d, fly = %s },'
                  % (c["img"], c["x"], c["y"], "true" if c["fly"] else "false"))
+    L += ["  },", "  signs = {"]
+    for g in r["signs"]:
+        L.append('    { text = "%s", img = "%s", x = %d, y = %d },' % (g["text"], g["img"], g["x"], g["y"]))
+    L += ["  },", "  pedestals = {"]
+    for g in r["pedestals"]:
+        L.append('    { item = "%s", x = %d, y = %d },' % (g["item"], g["x"], g["y"]))
+    for key in ("pits", "vines"):
+        L += ["  },", "  %s = {" % key]
+        for g in r[key]:
+            L.append("    { x = %d, y = %d, w = %d, h = %d }," % (g["x"], g["y"], g["w"], g["h"]))
+    L += ["  },", "  enemies = {"]
+    for g in r["enemies"]:
+        L.append('    { img = "%s", x = %d, y = %d, hp = %d },' % (g["img"], g["x"], g["y"], g["hp"]))
     L += ["  },", "  doors = {"]
     for d in r["doors"]:
         L.append('    { name = "%s", x = %d, y = %d, w = %d, h = %d, targetRoom = "%s", targetDoor = "%s", '

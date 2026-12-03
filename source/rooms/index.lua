@@ -2,5 +2,7 @@
 Rooms = Rooms or {}
 import "rooms/valle_2x2"
 import "rooms/room_a"
+import "rooms/room_b"
+import "rooms/room_c"
 import "rooms/valle_east"
 RoomStart = { room = "valle_2x2", spawn = "start" }

@@ -4,6 +4,7 @@ Rooms.valle_2x2 = {
   name = "valle_2x2",
   w = 50, h = 30,
   solidFrom = 17,
+  dark = false,
   spawns = {
     ["start"] = { x = 192, y = 352 },
   },
@@ -40,7 +41,6 @@ Rooms.valle_2x2 = {
     26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,1,13,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,26,
   },
   props = {
-    { img = "k_sign", x = 224, y = 344, cw = 8, ch = 4 },
     { img = "k_chest", x = 544, y = 176, cw = 14, ch = 8 },
     { img = "k_pot", x = 506, y = 190, cw = 10, ch = 8 },
     { img = "k_pot", x = 584, y = 190, cw = 10, ch = 8 },
@@ -90,6 +90,18 @@ Rooms.valle_2x2 = {
     { img = "snake", x = 420, y = 340, fly = false },
     { img = "ghost", x = 700, y = 120, fly = true },
     { img = "bat", x = 150, y = 120, fly = true },
+  },
+  signs = {
+    { text = "valle_sign", img = "k_sign", x = 224, y = 344 },
+    { text = "valle_carving", img = "carving", x = 300, y = 392 },
+  },
+  pedestals = {
+  },
+  pits = {
+  },
+  vines = {
+  },
+  enemies = {
   },
   doors = {
     { name = "south", x = 384, y = 448, w = 32, h = 32, targetRoom = "room_a", targetDoor = "north", edge = "s", lx = 400, ly = 438 },
