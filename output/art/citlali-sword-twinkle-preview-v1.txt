@@ -1,0 +1,1 @@
+Built-in image generation. Prompt: Four-frame monochrome sword glint strip: tiny dot, small cross, large four-point star with white center, diminished cross. Centered frames, hard pixel edges, white background, no labels. Intended for 16x16 logical tiles; generated artwork is an enlarged design preview, not a validated production sprite sheet.
