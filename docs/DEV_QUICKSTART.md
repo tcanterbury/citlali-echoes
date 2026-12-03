@@ -69,6 +69,9 @@ PD_Citlalli/
     slice_loteria.py      <- converts the colour Loteria cards to 1-bit (art dithered, caption crisp)
     gen_room.py           <- SEEDS levels/citlali.ldtk (the tutorial rooms) once; never overwrites without --force
     gen_icons.py          <- boots, flashlight, pedestal, carved stone icons
+    slice_buttons.py      <- Playdate button icons (A, B, crank...) -> images/ui/buttons-table-16-16.png
+    export_intro.py       <- packs the approved intro previews (output/art) into images/intro/
+    intro_timing.py       <- art/intro/timing.json -> source/data/intro_timing.lua (tune in output/intro-demo)
     playtest.ps1          <- scripted playtest in the Simulator (see below)
     ldtk_lib.py           <- tiny LDtk project writer used by gen_room.py
     ldtk_to_lua.py        <- levels/citlali.ldtk -> source/rooms/*.lua (validates doors and images)
@@ -85,7 +88,7 @@ PD_Citlalli/
 
 Regenerate art after changing the tools: `python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py; python tools/gen_icons.py`.
 
-**Scripted playtest (M3):** `powershell -NoProfile -File tools/playtest.ps1` (or the VS Code task "Citlali: Playtest (scripted)") builds a test copy where `tests/autotest.lua` presses the buttons and turns the crank, plays Valle -> A -> B -> C, checks 27 things, writes screenshots and a log to `build/playtest/`, then closes the Simulator. A Simulator window opens for about a minute: leave it alone. It plays the real game engine, but a person still needs to judge feel (speeds, wipe, the crank on the real device).
+**Scripted playtest (M3):** `powershell -NoProfile -File tools/playtest.ps1` (or the VS Code task "Citlali: Playtest (scripted)") builds a test copy where `tests/autotest.lua` presses the buttons and turns the crank, plays the intro (stills, skip, Press A) and then Valle -> A -> B -> C, checks 32 things, writes screenshots and a log to `build/playtest/`, then closes the Simulator. A Simulator window opens for about a minute: leave it alone. It plays the real game engine, but a person still needs to judge feel (speeds, wipe, the crank on the real device).
 
 **Level entities (LDtk):** `Door`, `Spawn`, `Prop`, `Creature`, `Sign` (field `text` = key in `data/strings.lua`), `Pedestal` (`item` = id in `data/items.lua`), `Pit` (rect), `Vine` (rect), `Enemy` (`img`, `hp`); level field `dark`. The converter validates all of them.
 

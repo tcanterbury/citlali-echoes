@@ -20,7 +20,7 @@
     {
       "label": "Citlali: Regenerate art",
       "type": "shell",
-      "command": "python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py; python tools/gen_icons.py",
+      "command": "python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py; python tools/gen_icons.py; python tools/slice_buttons.py; python tools/intro_timing.py",
       "problemMatcher": []
     },
     {

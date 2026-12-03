@@ -307,6 +307,15 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 - **Imagetable cells (1-based):** down 1-4, up 5-8, left 9-12, roll 13-16. `source/entities/player.lua` picks the cell (`animate`).
 - **First pass, not final:** the silhouette is deliberately simple. Not drawn yet: sword swing (A), hurt, item-get, push/pull, a lit-flashlight pose. Her name and story role are still open (question 2).
 
+### 13.5 Intro and title screen (built)
+
+- **What it is:** the game opens on an animated intro (`source/ui/intro.lua`): the princess holds her obsidian sword on her shoulder, a twinkle runs along the blade, the screen flashes black/white while she winds up, a rising slash sweeps to the upper right, then **Citlali** slides in from the left and *Echoes of the Future* from the right, and finally a blinking **"Press (A) to start"** appears.
+- **Controls:** A or B during the animation skips straight to the finished title; A on the title fades to black (dither) and the game wipes in. Nothing else runs while the intro is up.
+- **Art:** `source/images/intro/` (opening picture, 3-pose strip, slash trail, title, subtitle, twinkle), packed by `tools/export_intro.py`. The button icon is cell 6 of `source/images/ui/buttons-table-16-16.png`, sliced from `art/ui/PlayDate Buttons.png` (your Playdate button sheet) by `tools/slice_buttons.py`.
+- **Timing is data:** every start time, duration, position and easing lives in `art/intro/timing.json` and is converted to `source/data/intro_timing.lua` by `tools/intro_timing.py`. Tune it live in `output/intro-demo/index.html` (preview on the left, sliders on the right, a timeline bar per sprite), press "Copy settings", paste the JSON over `art/intro/timing.json` and run the converter.
+- **How the flashes work:** the scene is composed as white ink on black in an offscreen image and shown normal or inverted; the twinkle uses the XOR draw mode so it is white on the black blade edge and black on white. The intro is a pure function of time, so the scripted playtest can capture exact stills.
+- **Checked by the scripted playtest** (`docs/intro_preview.png`): the stills above, A-to-skip, A-to-start, and the wipe into the Valle.
+
 ---
 
 ## 14. Cultural care guidelines
@@ -347,7 +356,7 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 | M1 | Player move, roll, camera in a **2 x 2 room**. **Built** (`source/rooms/valle_2x2.lua`, generated; preview in `docs/valle_2x2_preview.png`); Simulator playtest pending |
 | M2 | Door transitions + **LDtk import**. **Built**: `levels/citlali.ldtk` (3 linked rooms), `tools/ldtk_to_lua.py`, `world/room_manager.lua` (dither wipe, paired doors); compiled and geometry-checked, Simulator playtest pending. LDtk editor not yet installed/tried |
 | M3 | Tutorial (Valle -> A -> B -> C), flashlight + crank, **HUD brightness follows the flashlight level**. **Built and scripted-playtested** (27 checks pass in the Simulator: `tools/playtest.ps1`); a human playtest on the Simulator and the device is still pending. Rooms A/B/C are placeholders in look and layout; the crank is only tested with a simulated crank |
-| M3.5 | Title screen + Equipment/pause screen |
+| M3.5 | Title screen (**built**: animated intro, Press A) + Equipment/pause screen |
 | M4 | First real cave (puzzle) + chest + save/load |
 | M5 | First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec's forge + bellows minigame) |
 | M6 | Codex Lens + retroactive carvings + Journal |

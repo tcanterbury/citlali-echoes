@@ -136,12 +136,13 @@
   art/third_party/mexican-loteria-sprites/ &lt;- 55 colour Loteria cards + card back
   levels/citlali.ldtk     &lt;- the LDtk project: edit rooms here
   tests/autotest.lua      &lt;- the scripted playtest (test build only)
+  art/intro/timing.json   &lt;- intro timing (tuned in output/intro-demo) -> tools/intro_timing.py -> source/data/intro_timing.lua
   docs/                   &lt;- these docs
   .vscode/                &lt;- tasks.json, launch.json (Run + Debug), settings, extensions
   build/Citlali.pdx       &lt;- build output (git-ignored)</pre>
 <div class="cmd"><code>python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py; python tools/gen_icons.py</code><button data-c="python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py">Copy</button></div>
 <p style="color:var(--light);font-size:.9rem">Regenerate art after changing the tools.</p>
-<div class="note"><b>Scripted playtest (M3):</b> <code>powershell -NoProfile -File tools/playtest.ps1</code> (VS Code task “Citlali: Playtest (scripted)”). A test copy presses the buttons and turns the crank, plays Valle → A → B → C, checks 27 things, writes screenshots + a log to <code>build/playtest/</code> and closes the Simulator. A window opens for about a minute: leave it alone. It plays the real engine, but a person still has to judge feel.</div>
+<div class="note"><b>Scripted playtest (M3):</b> <code>powershell -NoProfile -File tools/playtest.ps1</code> (VS Code task “Citlali: Playtest (scripted)”). A test copy presses the buttons and turns the crank, plays the intro (stills, skip, Press A) then Valle → A → B → C, checks 32 things, writes screenshots + a log to <code>build/playtest/</code> and closes the Simulator. A window opens for about a minute: leave it alone. It plays the real engine, but a person still has to judge feel.</div>
 <div class="note"><b>Level entities (LDtk):</b> Door, Spawn, Prop, Creature, <b>Sign</b> (text key), <b>Pedestal</b> (item id), <b>Pit</b>, <b>Vine</b>, <b>Enemy</b> (img, hp); level field <b>dark</b>. The converter validates them all.</div>
 <div class="note"><b>Level workflow (M2):</b> edit rooms in LDtk (<code>levels/citlali.ldtk</code>), run <code>python tools/ldtk_to_lua.py</code>, rebuild. The converter checks door pairs, edges, landing spots and image names, and writes nothing if anything is wrong. <code>gen_room.py</code> only <i>seeds</i> the project (use <code>--force</code> to reseed and lose edits). LDtk isn’t installed here yet (ldtk.io); the seed file was written from the JSON docs and not yet opened in the editor.</div>
 

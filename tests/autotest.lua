@@ -5,6 +5,7 @@
 local gfx = playdate.graphics
 
 AutoTest = {}
+AutoTest.intro = true -- main.lua starts the intro; the script plays it first
 
 local held, lastHeld, justNow = {}, {}, {}
 local crankDeg = 0
@@ -120,6 +121,27 @@ end
 -- ---- the playtest ----------------------------------------------------------------
 local function script()
   wait(5)
+
+  -- the intro: stills at the key moments (manual clock), skip, then A to start
+  log("== intro")
+  check(Intro.active, "the game opens on the intro")
+  local stills = { { 700, "i1_hold" }, { 1750, "i2_twinkle" }, { 2350, "i3_flash_windup" },
+                   { 2950, "i4_swing" }, { 3300, "i5_slash" }, { 4500, "i6_title_in" },
+                   { 5600, "i7_subtitle_in" }, { 7000, "i8_prompt_off" }, { 7300, "i8_prompt" } }
+  for _, s in ipairs(stills) do
+    Intro.setTime(s[1]); shot(s[2])
+  end
+  Intro.setTime(900)
+  tap("a"); wait(3)
+  check(Intro.active and Intro.clock >= 6000, "A during the animation skips to the title")
+  shot("i9_after_skip")
+  tap("a"); wait(4)
+  check(Intro.leaving > 0, "A on the title starts the fade out")
+  wait(14)
+  check(not Intro.active, "the intro hands over to the game")
+  untilIdle(); wait(3)
+  check(RoomManager.state == "idle", "the game wipes in from black")
+
   log("== START: valley")
   status("start"); check(room() == "valle_2x2", "game starts in the valley")
   shot("01_valle_start")

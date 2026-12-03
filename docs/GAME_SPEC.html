@@ -419,6 +419,10 @@
     window.addEventListener('keydown',function(e){var m={ArrowDown:'down',ArrowUp:'up',ArrowLeft:'left',ArrowRight:'right',' ':'roll'}[e.key];if(m){set(m);e.preventDefault();}});
   })();
   </script>
+  <h3>Intro &amp; title screen <small style="color:var(--light);font-weight:400">built • press A to start</small></h3>
+  <p>The game opens on an animated intro: sword on the shoulder → twinkle → black/white flashes while she winds up → rising slash → <b>Citlali</b> slides in from the left, <i>Echoes of the Future</i> from the right → a blinking <b>Press <span style="background:#fff;color:#000;border-radius:50%;padding:0 4px;font-size:11px">A</span> to start</b>. A or B during the animation skips to the finished title; A on the title fades to black and the game wipes in. Stills from the scripted playtest (the real engine, 400 × 240):</p>
+  <img class="pixel" style="width:900px;max-width:100%" src="intro_preview.png" alt="intro stills: hold, twinkle, flash wind-up, swing, slash, title, subtitle, prompt, after skip">
+  <div class="note"><b>Timing is data:</b> every start time, duration, position and easing is in <code>art/intro/timing.json</code> → <code>tools/intro_timing.py</code> → <code>source/data/intro_timing.lua</code>. Tune it live in <code>output/intro-demo/index.html</code> (preview left, sliders right, a timeline bar per sprite), press “Copy settings”, paste over the JSON, run the converter. The A icon is from your Playdate button sheet (<code>art/ui/PlayDate Buttons.png</code>, <code>tools/slice_buttons.py</code>).</div>
   <h3>Art &amp; sound</h3>
   <p>1-bit dither. References: Borgia and Mendoza codices, papel picado borders, Talavera patterns, alebrijes, lotería card framing. Marimba, guitar, guitarrón, huapango/son-flavored chiptune, a different instrument per region.</p>
 </section>
@@ -453,7 +457,7 @@
         <img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/14_c_beam.png" alt="Room C: the flashlight beam">
         <img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/16_c_low.png" alt="Low battery: the HUD dims with the light">
       </div></li>
-    <li style="--c:var(--azul)"><b>M3.5</b> Title screen + Equipment/pause screen</li>
+    <li style="--c:var(--azul)"><b>M3.5</b> Title screen (<b>built</b>: animated intro, Press A) + Equipment/pause screen</li>
     <li style="--c:var(--azul)"><b>M4</b> First puzzle cave + chest + save/load</li>
     <li style="--c:var(--morado)"><b>M5</b> First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec’s forge + bellows minigame)</li>
     <li style="--c:var(--morado)"><b>M6</b> Codex Lens + retroactive carvings + Journal</li>

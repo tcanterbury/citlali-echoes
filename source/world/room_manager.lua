@@ -95,6 +95,14 @@ function RoomManager.reloadArrival()
   enterRoom(a.room, a.spawn, a.door and findDoor(def, a.door) or nil)
 end
 
+-- Start with a black screen and wipe in (after the intro fades out).
+function RoomManager.wipeIn()
+  ensureOverlay()
+  drawOverlay(1)
+  RoomManager.state = "in"
+  RoomManager.t = 0
+end
+
 function RoomManager.busy()
   return RoomManager.state ~= "idle"
 end

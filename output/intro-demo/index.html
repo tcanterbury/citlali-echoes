@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Citlali — intro timing demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header><span>INTRO STUDY · 400 × 240</span><h1>Citlali — Echoes of the Future</h1></header>
+    <div class="layout">
+    <div class="left">
+    <div class="display" id="display">
+      <div class="screen" id="screen" role="img" aria-label="Animated Citlali game introduction">
+        <div class="scene" id="scene">
+          <img class="opening" src="../../source/images/intro/opening.png" alt="">
+          <div class="actor" id="actor"><img id="strip" src="../../source/images/intro/slash-poses-table-240-240.png" alt=""></div>
+          <img class="slash" id="slash" src="../../source/images/intro/slash-trail.png" alt="">
+        </div>
+        <div class="sparkle" id="sparkle"><img id="sparkle-strip" src="../../source/images/intro/twinkle-table-16-16.png" alt=""></div>
+        <div class="title-window"><img class="title-piece" id="title" src="../../source/images/intro/title.png" alt="Citlali"></div>
+        <div class="subtitle-window"><img class="subtitle-piece" id="subtitle" src="../../source/images/intro/subtitle.png" alt="Echoes of the Future"></div>
+      </div>
+    </div>
+    <div class="readout"><span id="phase">Ready</span><output id="time">0.00 / 7.80s</output></div>
+    <label class="sr-only" for="timeline">Animation timeline</label>
+    <input id="timeline" type="range" min="0" max="7800" step="10" value="0">
+    <div class="controls">
+      <button id="play">Play intro</button><button id="replay">Replay</button>
+      <label>Speed <select id="speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="1.5">1½×</option></select></label>
+      <label class="toggle"><input id="flashes" type="checkbox" checked> Black / white flashes</label>
+    </div>
+    <h2>Timeline <small>one bar per sprite or effect; click or drag to scrub</small></h2>
+    <div class="tracks" id="tracks"></div>
+    <p class="note">Shoulder pose · twinkle · flashes · slash · title from left · subtitle from right</p>
+    <p class="note secondary">Intro storyboard animation. Flashing uses the same artwork inverted, keeping every pose aligned.</p>
+    </div>
+    <div class="right">
+    <h2 class="first">Tuners <small>every start time, duration, position and easing; changes are saved in this browser</small></h2>
+    <div class="tunerbar">
+      <button id="reset">Reset to saved defaults</button>
+      <button id="copy">Copy settings</button>
+      <button id="paste">Load pasted settings</button>
+      <span class="hint">Space play/pause · ←/→ step 50 ms (Shift 500 ms)</span>
+    </div>
+    <div class="tuners" id="tuners"></div>
+    <textarea id="json" rows="5" spellcheck="false" placeholder="Settings JSON appears here after Copy; paste JSON here and press Load to apply it."></textarea>
+    </div>
+    </div>
+  </main>
+  <script src="intro.js"></script>
+</body>
+</html>
