@@ -275,7 +275,7 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 - **Location:** `art/third_party/kenney-1-bit/` (`monochrome_transparent.png`, `monochrome.png`; 49 x 22 cells of 16 x 16 with 1 px gaps). Original unpacked folder: `C:\Loads\Claude\Assets\kenney_1-bit-pack`.
 - **Why:** it is on our 16 px grid and supplies what the Oracles tiles lack: people, animals, monsters, chests, signs, cacti, swords, keys, potions, hearts, food.
 - **How it is used:** `tools/slice_kenney.py` cuts named cells (col, row) into `source/images/sprites|props|items/`. Picks so far: hero (25,0), coyote (31,7), alacran (31,8), bat (26,8), snake (28,8), ghost (27,8), chest (9,6), sign (0,7), cactus (6,1), torch (3,15), pot (12,9), plus items for the future HUD (heart, sword, key, potion, cheese, apple). `docs/kenney_picks.png` is the contact sheet.
-- **In the room now:** Kenney hero (front pose, mirrored for left; real 4-direction art later), a chest, pots, a sign, torches at the south door, four cacti (a taste of the Nopalera), and five idle creatures (flip every half second; bat and ghost bob). No AI, damage or loot yet.
+- **In the room now:** the animated princess (section 13.4; the Kenney hero cell is no longer used), a chest, pots, a sign, torches at the south door, four cacti (a taste of the Nopalera), and five idle creatures (flip every half second; bat and ghost bob). No AI, damage or loot yet.
 - **Bountiful Bits** (10 x 10) was considered and dropped: the 10 px size does not fit the 16 px grid.
 
 ### 13.3 Loteria cards: *mexican-loteria-sprites* (55 colour cards, 64 x 86)
@@ -287,6 +287,14 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 - **Conversion** (`tools/slice_loteria.py`): the art is ordered-dithered (Bayer 4x4) with each card's background tone stretched to white and an S-curve for contrast; the caption band becomes a white strip with the text thresholded to crisp black. Output: `source/images/loteria/NN_id.png` (NN = classic deck number), `bonus_elote.png`, `back.png`, plus `source/data/loteria.lua` (number, id, correctly accented display name, file). In-game names come from that table, not from the baked caption. Preview: `docs/loteria_preview.png`.
 - **Known weak cards:** pale subjects on pale backgrounds come out thin: **El Gallo, Las Jaras, El Apache, La Chalupa, El Elote** (El Elote's art also carries a small "CHEMA" mark). Fix later with per-card tone overrides or hand touch-up; they are readable and countable as is.
 - **Text note:** keep Spanish names in the single strings table for review (section 14).
+
+### 13.4 The hero: animated princess (our own art, 16 x 16)
+
+- **Source:** drawn by hand as ASCII pixel maps in `tools/gen_hero.py` (no asset pack has a 2D princess; the `anim` folder in the assets is 3D FBX motion). Output: `source/images/hero/hero-table-16-16.png` (an imagetable of 16 cells) and `docs/hero_preview.png`.
+- **Look:** a white figure with black details (the world is black): tiara with a star (a nod to *citlali*), a long braid, a short dress with a **papel-picado** dotted hem.
+- **Frames:** walk down, up and left, 4 poses each (stand, step, stand, step; the right-facing walk is the left one mirrored), the stand pose doubles as idle, plus a 4-frame **roll** (a spinning ball with a band and a crown dot). Walk pose changes every 6 frames; the body dips a pixel on the step poses; roll frames follow the 8-frame roll.
+- **Imagetable cells (1-based):** down 1-4, up 5-8, left 9-12, roll 13-16. `source/entities/player.lua` picks the cell (`animate`).
+- **First pass, not final:** the silhouette is deliberately simple. Not drawn yet: sword swing (A), hurt, item-get, push/pull, a lit-flashlight pose. Her name and story role are still open (question 2).
 
 ---
 

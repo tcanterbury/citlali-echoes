@@ -54,10 +54,11 @@ PD_Citlalli/
     ui/hud.lua            <- debug panel + minimap
     rooms/*.lua           <- GENERATED from levels/citlali.ldtk (one per level) + index.lua
     data/loteria.lua      <- GENERATED: the 54 cards (number, id, name, image)
-    images/               <- tiles-table-16-16.png, props/, sprites/, items/, loteria/ (GENERATED from the art packs)
+    images/               <- tiles-table-16-16.png, props/, sprites/, items/, loteria/, hero/ (GENERATED from the art packs and tools)
   tools/
     slice_art.py          <- cuts the 1-bit Oracles sheet into tiles + trees
     slice_kenney.py       <- cuts named Kenney 1-Bit sprites (hero, creatures, chest...)
+    gen_hero.py           <- draws the animated princess (pixel maps -> images/hero/hero-table-16-16.png)
     slice_loteria.py      <- converts the colour Loteria cards to 1-bit (art dithered, caption crisp)
     gen_room.py           <- SEEDS levels/citlali.ldtk (3 test rooms) once; never overwrites without --force
     ldtk_lib.py           <- tiny LDtk project writer used by gen_room.py
@@ -72,7 +73,7 @@ PD_Citlalli/
   build/Citlali.pdx       <- build output (git-ignored)
 ```
 
-Regenerate art after changing the tools: `python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py`.
+Regenerate art after changing the tools: `python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py`.
 
 **Level workflow (M2):** edit rooms in LDtk (`levels/citlali.ldtk`), then run `python tools/ldtk_to_lua.py` and rebuild. The converter checks that every door's `target_room` / `target_door` exists, that doors sit on a room edge, that landing spots are not inside walls, and that prop/creature images exist; it writes nothing if anything is wrong. `python tools/gen_room.py` only *seeds* the project the first time (add `--force` to reseed and lose your edits). LDtk itself is not installed on this machine yet (get it from ldtk.io); the seed file was written from the LDtk JSON docs and has not been opened in the editor.
 
@@ -110,6 +111,7 @@ Notes: the Debug config follows the extension's README (type `playdate`, `preLau
 ## 7. Status and next step
 
 - **Done (M0 + M1 + M2):** project skeleton, Run/Debug configs, a 2x2-screen room (50 x 30 tiles, 800 x 480 px) using the 1-bit Oracles tiles, a scrolling camera, player movement and **roll (B)**, wall and tree collisions, a status panel and a minimap. **M2:** three linked rooms (`valle_2x2` 2x2, `room_a` 1x1, `valle_east` 1x2) live in `levels/citlali.ldtk`; walking into a door does a dither wipe, loads the paired room and places the player at the matching door facing into the room. Doors are paired by name.
+- **Hero:** an animated princess (own art, `tools/gen_hero.py`): 4-pose walk in 3 directions (right mirrored), idle, 4-frame roll. See GAME_SPEC 13.4 and `docs/hero_preview.png`.
 - **Loteria cards:** converted to 1-bit and ready (`source/images/loteria/`, `source/data/loteria.lua`, `docs/loteria_preview.png`); not used in-game until the Equipment screen (M3.5/M7).
 - **To check on your machine:** F5 on "Citlali: Run (Simulator)". Walk the south door (Valle -> room_a), the east door (Valle -> valle_east), then loop through the other doors. Check the wipe feels right and that you never re-trigger a door on arrival. This was compiled with `pdc` and the door geometry was checked by script, but not yet played.
 - **Next:** M3 (tutorial rooms Valle -> A -> B -> C, flashlight + crank, HUD brightness).

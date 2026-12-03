@@ -112,10 +112,11 @@
     ui/hud.lua            &lt;- debug panel + minimap
     rooms/*.lua           &lt;- GENERATED from levels/citlali.ldtk + index.lua
     data/loteria.lua      &lt;- GENERATED: the 54 cards
-    images/               &lt;- tiles-table-16-16.png, props/, sprites/, items/, loteria/ (GENERATED from the art packs)
+    images/               &lt;- tiles-table-16-16.png, props/, sprites/, items/, loteria/, hero/ (GENERATED from the art packs and tools)
   tools/
     slice_art.py          &lt;- cuts the 1-bit Oracles sheet into tiles + trees
     slice_kenney.py       &lt;- cuts named Kenney 1-Bit sprites (hero, creatures, chest...)
+    gen_hero.py           &lt;- draws the animated princess (-&gt; images/hero/hero-table-16-16.png)
     slice_loteria.py      &lt;- colour Loteria cards -> 1-bit (art dithered, caption crisp)
     gen_room.py           &lt;- SEEDS levels/citlali.ldtk once (never overwrites without --force)
     ldtk_lib.py           &lt;- tiny LDtk project writer
@@ -128,7 +129,7 @@
   docs/                   &lt;- these docs
   .vscode/                &lt;- tasks.json, launch.json (Run + Debug), settings, extensions
   build/Citlali.pdx       &lt;- build output (git-ignored)</pre>
-<div class="cmd"><code>python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py</code><button data-c="python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py">Copy</button></div>
+<div class="cmd"><code>python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py</code><button data-c="python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py">Copy</button></div>
 <p style="color:var(--light);font-size:.9rem">Regenerate art after changing the tools.</p>
 <div class="note"><b>Level workflow (M2):</b> edit rooms in LDtk (<code>levels/citlali.ldtk</code>), run <code>python tools/ldtk_to_lua.py</code>, rebuild. The converter checks door pairs, edges, landing spots and image names, and writes nothing if anything is wrong. <code>gen_room.py</code> only <i>seeds</i> the project (use <code>--force</code> to reseed and lose edits). LDtk isn’t installed here yet (ldtk.io); the seed file was written from the JSON docs and not yet opened in the editor.</div>
 
@@ -164,6 +165,7 @@
 
 <h2>7 · Status and next step</h2>
 <div class="note"><span class="ok">✔ Built (M0 + M1 + M2):</span> skeleton, Run/Debug configs, a 2×2 room, scrolling camera, movement and <b>roll (B)</b>, collisions, status panel and minimap. <b>M2:</b> three linked rooms (<code>valle_2x2</code> 2×2, <code>room_a</code> 1×1, <code>valle_east</code> 1×2) in <code>levels/citlali.ldtk</code>. Walk into a door: dither wipe, paired room loads, you appear at the matching door facing in.</div>
+<div class="note"><span class="ok">✔ Animated hero:</span> our own 16×16 princess (<code>tools/gen_hero.py</code>): 4-pose walk in 3 directions (right mirrored), idle, 4-frame roll. Preview and live demo in the Game Spec art section.<br><img class="pixel" style="width:256px;image-rendering:pixelated" src="hero_preview.png" alt="hero frames"></div>
 <div class="note"><span class="ok">✔ Loteria cards ready:</span> 54 + El Elote converted to 1-bit (<code>source/images/loteria/</code>, <code>source/data/loteria.lua</code>). Not used in-game until the Equipment screen.</div>
 <p><b>To check on your machine:</b> F5 on “Citlali: Run (Simulator)”. South door (Valle → room_a), east door (Valle → valle_east), then loop through the other doors. Does the wipe feel right? Do you ever re-trigger a door on arrival? <i>Compiled with pdc and door geometry checked by script, not yet played.</i></p>
 <p><b>Next:</b> M3 (tutorial rooms Valle → A → B → C, flashlight + crank, HUD brightness).</p>

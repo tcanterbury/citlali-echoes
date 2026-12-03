@@ -370,7 +370,7 @@
   <h3>Characters, props &amp; items: <i>Kenney 1-Bit Pack</i> <small style="color:var(--light);font-weight:400">16×16 • CC0</small></h3>
   <p>On our 16 px grid, and it supplies what the Oracles tiles lack: people, animals, monsters, chests, signs, cacti, swords, keys, potions, hearts, food. <code>tools/slice_kenney.py</code> cuts named cells into the game. Contact sheet of everything picked so far (3×):</p>
   <img class="pixel" style="width:576px;max-width:100%;background:#28003c" src="kenney_picks.png" alt="Kenney picks">
-  <div class="note"><b>In the room now:</b> Kenney hero (front pose, mirrored for left), a chest, pots, a sign, torches at the south door, four cacti (a taste of the Nopalera) and five idle creatures: coyote, alacrán, snake, bat, ghost. No AI, damage or loot yet. <b>Bountiful Bits</b> (10×10) was considered and dropped: it doesn’t fit the 16 px grid.</div>
+  <div class="note"><b>In the room now:</b> the animated princess (section below), a chest, pots, a sign, torches at the south door, four cacti (a taste of the Nopalera) and five idle creatures: coyote, alacrán, snake, bat, ghost. No AI, damage or loot yet. <b>Bountiful Bits</b> (10×10) was considered and dropped: it doesn’t fit the 16 px grid.</div>
   <h3>Loteria cards: <i>mexican-loteria-sprites</i> <small style="color:var(--light);font-weight:400">55 colour cards • 64×86</small></h3>
   <p>The classic <b>54</b> plus <b>El Elote</b> (not in the classic deck: kept as a bonus, not counted). One card layout for all: outline, margin, art, a 5 px caption on rows 71–75, so a single conversion rule fits every card. The cards are <b>full colour (~390 colours)</b>, so they have to be converted for the 1-bit screen.</p>
   <h4 style="margin-bottom:4px">Before → after (3×): original colour, then the game version</h4>
@@ -385,6 +385,39 @@
   <h4 style="margin-bottom:4px">The whole deck, converted (2×)</h4>
   <img class="pixel" style="width:1000px;max-width:100%;background:#6e6e6e" src="loteria_preview.png" alt="all loteria cards in 1-bit">
   <div class="note"><b>How:</b> art ordered-dithered (Bayer 4×4) with each card’s background tone pushed to white plus an S-curve for contrast; caption band becomes a white strip with crisp black text (<code>tools/slice_loteria.py</code>). Names with accents come from <code>source/data/loteria.lua</code>. <b>Known weak:</b> El Gallo, Las Jaras, El Apache, La Chalupa, El Elote (pale subject on pale ground) — readable, to hand-tune later. <b>Unused:</b> <code>carta.png</code> (blue board). <code>elcaso</code> is El Cazo. A 12×5 page of 32×43 thumbnails would hold all 54 on one screen if re-dithered at that size.</div>
+  <h3>The hero: animated princess <small style="color:var(--light);font-weight:400">our own 16×16 art</small></h3>
+  <p>No pack has a 2D princess, so she is hand-drawn as pixel maps in <code>tools/gen_hero.py</code>: a white figure with black details (the world is black), a <b>star tiara</b> (citlali), a long braid and a <b>papel-picado</b> dotted hem. Walk down, up and left (right is the left mirrored), four poses each, plus a four-frame roll.</p>
+  <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+    <div>
+      <canvas id="heroDemo" width="128" height="128" style="width:256px;height:256px;image-rendering:pixelated;background:#000;border:3px solid var(--light);border-radius:6px"></canvas>
+      <div id="heroBtns" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+        <button data-d="down">↓ down</button><button data-d="up">↑ up</button><button data-d="left">← left</button><button data-d="right">→ right</button><button data-d="roll">⟳ roll</button><button data-d="idle">idle</button>
+      </div>
+      <small style="color:var(--light)">Click, or use the arrow keys / space while this page has focus.</small>
+    </div>
+    <img class="pixel" style="width:384px;max-width:100%;image-rendering:pixelated" src="hero_preview.png" alt="all hero frames">
+  </div>
+  <div class="note"><b>Cells (1-based):</b> down 1–4, up 5–8, left 9–12, roll 13–16. A step lasts 6 frames at 30 fps; the body dips a pixel on step poses. <b>First pass:</b> simple on purpose. Not drawn yet: sword swing, hurt, item-get, push/pull. Her name and story role are still open (question 2).</div>
+  <script>
+  (function(){
+    var cv=document.getElementById('heroDemo'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
+    var img=new Image();img.src='../source/images/hero/hero-table-16-16.png';
+    var dir='down',t=0,moving=true,base={down:0,up:4,left:8,right:8};
+    function draw(){
+      cx.clearRect(0,0,128,128);if(!img.complete)return;
+      var cell,flip=false;
+      if(dir==='roll'){cell=12+(Math.floor(t/2)%4);}
+      else{cell=base[dir]+(moving?Math.floor(t/6)%4:0);flip=(dir==='right');}
+      var sx=(cell%4)*16,sy=Math.floor(cell/4)*16;
+      cx.save();if(flip){cx.translate(128,0);cx.scale(-1,1);}
+      cx.drawImage(img,sx,sy,16,16,16,16,96,96);cx.restore();
+    }
+    setInterval(function(){t++;draw();},1000/30);
+    function set(d){if(d==='idle'){moving=false;}else{moving=true;dir=d;}t=0;}
+    document.getElementById('heroBtns').addEventListener('click',function(e){var d=e.target.getAttribute('data-d');if(d)set(d);});
+    window.addEventListener('keydown',function(e){var m={ArrowDown:'down',ArrowUp:'up',ArrowLeft:'left',ArrowRight:'right',' ':'roll'}[e.key];if(m){set(m);e.preventDefault();}});
+  })();
+  </script>
   <h3>Art &amp; sound</h3>
   <p>1-bit dither. References: Borgia and Mendoza codices, papel picado borders, Talavera patterns, alebrijes, lotería card framing. Marimba, guitar, guitarrón, huapango/son-flavored chiptune, a different instrument per region.</p>
 </section>
