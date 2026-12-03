@@ -41,7 +41,7 @@
 
     <div class="panels">
       <figure id="figOrig"><div class="cwrap"><canvas id="cOrig" class="zoom pick"></canvas><div class="pgrid"></div><div class="mark"></div></div><figcaption>Original colour <small id="bgInfo"></small> <small id="inkInfo"></small></figcaption></figure>
-      <figure id="figRes"><div class="cwrap"><canvas id="cRes" class="zoom"></canvas><div class="pgrid"></div><div class="mark"></div></div><figcaption>Result <small id="editInfo"></small> <small id="hoverInfo"></small></figcaption></figure>
+      <figure id="figRes"><div class="cwrap"><canvas id="cRes" class="zoom"></canvas><div class="pgrid"></div><div class="mark"></div><div class="selbox"></div></div><figcaption>Result <small id="editInfo"></small> <small id="hoverInfo"></small></figcaption></figure>
       <figure id="figGame"><canvas id="cGame" class="zoom"></canvas><figcaption>In the game now <small id="gameInfo"></small></figcaption></figure>
     </div>
 
@@ -52,6 +52,7 @@
         <button class="tool" data-tool="0" title="Paint black">&#9632; Black</button>
         <button class="tool" data-tool="1" title="Paint white">&#9633; White</button>
         <button class="tool" data-tool="x" title="Put the dithered pixel back">&#9003; Restore</button>
+        <button class="tool" data-tool="sel" title="Drag a box on the Result, then drag inside it (or use the arrow keys) to move those pixels. Shift+arrows move 8 px. Esc to deselect.">&#11034; Select &amp; move</button>
         <button id="undo" title="Ctrl+Z">&#8630; Undo</button>
         <button id="clearEdits">Clear touch-ups</button>
         <button id="clearInk" title="Remove everything drawn on the Original">Clear ink</button>
@@ -66,6 +67,11 @@
         <span id="removeSw" class="blacksw"></span>
         <label>Tolerance <input type="range" id="removeTol" min="0" max="120" value="30" style="width:90px"> <b id="removeTolTxt">30</b></label>
         <button id="clearRemove" title="Forget the removed colours for this card">Clear removes</button>
+        <button id="eyeDither" title="Click the Original on a colour: everything close to it gets its own shade (and an outline) instead of the normal dither">&#9618; Pick colour to dither</button>
+        <span id="ditherSw" class="blacksw"></span>
+        <label>Tolerance <input type="range" id="ditherTol" min="0" max="120" value="30" style="width:90px"> <b id="ditherTolTxt">30</b></label>
+        <label title="Draw a 1 px black line just inside the edge of each dithered colour"><input type="checkbox" id="ditherOutline" checked> Outline</label>
+        <button id="clearDither" title="Forget the dithered colours for this card">Clear dithers</button>
         <button id="eyedrop" title="Then click the original to choose the background colour">&#9998; Pick background</button>
         <label><input type="checkbox" id="pd"> Playdate colours</label>
         <label>Zoom <input type="range" id="zoom" min="2" max="16" value="4" step="1"> <b id="zoomTxt">4&times;</b></label>

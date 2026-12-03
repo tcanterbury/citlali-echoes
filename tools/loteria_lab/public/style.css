@@ -90,3 +90,7 @@ canvas.zoom { box-sizing: content-box; } /* so the 64x86 pixels fill exactly zoo
 .swb:hover { border-color: var(--rosa); }
 #eyeBlack.on { background: var(--rosa); border-color: var(--rosa); color: #fff; }
 #eyeRemove.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+.dpick { display: inline-flex; align-items: center; gap: 4px; }
+.dpick input[type=range] { width: 70px; }
+.dpick b { min-width: 3.2em; font-weight: 600; }
+.selbox { position: absolute; pointer-events: none; display: none; outline: 2px dashed #f2a516; box-shadow: 0 0 0 3px #fff8; z-index: 3; }

@@ -1,4 +1,4 @@
-import { W, H, CAP_TOP, DEFAULTS, METHODS, convert, analyse, lum, diffCount } from './engine.js';
+import { W, H, CAP_TOP, DEFAULTS, METHODS, convert, applyDither, moveRect, analyse, lum, diffCount } from './engine.js';
 
 const $ = (s) => document.querySelector(s);
 const WEAK = new Set(['01_elgallo', '31_lasjaras', '38_elapache', '48_lachalupa', 'bonus_elote']);  // pale subject on pale ground
@@ -15,18 +15,19 @@ const SPEC = [
   { k: 'capThr', label: 'Caption text', min: 0.05, max: 0.6, step: 0.01 },
 ];
 
-let cards = [], tuning, sel = 0, scope = 'card', tool = 'none', picker = null, showOrig = false, zoom = +localStorage.getItem('loteriaZoom') || 4, pd = false;
+let cards = [], tuning, sel = 0, scope = 'card', tool = 'none', picker = null, selBox = null, selDrag = null, showOrig = false, zoom = +localStorage.getItem('loteriaZoom') || 4, pd = false;
 const results = [];       // final bits per card (with touch-ups)
 const undo = {};          // key -> [snapshots of that card's edits]
 let gameBits = null, saveTimer = null;
 
 // ---------- helpers ----------
 const cur = () => cards[sel];
+const drawTool = () => tool !== 'none' && tool !== 'sel';   // the pencils; 'sel' is the Select & move tool
 const defaultsNow = () => ({ ...DEFAULTS, ...tuning.defaults });
 const resolved = (key) => ({ ...defaultsNow(), ...(tuning.overrides[key] || {}) });
 const editsOf = (key) => tuning.edits[key] || {};
 const hasEdits = (key) => Object.keys(editsOf(key)).length > 0;
-const isTuned = (key) => Object.keys(tuning.overrides[key] || {}).length > 0 || hasEdits(key) || Object.keys(tuning.inks[key] || {}).length > 0 || hasPicks('black', key) || hasPicks('remove', key);
+const isTuned = (key) => Object.keys(tuning.overrides[key] || {}).length > 0 || hasEdits(key) || Object.keys(tuning.inks[key] || {}).length > 0 || hasPicks('black', key) || hasPicks('remove', key) || hasPicks('dither', key);
 const isPinned = (key) => !!tuning.pinned[key];
 function status(msg, cls = '') { const s = $('#status'); s.textContent = msg; s.className = 'status ' + cls; }
 
@@ -36,12 +37,18 @@ const hasInk = (key) => Object.keys(inksOf(key)).length > 0;
 // Colour pickers on the Original. Each kind holds colours; every art pixel close to one is forced:
 //   black  -> pure black (ink the automatic conversion lost)
 //   remove -> the card's background colour (a colour you want gone: stains, a halo, a stray tint)
-const PICK_STORE = { black: 'blacks', remove: 'removes' };
+//   dither -> a flat shade of its own (0-100% black, set per colour) with an optional black outline; applied to the
+//             1-bit result, after the dither, so it does not touch the source pixels
+const PICK_STORE = { black: 'blacks', remove: 'removes', dither: 'dithers' };
 const KINDS = Object.keys(PICK_STORE);
+const SRC_KINDS = ['black', 'remove'];     // the kinds that rewrite source colours (see applyInks)
+const DITHER_LV = 50;                      // shade given to a newly picked colour
+let outlinePref = true;                    // the Outline checkbox, kept even while a card has no dither picks
 const cap = (k) => k[0].toUpperCase() + k.slice(1);
-const picksOf = (kind, key) => tuning[PICK_STORE[kind]][key] || { picks: [], tol: 30 };
+const blank = (kind) => kind === 'dither' ? { picks: [], tol: 30, lv: [], outline: outlinePref } : { picks: [], tol: 30 };
+const picksOf = (kind, key) => tuning[PICK_STORE[kind]][key] || blank(kind);
 const hasPicks = (kind, key) => picksOf(kind, key).picks.length > 0;
-const srcChanged = (key) => hasInk(key) || KINDS.some((k) => hasPicks(k, key));
+const srcChanged = (key) => hasInk(key) || SRC_KINDS.some((k) => hasPicks(k, key));
 function forceColour(p, src, bl, col) { // match on the untouched colours (src), write into p
   const t2 = bl.tol * bl.tol;
   for (let y = 0; y < CAP_TOP; y++) for (let x = 0; x < W; x++) {
@@ -73,13 +80,29 @@ function paramsFor(key, c) {
   if (srcChanged(key)) { if (p.lo == null) p.lo = c.stats0.lo; if (p.bg == null) p.bg = c.stats0.bgRGB; }
   return p;
 }
+// pixels the dither picks must leave alone: colours forced black, and hand ink
+function skipMask(c) {
+  const skip = new Uint8Array(W * H), bk = picksOf('black', c.key), t2 = bk.tol * bk.tol;
+  if (bk.picks.length) for (let j = 0; j < W * H; j++) {
+    const i = j * 4;
+    for (const q of bk.picks) { const dr = c.px0[i] - q[0], dg = c.px0[i + 1] - q[1], db = c.px0[i + 2] - q[2]; if (dr * dr + dg * dg + db * db <= t2) { skip[j] = 1; break; } }
+  }
+  for (const k in inksOf(c.key)) { const [x, y] = k.split(',').map(Number); skip[y * W + x] = 1; }
+  return skip;
+}
+// the picture before hand touch-ups: the conversion, then the colour-to-shade picks
+function renderBase(key, c) {
+  const bits = convert(c.px, paramsFor(key, c)), d = picksOf('dither', key);
+  if (d.picks.length) applyDither(bits, c.px0, d, skipMask(c));
+  return bits;
+}
 function render(key, c) {
-  const bits = convert(c.px, paramsFor(key, c));
+  const bits = renderBase(key, c);
   const e = editsOf(key);
   for (const k in e) { const [x, y] = k.split(',').map(Number); bits[y * W + x] = e[k] ? 1 : 0; }
   return bits;
 }
-const baseBits = (i) => convert(cards[i].px, paramsFor(cards[i].key, cards[i]));
+const baseBits = (i) => renderBase(cards[i].key, cards[i]);
 
 function paintBits(canvas, bits, dark = pd) {
   canvas.width = W; canvas.height = H;
@@ -131,7 +154,7 @@ function progress() {
   const pb = $('#pin'); if (pb) { pb.classList.toggle('on', isPinned(cur().key)); pb.querySelector('span').textContent = isPinned(cur().key) ? '📌 Pinned' : '📌 Pin for later'; }
 }
 function select(i) {
-  sel = Math.max(0, Math.min(cards.length - 1, i));
+  sel = Math.max(0, Math.min(cards.length - 1, i)); selBox = null; selDrag = null;
   cards.forEach((c, k) => c.el.classList.toggle('sel', k === sel));
   cur().el.scrollIntoView({ block: 'nearest' });
   refresh(true); applyFilters();
@@ -190,17 +213,28 @@ function renderPickUI() {
     box.innerHTML = '';
     bl.picks.forEach((q, n) => {
       const b = document.createElement('button'); b.className = 'swb'; b.style.background = `rgb(${q})`; b.title = `rgb(${q}) - click to remove`;
-      b.onclick = () => removePick(kind, n); box.appendChild(b);
+      b.onclick = () => removePick(kind, n);
+      if (kind !== 'dither') { box.appendChild(b); return; }
+      const lv = bl.lv[n] ?? DITHER_LV, row = document.createElement('span'); row.className = 'dpick';
+      row.innerHTML = `<input type="range" min="0" max="100" step="5" value="${lv}" title="Share of black pixels for this colour"><b>${lv}%</b>`;
+      row.prepend(b); box.appendChild(row);
+      const sl = row.querySelector('input'), tx = row.querySelector('b');
+      sl.oninput = () => { // no pickChanged here: it rebuilds this list and would drop the slider mid-drag
+        const st = tuning.dithers[cur().key]; if (!st) return;
+        st.lv[n] = +sl.value; tx.textContent = sl.value + '%';
+        results[sel] = render(cur().key, cur()); drawMain(); updateThumb(sel); queueSave();
+      };
     });
+    if (kind === 'dither') $('#ditherOutline').checked = bl.outline !== false;
     $(`#${kind}Tol`).value = bl.tol; $(`#${kind}TolTxt`).textContent = bl.tol;
     $(`#clear${cap(kind)}`).disabled = !bl.picks.length;
   }
 }
 function pickChanged() { applyInks(cur()); results[sel] = render(cur().key, cur()); refresh(false); queueSave(); }
 function addPick(kind, rgb) {
-  const k = cur().key, bl = (tuning[PICK_STORE[kind]][k] ||= { picks: [], tol: 30 });
+  const k = cur().key, bl = (tuning[PICK_STORE[kind]][k] ||= blank(kind));
   if (bl.picks.some((q) => Math.hypot(q[0] - rgb[0], q[1] - rgb[1], q[2] - rgb[2]) < 2)) return;
-  pushUndo(); bl.picks.push(rgb);
+  pushUndo(); bl.picks.push(rgb); if (kind === 'dither') bl.lv[bl.picks.length - 1] = DITHER_LV;
   const px0 = cur().px0, t2 = bl.tol * bl.tol; // touch-ups on pixels this pick now covers would hide it: drop them
   for (let y = 0; y < CAP_TOP; y++) for (let x = 0; x < W; x++) {
     const i = (y * W + x) * 4, dr = px0[i] - rgb[0], dg = px0[i + 1] - rgb[1], db = px0[i + 2] - rgb[2];
@@ -209,19 +243,20 @@ function addPick(kind, rgb) {
   pickChanged();
 }
 function removePick(kind, n) {
-  const k = cur().key, st = tuning[PICK_STORE[kind]]; pushUndo(); st[k].picks.splice(n, 1);
+  const k = cur().key, st = tuning[PICK_STORE[kind]]; pushUndo(); st[k].picks.splice(n, 1); if (st[k].lv) st[k].lv.splice(n, 1);
   if (!st[k].picks.length) delete st[k]; pickChanged();
 }
 const PICK_HELP = {
   bg: 'Click the Original on the background colour.',
   black: 'Click the Original on the colour of the ink: everything close to it turns black. Pick several if the ink varies. Esc to stop.',
   remove: 'Click the Original on a colour to remove: everything close to it becomes background (white). Pick several if needed. Esc to stop.',
+  dither: 'Click the Original on a colour: everything close to it gets its own shade (set with the slider next to its swatch) and a black outline. Pick several; each has its own shade. Esc to stop.',
 };
-function setPicker(which) { // null | 'bg' | 'black' | 'remove': only one eyedropper is armed at a time
+function setPicker(which) { // null | 'bg' | 'black' | 'remove' | 'dither': only one eyedropper is armed at a time
   picker = which;
   $('#eyedrop').classList.toggle('on', which === 'bg');
   for (const kind of KINDS) $(`#eye${cap(kind)}`).classList.toggle('on', which === kind);
-  $('#cOrig').classList.toggle('armed', !!which); $('#cOrig').classList.toggle('pencil', tool !== 'none' && !which);
+  $('#cOrig').classList.toggle('armed', !!which); $('#cOrig').classList.toggle('pencil', drawTool() && !which);
   if (which) status(PICK_HELP[which]);
 }
 
@@ -241,7 +276,7 @@ function drawMain() {
   $('#editInfo').textContent = n ? `${n} touched-up pixel${n > 1 ? 's' : ''}` : '';
   paintBits($('#p1'), results[sel], true); paintBits($('#p2'), results[sel], true);
   $('#p2').style.width = W * 2 + 'px'; $('#p2').style.height = H * 2 + 'px';
-  paintGameDiff();
+  paintGameDiff(); placeSel(selBox);
 }
 function paintGameDiff() {
   if (!gameBits) return;
@@ -270,10 +305,10 @@ function pxAt(e, canvas) { // inside the border, so the pixel under the cursor i
   const r = canvas.getBoundingClientRect(), bx = canvas.clientLeft, by = canvas.clientTop;
   return [Math.floor((e.clientX - r.left - bx) / (canvas.clientWidth / W)), Math.floor((e.clientY - r.top - by) / (canvas.clientHeight / H))];
 }
-function pushUndo() { const k = cur().key; (undo[k] ||= []).push(JSON.stringify({ e: editsOf(k), i: inksOf(k), b: picksOf('black', k), r: picksOf('remove', k) })); if (undo[k].length > 100) undo[k].shift(); }
+function pushUndo() { const k = cur().key; (undo[k] ||= []).push(JSON.stringify({ e: editsOf(k), i: inksOf(k), b: picksOf('black', k), r: picksOf('remove', k), d: picksOf('dither', k) })); if (undo[k].length > 100) undo[k].shift(); }
 function setLayer(store, k, obj) { if (Object.keys(obj).length) store[k] = obj; else delete store[k]; }
 function paintAt(x, y) {
-  if (x < 0 || y < 0 || x >= W || y >= H || tool === 'none') return;
+  if (x < 0 || y < 0 || x >= W || y >= H || !drawTool()) return;
   const k = cur().key, e = (tuning.edits[k] ||= {}), kk = x + ',' + y;
   if (tool === 'x') delete e[kk];
   else { const b = baseBits(sel)[y * W + x]; if (b === +tool) delete e[kk]; else e[kk] = +tool; }
@@ -282,14 +317,14 @@ function paintAt(x, y) {
 }
 function undoEdit() {
   const k = cur().key, s = (undo[k] || []).pop(); if (s == null) return;
-  const snap = JSON.parse(s); setLayer(tuning.edits, k, snap.e); setLayer(tuning.inks, k, snap.i); for (const [kind, f] of [['black', 'b'], ['remove', 'r']]) { const st = tuning[PICK_STORE[kind]]; if (snap[f] && snap[f].picks.length) st[k] = snap[f]; else delete st[k]; }
+  clearSel(); const snap = JSON.parse(s); setLayer(tuning.edits, k, snap.e); setLayer(tuning.inks, k, snap.i); for (const [kind, f] of [['black', 'b'], ['remove', 'r'], ['dither', 'd']]) { const st = tuning[PICK_STORE[kind]]; if (snap[f] && snap[f].picks.length) st[k] = snap[f]; else delete st[k]; }
   applyInks(cur()); results[sel] = render(k, cur()); refresh(false); queueSave();
 }
 
 // A stroke on the Original is the newest word for that pixel, so an older touch-up on the Result must not hide it.
 function dropEdit(key, kk) { const e = tuning.edits[key]; if (!e || !(kk in e)) return; delete e[kk]; if (!Object.keys(e).length) delete tuning.edits[key]; }
 function inkAt(x, y) {
-  if (x < 0 || y < 0 || x >= W || y >= H || tool === 'none') return;
+  if (x < 0 || y < 0 || x >= W || y >= H || !drawTool()) return;
   const k = cur().key, e = (tuning.inks[k] ||= {}), kk = x + ',' + y;
   if (tool === 'x') delete e[kk]; else { e[kk] = +tool; dropEdit(k, kk); }
   if (!Object.keys(e).length) delete tuning.inks[k];
@@ -312,12 +347,58 @@ function showMarks(x, y) { // the same pixel lit on both panels: trace on one, w
   $('#hoverInfo').textContent = ok ? `x ${x}, y ${y}` : '';
 }
 
+// ---------- select & move (on the Result) ----------
+function placeSel(b) {
+  const el = document.querySelector('.selbox'); if (!el) return;
+  el.style.display = b ? 'block' : 'none';
+  if (b) { el.style.width = b.w * zoom + 'px'; el.style.height = b.h * zoom + 'px'; el.style.left = 3 + b.x * zoom + 'px'; el.style.top = 3 + b.y * zoom + 'px'; }
+}
+function clearSel() { selBox = null; selDrag = null; placeSel(null); }
+const inBox = (b, p) => b && p[0] >= b.x && p[0] < b.x + b.w && p[1] >= b.y && p[1] < b.y + b.h;
+const clampPt = (p) => [Math.max(0, Math.min(W - 1, p[0])), Math.max(0, Math.min(H - 1, p[1]))];
+function selDown(e, cvs) {
+  const p = clampPt(pxAt(e, cvs)); cvs.setPointerCapture(e.pointerId);
+  selDrag = inBox(selBox, p) ? { mode: 'move', from: p, dx: 0, dy: 0 } : { mode: 'box', from: p };
+  if (selDrag.mode === 'box') { selBox = { x: p[0], y: p[1], w: 1, h: 1 }; placeSel(selBox); }
+}
+function selMove(e, cvs) {
+  const p = clampPt(pxAt(e, cvs));
+  if (selDrag.mode === 'box') {
+    const [a, b] = [selDrag.from, p]; selBox = { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]) + 1, h: Math.abs(a[1] - b[1]) + 1 };
+    placeSel(selBox); $('#hoverInfo').textContent = `${selBox.w} x ${selBox.h} at ${selBox.x}, ${selBox.y}`;
+  } else {  // live preview: nothing is stored until the button is released
+    const mv = moveRect(results[sel], selBox, p[0] - selDrag.from[0], p[1] - selDrag.from[1]);
+    selDrag.dx = mv.dx; selDrag.dy = mv.dy; paintBits($('#cRes'), mv.bits);
+    placeSel({ ...selBox, x: selBox.x + mv.dx, y: selBox.y + mv.dy });
+  }
+}
+function selUp() {
+  const d = selDrag; selDrag = null; if (!d) return;
+  if (d.mode === 'move') commitMove(d.dx, d.dy);
+  else if (selBox) status(`Selected ${selBox.w} x ${selBox.h}. Drag inside it or use the arrow keys (Shift = 8 px) to move it. Esc to deselect.`);
+}
+// the moved pixels become hand touch-ups: only pixels that differ from the plain dither are stored, like the pencil
+function commitMove(dx, dy) {
+  if (!selBox || (!dx && !dy)) { drawMain(); return; }
+  const k = cur().key, before = results[sel], mv = moveRect(before, selBox, dx, dy);
+  if (!mv.dx && !mv.dy) { drawMain(); return; }
+  pushUndo();
+  const base = baseBits(sel), e = (tuning.edits[k] ||= {});
+  for (let j = 0; j < W * H; j++) if (mv.bits[j] !== before[j]) {
+    const kk = (j % W) + ',' + ((j / W) | 0);
+    if (mv.bits[j] === base[j]) delete e[kk]; else e[kk] = mv.bits[j];
+  }
+  if (!Object.keys(e).length) delete tuning.edits[k];
+  selBox = { ...selBox, x: selBox.x + mv.dx, y: selBox.y + mv.dy };
+  results[sel] = render(k, cur()); refresh(false); queueSave();
+}
+
 // ---------- saving ----------
 function queueSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    const { defaults, overrides, edits, inks, blacks, removes, done, pinned } = tuning;
-    try { await fetch('/api/tuning', { method: 'PUT', body: JSON.stringify({ defaults, overrides, edits, inks, blacks, removes, done, pinned }) }); } catch (e) { status('Could not save settings: ' + e.message, 'err'); }
+    const { defaults, overrides, edits, inks, blacks, removes, dithers, done, pinned } = tuning;
+    try { await fetch('/api/tuning', { method: 'PUT', body: JSON.stringify({ defaults, overrides, edits, inks, blacks, removes, dithers, done, pinned }) }); } catch (e) { status('Could not save settings: ' + e.message, 'err'); }
   }, 400);
 }
 async function loadGameCard(key) {
@@ -367,8 +448,8 @@ async function init() {
   const info = await (await fetch('/api/info')).json();
   cards = info.cards;
   if (!cards.length) { status('No cards found in source/data/loteria.lua', 'err'); return; }
-  tuning = { defaults: {}, overrides: {}, edits: {}, inks: {}, blacks: {}, removes: {}, done: {}, pinned: {}, written: [], ...info.tuning };
-  for (const k of ['defaults', 'overrides', 'edits', 'inks', 'blacks', 'removes', 'done', 'pinned']) tuning[k] ||= {};
+  tuning = { defaults: {}, overrides: {}, edits: {}, inks: {}, blacks: {}, removes: {}, dithers: {}, done: {}, pinned: {}, written: [], ...info.tuning };
+  for (const k of ['defaults', 'overrides', 'edits', 'inks', 'blacks', 'removes', 'dithers', 'done', 'pinned']) tuning[k] ||= {};
   tuning.written ||= [];
   await Promise.all(cards.map(loadArt));
   cards.forEach((c) => { if (srcChanged(c.key)) applyInks(c); });
@@ -399,7 +480,8 @@ $('#clearInk').onclick = () => { if (!hasInk(cur().key)) return; pushUndo(); del
 $('#clearEdits').onclick = () => { pushUndo(); delete tuning.edits[cur().key]; results[sel] = render(cur().key, cur()); refresh(false); queueSave(); };
 document.querySelectorAll('.tool').forEach((b) => b.addEventListener('click', () => {
   tool = b.dataset.tool; document.querySelectorAll('.tool').forEach((x) => x.classList.toggle('on', x === b));
-  $('#cRes').classList.toggle('pencil', tool !== 'none'); $('#cOrig').classList.toggle('pencil', tool !== 'none' && !picker);
+  $('#cRes').classList.toggle('pencil', tool !== 'none'); $('#cOrig').classList.toggle('pencil', drawTool() && !picker);
+  if (tool !== 'sel') clearSel();
 }));
 $('#eyedrop').onclick = () => setPicker(picker === 'bg' ? null : 'bg');
 for (const kind of KINDS) {
@@ -407,10 +489,14 @@ for (const kind of KINDS) {
   $(`#eye${K}`).onclick = () => setPicker(picker === kind ? null : kind);
   $(`#clear${K}`).onclick = () => { if (!hasPicks(kind, cur().key)) return; pushUndo(); delete tuning[store][cur().key]; pickChanged(); };
   $(`#${kind}Tol`).oninput = () => {
-    const k = cur().key, bl = (tuning[store][k] ||= { picks: [], tol: 30 }); bl.tol = +$(`#${kind}Tol`).value; $(`#${kind}TolTxt`).textContent = bl.tol;
+    const k = cur().key, bl = (tuning[store][k] ||= blank(kind)); bl.tol = +$(`#${kind}Tol`).value; $(`#${kind}TolTxt`).textContent = bl.tol;
     if (!bl.picks.length) { delete tuning[store][k]; return; } pickChanged();
   };
 }
+$('#ditherOutline').onchange = () => {
+  outlinePref = $('#ditherOutline').checked; const bl = tuning.dithers[cur().key];
+  if (bl) { pushUndo(); bl.outline = outlinePref; pickChanged(); }
+};
 $('#cOrig').addEventListener('click', (e) => {
   if (!picker) return;
   const [x, y] = pxAt(e, $('#cOrig')), i = (y * W + x) * 4;
@@ -420,18 +506,20 @@ $('#cOrig').addEventListener('click', (e) => {
   setParam('bg', [px[i], px[i + 1], px[i + 2]]); setPicker(null);
 });
 let drawing = null, lastPt = null;
-const bigTool = () => tool !== 'none';
+const bigTool = () => drawTool();
 for (const [id, apply] of [['#cOrig', (x, y) => inkAt(x, y)], ['#cRes', (x, y) => paintAt(x, y)]]) {
   const cvs = $(id);
   cvs.addEventListener('pointerdown', (e) => {
+    if (tool === 'sel') { if (id === '#cRes') selDown(e, cvs); return; }
     if (!bigTool() || (id === '#cOrig' && picker)) return;
     drawing = id; pushUndo(); cvs.setPointerCapture(e.pointerId); lastPt = pxAt(e, cvs); apply(...lastPt);
   });
   cvs.addEventListener('pointermove', (e) => {
     const p = pxAt(e, cvs); showMarks(...p);
+    if (id === '#cRes' && tool === 'sel') { if (selDrag) selMove(e, cvs); else cvs.style.cursor = inBox(selBox, p) ? 'move' : 'crosshair'; }
     if (drawing === id && lastPt && (p[0] !== lastPt[0] || p[1] !== lastPt[1])) { line(lastPt, p, (x, y) => { if (x !== lastPt[0] || y !== lastPt[1]) apply(x, y); }); lastPt = p; }
   });
-  cvs.addEventListener('pointerup', () => { drawing = null; lastPt = null; });
+  cvs.addEventListener('pointerup', () => { drawing = null; lastPt = null; if (id === '#cRes') selUp(); });
   cvs.addEventListener('pointerleave', () => { if (!drawing) showMarks(-1, -1); });
 }
 $('#pd').onchange = () => { pd = $('#pd').checked; drawMain(); };
@@ -462,6 +550,11 @@ $('#saveAll').onclick = saveAll;
 window.addEventListener('keydown', (e) => {
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && document.activeElement.type !== 'radio';
   if (e.key === 'Escape' && picker) setPicker(null);
+  else if (e.key === 'Escape' && selBox) { clearSel(); status('Deselected.'); }
+  else if (!typing && tool === 'sel' && selBox && e.key.startsWith('Arrow') && !e.ctrlKey) {
+    e.preventDefault(); const n = e.shiftKey ? 8 : 1;
+    commitMove({ ArrowLeft: -n, ArrowRight: n }[e.key] || 0, { ArrowUp: -n, ArrowDown: n }[e.key] || 0);
+  }
   else if (e.ctrlKey && e.key === 's') { e.preventDefault(); $('#save').click(); }
   else if (e.ctrlKey && e.key === 'z') { e.preventDefault(); undoEdit(); }
   else if (!typing && e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }

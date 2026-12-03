@@ -140,4 +140,44 @@ export function convert(px, params = {}, edits = null) {
   return out;
 }
 
+// "Pick colour to dither": every art pixel close to a picked colour gets its own flat shade instead of the card's
+// normal dither, and (optionally) a 1 px black outline just inside the region's edge. In 1-bit the only ink is
+// black, so the outline is black; two touching picked colours are outlined against each other too.
+//   bits: W*H result of convert() (changed in place and returned)   px0: the untouched RGBA art
+//   spec: { picks: [[r,g,b]], lv: [0-100 percent black per pick, default 50], tol, outline }
+//   skip: optional W*H bytes, 1 = leave this pixel alone (forced black, hand ink)
+export function applyDither(bits, px0, spec, skip = null) {
+  const n = spec.picks.length; if (!n) return bits;
+  const t2 = spec.tol * spec.tol, lab = new Int16Array(W * H).fill(-1);
+  for (let y = 1; y < CAP_TOP; y++) for (let x = 1; x < W - 1; x++) {   // art only: never the card outline or the caption
+    const j = y * W + x, i = j * 4;
+    if (px0[i + 3] < 128 || (skip && skip[j])) continue;
+    for (let q = 0; q < n; q++) {
+      const dr = px0[i] - spec.picks[q][0], dg = px0[i + 1] - spec.picks[q][1], db = px0[i + 2] - spec.picks[q][2];
+      if (dr * dr + dg * dg + db * db <= t2) { lab[j] = q; break; }
+    }
+  }
+  const m = bayer(4), edge = [];
+  for (let y = 1; y < CAP_TOP; y++) for (let x = 1; x < W - 1; x++) {
+    const j = y * W + x, q = lab[j]; if (q < 0) continue;
+    const lv = (spec.lv && spec.lv[q] != null ? spec.lv[q] : 50) / 100;
+    bits[j] = (m[y % 4][x % 4] + 0.5) / 16 < lv ? 0 : 1;                // lv = share of black pixels
+    if (spec.outline !== false && (lab[j - 1] !== q || lab[j + 1] !== q || lab[j - W] !== q || lab[j + W] !== q)) edge.push(j);
+  }
+  for (const j of edge) bits[j] = 0;
+  return bits;
+}
+
+// Select tool: move the pixels in box r = {x, y, w, h} by (dx, dy). The box is kept on the card (dx, dy are clamped),
+// the vacated pixels go white, and the moved pixels replace what they land on. bits is not changed; returns the new
+// picture and the shift that was really applied.
+export function moveRect(bits, r, dx, dy) {
+  dx = Math.max(-r.x, Math.min(W - r.x - r.w, dx)); dy = Math.max(-r.y, Math.min(H - r.y - r.h, dy));
+  const out = bits.slice();
+  if (!dx && !dy) return { bits: out, dx: 0, dy: 0 };
+  for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) out[y * W + x] = 1;
+  for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) out[(y + dy) * W + x + dx] = bits[y * W + x];
+  return { bits: out, dx, dy };
+}
+
 export const diffCount = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import http from 'node:http';
-import { W, H, DEFAULTS, METHODS, convert, analyse, bayer, diffCount } from './public/engine.js';
+import { W, H, DEFAULTS, METHODS, convert, applyDither, moveRect, analyse, bayer, diffCount } from './public/engine.js';
 import { encodePng1, startServer, readDeck } from './server.mjs';
 
 // a synthetic card: white margin, a grey disc on a pale-blue ground, a dark caption
@@ -65,6 +65,49 @@ test('manual background and black point override the auto values', () => {
 test('touch-up edits win over the dither', () => {
   const px = fakeCard(), out = convert(px, {}, { '30,30': 1, '31,30': 0 });
   assert.equal(out[30 * W + 30], 1); assert.equal(out[30 * W + 31], 0);
+});
+
+test('pick colour to dither: flat shade, black outline just inside the edge, only the picked colour', () => {
+  const px = fakeCard(), base = convert(px);
+  const spec = { picks: [[190, 210, 235]], lv: [50], tol: 10, outline: true };   // the pale-blue ground
+  const out = applyDither(base.slice(), px, spec);
+  assert.ok(out.every((v) => v === 0 || v === 1));
+  assert.ok(diffCount(out, base) > 0);
+  for (let x = 0; x < W; x++) assert.equal(out[x], 0, 'card outline untouched');
+  for (let x = 1; x < W - 1; x++) assert.equal(out[72 * W + x], base[72 * W + x], 'caption untouched');
+  // the ground borders the margin at row 3: that edge row is the outline, all black
+  for (let x = 4; x < W - 4; x++) assert.equal(out[3 * W + x], 0, 'outline row ' + x);
+  // far from any edge and from the disc the shade is the 50% pattern: half black
+  let k = 0, n = 0; for (let y = 5; y < 13; y++) for (let x = 5; x < 13; x++) { n++; k += 1 - out[y * W + x]; }
+  assert.equal(k, n / 2);
+  // outline off: no all-black ring, level 0 = all white, level 100 = all black
+  const off = applyDither(base.slice(), px, { ...spec, outline: false });
+  assert.equal(off[3 * W + 10], (bayer(4)[3 % 4][10 % 4] + 0.5) / 16 < 0.5 ? 0 : 1);
+  assert.ok(applyDither(base.slice(), px, { ...spec, lv: [0], outline: false })[10 * W + 10] === 1);
+  assert.ok(applyDither(base.slice(), px, { ...spec, lv: [100], outline: false })[10 * W + 10] === 0);
+  // skip mask protects pixels, and no picks is a no-op
+  const skip = new Uint8Array(W * H); skip[3 * W + 10] = 1;
+  assert.equal(applyDither(base.slice(), px, spec, skip)[3 * W + 10], base[3 * W + 10]);
+  assert.deepEqual(applyDither(base.slice(), px, { picks: [], tol: 30 }), base);
+});
+
+test('select & move: shifts the box, whitens what it left, clamps to the card, leaves the input alone', () => {
+  const bits = new Uint8Array(W * H).fill(1);
+  for (let y = 10; y < 14; y++) for (let x = 10; x < 13; x++) bits[y * W + x] = 0;      // a 3 x 4 black block
+  const keep = bits.slice(), box = { x: 9, y: 9, w: 5, h: 6 };
+  const mv = moveRect(bits, box, 20, 30);
+  assert.deepEqual([mv.dx, mv.dy], [20, 30]);
+  assert.deepEqual(bits, keep, 'input untouched');
+  assert.equal(mv.bits[10 * W + 10], 1, 'vacated pixel is white');
+  assert.equal(mv.bits[40 * W + 30], 0, 'block arrived');
+  assert.equal(mv.bits.reduce((a, v) => a + (1 - v), 0), 12, 'same number of black pixels');
+  const far = moveRect(bits, box, 500, 500);                                         // clamped: box ends on the last row/column
+  assert.deepEqual([far.dx, far.dy], [W - 9 - 5, H - 9 - 6]);
+  const back = moveRect(bits, box, -500, -500);
+  assert.deepEqual([back.dx, back.dy], [-9, -9]);
+  assert.deepEqual(moveRect(bits, box, 0, 0).bits, bits, 'no shift, no change');
+  const over = moveRect(bits, { x: 10, y: 10, w: 3, h: 4 }, 1, 0);                  // overlapping source and target
+  assert.equal(over.bits[10 * W + 10], 1); assert.equal(over.bits[10 * W + 11], 0); assert.equal(over.bits[10 * W + 13], 0);
 });
 
 test('encodePng1 writes a valid 1-bit grayscale PNG', () => {
