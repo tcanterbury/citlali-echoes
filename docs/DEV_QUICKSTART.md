@@ -44,28 +44,37 @@ This matters for *Citlali*: the flashlight is charged by the crank, and the Simu
 ```
 PD_Citlalli/
   source/                 <- everything the game ships (pdc compiles this)
-    main.lua              <- entry point (M1: move + roll in a 2x2 room)
+    main.lua              <- entry point (M2: rooms from LDtk, door transitions)
     pdxinfo               <- name, bundleID (placeholder com.example.citlali), version
     core/config.lua       <- constants (tile size, speeds)
     world/room.lua        <- loads a room: tilemap, wall sprites, props
+    world/room_manager.lua <- doors: dither wipe, unload/load, place player at the paired door
     world/camera.lua      <- follows the player, clamps to room size
     entities/player.lua   <- d-pad move, B to roll
     ui/hud.lua            <- debug panel + minimap
-    rooms/valle_2x2.lua   <- GENERATED room data (50 x 30 tiles)
-    images/               <- tiles-table-16-16.png, props/, sprites/, items/ (GENERATED from the art packs)
+    rooms/*.lua           <- GENERATED from levels/citlali.ldtk (one per level) + index.lua
+    data/loteria.lua      <- GENERATED: the 54 cards (number, id, name, image)
+    images/               <- tiles-table-16-16.png, props/, sprites/, items/, loteria/ (GENERATED from the art packs)
   tools/
     slice_art.py          <- cuts the 1-bit Oracles sheet into tiles + trees
     slice_kenney.py       <- cuts named Kenney 1-Bit sprites (hero, creatures, chest...)
-    gen_room.py           <- builds rooms/valle_2x2.lua + docs/valle_2x2_preview.png
+    slice_loteria.py      <- converts the colour Loteria cards to 1-bit (art dithered, caption crisp)
+    gen_room.py           <- SEEDS levels/citlali.ldtk (3 test rooms) once; never overwrites without --force
+    ldtk_lib.py           <- tiny LDtk project writer used by gen_room.py
+    ldtk_to_lua.py        <- levels/citlali.ldtk -> source/rooms/*.lua (validates doors and images)
     run.ps1               <- pdc build (+ open the Simulator)
   art/third_party/1-bit-oracles/   <- terrain tiles (license unknown, personal project)
   art/third_party/kenney-1-bit/    <- Kenney 1-Bit Pack (CC0): characters, props, items
+  art/third_party/mexican-loteria-sprites/ <- 55 colour Loteria cards (64 x 86) + card back
+  levels/citlali.ldtk     <- the LDtk project: edit rooms here
   docs/                   <- these docs
   .vscode/                <- tasks.json, launch.json (Run + Debug), settings, extensions
   build/Citlali.pdx       <- build output (git-ignored)
 ```
 
-Regenerate art + room after changing the tools: `python tools/slice_art.py; python tools/slice_kenney.py; python tools/gen_room.py` (run in that order).
+Regenerate art after changing the tools: `python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py`.
+
+**Level workflow (M2):** edit rooms in LDtk (`levels/citlali.ldtk`), then run `python tools/ldtk_to_lua.py` and rebuild. The converter checks that every door's `target_room` / `target_door` exists, that doors sit on a room edge, that landing spots are not inside walls, and that prop/creature images exist; it writes nothing if anything is wrong. `python tools/gen_room.py` only *seeds* the project the first time (add `--force` to reseed and lose your edits). LDtk itself is not installed on this machine yet (get it from ldtk.io); the seed file was written from the LDtk JSON docs and has not been opened in the editor.
 
 ## 4. VS Code setup
 
@@ -100,6 +109,7 @@ Notes: the Debug config follows the extension's README (type `playdate`, `preLau
 
 ## 7. Status and next step
 
-- **Done (M0 + M1 scaffold):** project skeleton, Run/Debug configs, a 2x2-screen room (50 x 30 tiles, 800 x 480 px) using the 1-bit Oracles tiles, a scrolling camera, player movement and **roll (B)**, wall and tree collisions, a status panel and a minimap. Two doors exist as data (south, east); walking into one just shows its name in the panel.
-- **To check on your machine:** press F5 on "Citlali: Run (Simulator)", walk around all four screens, roll with B. Use "Use Device as Controller" to try it with the real d-pad.
-- **Next:** M2 door transitions + LDtk import, then M3 (tutorial rooms + flashlight).
+- **Done (M0 + M1 + M2):** project skeleton, Run/Debug configs, a 2x2-screen room (50 x 30 tiles, 800 x 480 px) using the 1-bit Oracles tiles, a scrolling camera, player movement and **roll (B)**, wall and tree collisions, a status panel and a minimap. **M2:** three linked rooms (`valle_2x2` 2x2, `room_a` 1x1, `valle_east` 1x2) live in `levels/citlali.ldtk`; walking into a door does a dither wipe, loads the paired room and places the player at the matching door facing into the room. Doors are paired by name.
+- **Loteria cards:** converted to 1-bit and ready (`source/images/loteria/`, `source/data/loteria.lua`, `docs/loteria_preview.png`); not used in-game until the Equipment screen (M3.5/M7).
+- **To check on your machine:** F5 on "Citlali: Run (Simulator)". Walk the south door (Valle -> room_a), the east door (Valle -> valle_east), then loop through the other doors. Check the wipe feels right and that you never re-trigger a door on arrival. This was compiled with `pdc` and the door geometry was checked by script, but not yet played.
+- **Next:** M3 (tutorial rooms Valle -> A -> B -> C, flashlight + crank, HUD brightness).

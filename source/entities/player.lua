@@ -33,6 +33,21 @@ local function showFacing()
   s:setImage(Player.images.hero, flip)
 end
 
+-- Put the player somewhere (room change): feet at x,y, facing/moving direction dx,dy.
+function Player.place(x, y, dx, dy)
+  Player.sprite:moveTo(x, y)
+  Player.dx, Player.dy = dx, dy
+  if dx ~= 0 then
+    Player.facing = (dx < 0) and "left" or "right"
+  else
+    Player.facing = (dy < 0) and "up" or "down"
+  end
+  Player.rollFrames = 0
+  Player.cooldown = 0
+  showFacing()
+  Player.sprite:setZIndex(math.floor(y))
+end
+
 function Player.create(x, y)
   local hero = gfx.image.new("images/sprites/hero")
   assert(hero, "missing images/sprites/hero.png (run tools/slice_kenney.py)")

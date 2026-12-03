@@ -31,7 +31,8 @@ function Room.load(def)
   Room.clear()
   Room.current = def
 
-  local tileTable = gfx.imagetable.new("images/tiles")
+  Room.tileTable = Room.tileTable or gfx.imagetable.new("images/tiles")
+  local tileTable = Room.tileTable
   assert(tileTable, "missing images/tiles-table-16-16.png")
 
   local tm = gfx.tilemap.new()

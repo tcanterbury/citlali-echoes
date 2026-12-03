@@ -18,9 +18,15 @@
       "problemMatcher": []
     },
     {
-      "label": "Citlali: Regenerate room + art",
+      "label": "Citlali: Regenerate art",
       "type": "shell",
-      "command": "python tools/slice_art.py; python tools/slice_kenney.py; python tools/gen_room.py",
+      "command": "python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "Citlali: Convert LDtk rooms to Lua",
+      "type": "shell",
+      "command": "python tools/ldtk_to_lua.py",
       "problemMatcher": []
     },
     {

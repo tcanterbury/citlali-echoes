@@ -10,6 +10,11 @@ local function clamp(v, lo, hi)
   return v
 end
 
+-- Forget the old position (new room): the next follow() always redraws.
+function Camera.reset()
+  Camera.started = false
+end
+
 function Camera.follow(px, py)
   local rw, rh = Room.pixelSize()
   local maxX = math.max(0, rw - Config.SCREEN_W)

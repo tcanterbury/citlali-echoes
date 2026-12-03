@@ -278,6 +278,16 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 - **In the room now:** Kenney hero (front pose, mirrored for left; real 4-direction art later), a chest, pots, a sign, torches at the south door, four cacti (a taste of the Nopalera), and five idle creatures (flip every half second; bat and ghost bob). No AI, damage or loot yet.
 - **Bountiful Bits** (10 x 10) was considered and dropped: the 10 px size does not fit the 16 px grid.
 
+### 13.3 Loteria cards: *mexican-loteria-sprites* (55 colour cards, 64 x 86)
+
+- **Location:** `art/third_party/mexican-loteria-sprites/` (copied from `C:\Loads\Claude\Assets\mexican-loteria-sprites`). Licence unchecked; personal project.
+- **Contents:** 55 cards named `el*.png` / `la*.png` (no accents), `reverso.png` (a card back branded "E-LOTE"), and `carta.png` (280 x 400 blue board with tiled text; **unused**). The 55 are the **classic 54 plus El Elote**, which is not in the classic deck: it is kept as `bonus_elote` and does not count toward the 54. `elcaso.png` is **El Cazo** (misspelled filename).
+- **Fit:** every card has the same layout (1 px black outline, white margin, art, 5 px caption on rows 71-75), so one conversion rule fits all. 64 x 86 fits the screen: 6 per row at native size, and a **12 x 5 page of 32 x 43 thumbnails (384 x 215) would hold all 54** if thumbnails are re-dithered at that size rather than shrunk.
+- **Problem found:** the cards are full colour (about 390 colours), not 1-bit. A plain threshold loses the busy cards (La Chalupa, La Sirena, El Borracho) and any dither turns the baked caption into noise.
+- **Conversion** (`tools/slice_loteria.py`): the art is ordered-dithered (Bayer 4x4) with each card's background tone stretched to white and an S-curve for contrast; the caption band becomes a white strip with the text thresholded to crisp black. Output: `source/images/loteria/NN_id.png` (NN = classic deck number), `bonus_elote.png`, `back.png`, plus `source/data/loteria.lua` (number, id, correctly accented display name, file). In-game names come from that table, not from the baked caption. Preview: `docs/loteria_preview.png`.
+- **Known weak cards:** pale subjects on pale backgrounds come out thin: **El Gallo, Las Jaras, El Apache, La Chalupa, El Elote** (El Elote's art also carries a small "CHEMA" mark). Fix later with per-card tone overrides or hand touch-up; they are readable and countable as is.
+- **Text note:** keep Spanish names in the single strings table for review (section 14).
+
 ---
 
 ## 14. Cultural care guidelines
@@ -304,7 +314,7 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 | `ui/` | HUD (dithered by `light`, layered above the darkness), dialog (nineslice), equipment screens, title |
 | `data/` | Items, enemies, strings (single table for review), gates |
 
-**Level pipeline:** LDtk project (16 x 16 tileset; layers: collision, decor, entities, doors; custom fields: `requires`, `dark`, `text_key`) -> exported JSON -> Lua tables loaded at runtime. **Evaluate an existing community LDtk-for-Playdate importer first** (verify at implementation time); otherwise write a small converter. (The Python on PATH is 3.7, too old for modern tooling; use Node or a newer Python.)
+**Level pipeline:** LDtk project (16 x 16 tileset; layers: collision, decor, entities, doors; custom fields: `requires`, `dark`, `text_key`) -> exported JSON -> Lua tables loaded at runtime. **M2 decision:** we evaluated the community *PlaydateLDtkImporter* (Nic Magnier, a runtime Lua loader) and chose our own **build-time converter**, `tools/ldtk_to_lua.py`: it writes one compact Lua table per level (`source/rooms/<level>.lua`), so the game never parses JSON at runtime, and it validates door pairs, edges, landing spots and image names. Layers today are `Tiles` and `Entities` (`Door`, `Spawn`, `Prop`, `Creature`); the `requires` / `dark` / `text_key` fields come with M3-M4. Revisit the library if we need auto-layers or the world view. (The default `python` is 3.7; the tools are written to run on it.)
 
 **Performance budget:** about 40 active sprites, small image tables, unload previous room, avoid per-frame allocations in `update`, profile on the device.
 
@@ -316,7 +326,7 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 |---|---|
 | M0 | Scaffold + Run/Debug configs, hello-world on Simulator and device. **Scaffold done** (see Dev Quickstart); device test pending |
 | M1 | Player move, roll, camera in a **2 x 2 room**. **Built** (`source/rooms/valle_2x2.lua`, generated; preview in `docs/valle_2x2_preview.png`); Simulator playtest pending |
-| M2 | Door transitions + **LDtk import** |
+| M2 | Door transitions + **LDtk import**. **Built**: `levels/citlali.ldtk` (3 linked rooms), `tools/ldtk_to_lua.py`, `world/room_manager.lua` (dither wipe, paired doors); compiled and geometry-checked, Simulator playtest pending. LDtk editor not yet installed/tried |
 | M3 | Tutorial (Valle -> A -> B -> C), flashlight + crank, **HUD brightness follows the flashlight level** |
 | M3.5 | Title screen + Equipment/pause screen |
 | M4 | First real cave (puzzle) + chest + save/load |

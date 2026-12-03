@@ -21,7 +21,7 @@ local function renderTop()
   local door = Room.doorAt(Player.sprite.x, Player.sprite.y)
   local line2 = string.format("cam %d,%d  %d fps  B=roll", Camera.x, Camera.y, math.floor(playdate.getFPS() + 0.5))
   if door then
-    line2 = "door: " .. door.name .. " -> " .. door.target
+    line2 = "door: " .. door.name .. " -> " .. door.targetRoom
   end
   gfx.drawText(line2, 4, 17)
   gfx.popContext()
