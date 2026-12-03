@@ -1,4 +1,4 @@
-# Citlali — Game Spec (draft v0.1)
+# Citlali — Game Spec (draft v0.2)
 
 > Source of truth for agents and the repo. The visual companion for Tyler is `GAME_SPEC.html` next to this file. **Update both together.**
 > Status: DRAFT. Items marked **TBD** or **(tuning)** are placeholders to be decided or playtested.
@@ -52,7 +52,8 @@ Rooms are **LDtk levels** of variable size, always a multiple of one screen:
 | **B** | Use the assigned item. **Roll** is the first B item. |
 | **A + B together** | Quick-item strip (time slows; d-pad picks, release to confirm) |
 | **Crank** | Charges the flashlight. Later: crank-driven puzzles (winches, water wheels, music boxes). |
-| **Menu button** | System menu. We add **Equipment** and **Save** entries there. The Equipment screen is ours (section 10). |
+| **Dock the crank** | Fold the crank into its dock: opens the **Equipment** screen. Pull it out: closes it. |
+| **Menu button** | System menu. We add **Equipment** (same screen) and later **Save** entries there. The Equipment screen is ours (section 10). |
 
 Crank notes: only charge while the crank actually turns (use `playdate.getCrankChange()`); a gentle visual and sound loop shows charging. Simulator crank is a poor stand-in. Tune with the **Playdate as controller** (see Dev Quickstart).
 
@@ -69,17 +70,28 @@ Crank notes: only charge while the crank actually turns (use `playdate.getCrankC
 - **The rhythm**: cave, then back outside (new region, enemies, a pedestal item, a shop), then cave. The player is regularly returned to the open air.
 - **Chests** in caves and some outside nooks. **Bosses** at the end of major caves, each tied to the cave's item.
 
-### Region sketch (all names TBD)
+### Region sketch (all names TBD; draft v0.2 adds enemies, music and finds)
 
-| Region | Feel | Gate to enter or finish |
-|---|---|---|
-| **Valle** (start) | Warm valley, fields, a village edge | Open; a few teasers (vines, crumbling bridge, dark cave mouth) |
-| **Barranca** | Canyon with chasms and ledges | Lazo |
-| **Nopalera** | Cactus and desert flats, scorpions | Cuetes (cracked walls) |
-| **Tianguis / pueblo hub** | Market town, shops, NPCs | Open (grows over time) |
-| **Cenote / agua** | Water caves | TBD (boat or water item) |
-| **Panteon / marigold fields** | Day-of-the-Dead-inspired, gentle spirits | Codex Lens + obsidian mirror |
-| **Campo de obsidiana / volcan** | Black glass fields, endgame | Obsidian arc |
+| Region | Feel | Gate to enter or finish | Enemies | Music | Signature find |
+|---|---|---|---|---|---|
+| **Valle** (start) | Warm valley, fields, a village edge | Open; a few teasers (vines, crumbling bridge, dark cave mouth) | Snakes, crows | Marimba | Roll, machete, flashlight; first copper ore |
+| **Barranca** | Canyon with chasms and ledges | Lazo | Coyotes, crows | Guitarrón and wind | The Lazo cave; ledge heart pieces |
+| **Nopalera** | Cactus and desert flats, scorpions | Cuetes (cracked walls) | Alacranes, coyotes | Huapango-style guitar and jarana | Bronze / iron ore |
+| **Tianguis / pueblo hub** | Market town, shops, NPCs | Open (grows over time) | None (a safe place) | Marimba and mariachi trumpet | Xipe Tótec's forge, shops, Loteria draw game |
+| **Cenote / agua** | Water caves | TBD (boat or water item) | Bats, cave crawlers | Harp and water-drop percussion | TBD |
+| **Panteon / marigold fields** | Day-of-the-Dead-inspired, gentle spirits | Codex Lens + obsidian mirror | Gentle spirits, night mischief | Violin, son-jarocho-inspired | Monarch jars, the heart of Citlali's story |
+| **Campo de obsidiana / volcan** | Black glass fields, endgame | Obsidian arc | Stone guardians, light-shy enemies | Sparse drums and ocarina | Obsidian shards -> macuahuitl |
+
+### Cave design rules (draft)
+
+Every major cave follows the same shape so the "cave, outside, cave" rhythm stays readable:
+
+1. **Teaser first.** The player has already seen the cave mouth from outside, and something they cannot reach in it.
+2. **The item sits at the midpoint**, in a large chest guarded by a mini-boss.
+3. **The second half uses the item** in new ways, and the **boss needs it**.
+4. **One dark room per cave** (after the flashlight), never the whole cave, so the crank stays a rhythm and not a chore.
+5. **A shortcut door** back to the open air opens once you pass the midpoint.
+6. **It ends outside**: a new region, a new teaser, and a reason to go back to an older place.
 
 ---
 
@@ -233,7 +245,7 @@ Logo with a **star (citlali) motif**, then: **Continue / New Game / Options**. S
 
 ### 10.3 Equipment screen (pause)
 
-Opened from the system **Menu** entry "Equipment" (and A+B opens the quick strip only). Pauses the game. Pages:
+**Built (M3.5)** in `source/ui/equipment.lua` (screenshots: `docs/equipment_preview.png`). Opened by **docking the crank** or from the system **Menu** entry "Equipment" (A+B opens the quick strip only, later). Left/right changes page, up/down picks an item, **B or pulling the crank out closes it**. The game is frozen underneath and the screen is drawn at full brightness (white page, black ink). Built pages: **Items** (gear you own with what A/B do, and a description), **Status** (hearts, flashlight charge), **Loteria** (54 slots; a card fills in when `Flags.give("card_<n>")` is called, nothing awards cards yet), **Journal** (empty until the Codex Lens). Still to do: B-item assignment (only Roll exists), Options and Save and quit. Pages:
 
 1. **Items:** grid to assign the **B** item; sword tier and flashlight upgrade stats
 2. **Hearts and pieces** progress
@@ -249,9 +261,35 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 
 ## 11. Enemies and bosses (draft)
 
-- **Outside:** alacranes (scorpions), snakes, coyotes (charge and retreat), crows, mischievous spirits that only appear at night.
-- **Caves:** bats, cave crawlers, **stone guardians** that wake in the dark, **light-shy** enemies that flee your beam, enemies that only take damage while lit.
-- **Mini-bosses** guard chests; **bosses** end major caves and require that cave's item.
+Every enemy should teach or test something the player already owns. Names, behaviours and drops are working drafts to be playtested (tuning).
+
+| Enemy | Where | Behaviour | Counter | Drop |
+|---|---|---|---|---|
+| **Snake** (*vibora*) | Valle | Slow slither, bites on contact. **Built** (2 hits). | Machete | Cacao |
+| **Crow** (*cuervo*) | Valle, Barranca | Circles, then dives. Vulnerable while it lands. | Sword timing, roll | Taco |
+| **Coyote** | Barranca, Nopalera | Charges, then retreats. | Roll aside, strike as it turns | Cacao |
+| **Alacran** (scorpion) | Nopalera | Scuttles sideways. Tail strike has a short wind-up. | Cuetes stun it, or hit from the side | Tamal (rare) |
+| **Bat** | Caves | Fast and erratic. Lives in dark rooms. | Keep the beam on it, then sword | Cacao |
+| **Cave crawler** | Caves | Slow, armored on its back. | Hit from the front, or flip with the lazo | Llave (sometimes) |
+| **Stone guardian** | Caves, obsidian fields | A statue that wakes when the room goes dark. | Stay lit; mirror light stuns it | Cacao, ore |
+| **Light-shy shade** | Caves, obsidian fields | Flees your beam. Takes damage **only while lit**. | Flashlight plus sword | Battery refill |
+| **Gentle spirit** | Panteon | Does not attack. Drifts, teases, can lead you to secrets. | Talk to it | A story line |
+| **Night mischief** | Outside, at night | Appears only after dark, vanishes when hit. | Sword | Cacao |
+
+### Bosses, one per major cave (working names)
+
+Each boss is built around the item found in the middle of its cave. None of them is a deity or a sacred figure; those are handled with consultation (section 14).
+
+| Cave | Item | Boss (working name) | Mechanic |
+|---|---|---|---|
+| 1 | Lazo | **Piedra Grande** (stone colossus) | Hook the glowing weak point on its arm to pull it off balance. |
+| 2 | Cuetes | **El Gran Alacran** | Blast its armored shell open with cuetes, then strike. |
+| 3 | Codex Lens | **El Muro Mudo** (the silent wall) | Its attack pattern is carved in glyphs; only the lens lets you read the next move. |
+| 4 | Obsidian mirror | **La Sombra** (the shadow) | Reflect its light beam back into it. |
+| 5 | Papalote | **La Tormenta** (storm cloud) | Glide between wind tiles over a wide arena. |
+| Final | Obsidian weapon | TBD | Depends on the story (section 12). |
+
+- **Mini-bosses** guard chests. They use the same rules as bosses at a smaller scale.
 - All designs should be dignified, folklore-informed creatures, not caricatures. Boss lore TBD with the story.
 
 ---
@@ -267,7 +305,20 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 ## 13. Art and audio direction
 
 - **Art:** 1-bit dithered pixel art. References: pre-Columbian codices (Borgia, Mendoza) for glyph and line style, **papel picado** cut-paper patterns for borders, **Talavera** tile patterns, **alebrijes**, **Loteria** card framing, marigold orange (rendered in dither).
-- **Audio:** marimba, guitar and guitarron, huapango and son-inspired chiptune; different instrument per region. Short sting when a carving becomes readable.
+- **Audio:** marimba, guitar and guitarron, huapango and son-inspired chiptune; different instrument per region (table below). Short sting when a carving becomes readable. Nothing from this section is built yet except what `tools/sound_lab/` is trying out.
+
+| Region | Lead instruments (draft) | Mood |
+|---|---|---|
+| Valle | Marimba | Warm, open, a little curious |
+| Barranca | Guitarron, wind | Wide and a bit lonely |
+| Nopalera | Huapango-style guitar, jarana | Dry, driving |
+| Tianguis | Marimba, mariachi trumpet | Busy and cheerful (the one place with full band energy) |
+| Cenote | Harp, water-drop percussion | Echoing, calm |
+| Panteon | Violin, son-jarocho-inspired | Gentle, never scary |
+| Obsidian fields | Sparse drums, ocarina | Vast and tense |
+
+- **Stings (draft):** item get (a rising marimba run), carving becomes readable (a short chime with the lens-focus effect), low battery (a slow heartbeat tick that speeds up), forge heat in the green band (a steady ring), door wipe (a soft shaker).
+- **Crank cues:** the crank charge loop pitches up with the charge level, so you can hear a full battery without looking.
 - **Light:** the flashlight is a dithered radial gradient (Bayer-style) revealing the dark room.
 
 ### 13.1 Starting tileset: *1-bit Oracles - Monochrome Tilesets* (placeholder art "for now")
@@ -305,7 +356,7 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 - **Look:** a white figure with black details (the world is black): tiara with a star (a nod to *citlali*), a long braid, a short dress with a **papel-picado** dotted hem.
 - **Frames:** walk down, up and left, 4 poses each (stand, step, stand, step; the right-facing walk is the left one mirrored), the stand pose doubles as idle, plus a 4-frame **roll** (a spinning ball with a band and a crown dot). Walk pose changes every 6 frames; the body dips a pixel on the step poses; roll frames follow the 8-frame roll.
 - **Imagetable cells (1-based):** down 1-4, up 5-8, left 9-12, roll 13-16. `source/entities/player.lua` picks the cell (`animate`).
-- **Actions sheet (`tools/gen_citlali_actions.py`, `source/images/hero/actions-table-16-16.png`, preview `output/art/citlali-actions-preview.png`):** 16 rows x 4 frames built on the same hero (walk and roll rows are her shipped cells; swing, push, pull and reach redraw only the arms). **Swing is in the game:** four poses (ready, wind-up, strike, follow-through) timed to the 8-frame swing, with the strike on the frames where the blade can hit; the blade itself is still the separate effect sprite 14 px in front. Push, pull and reach are drawn but have nothing to trigger them yet.
+- **Actions sheet (`tools/gen_citlali_actions.py`, `source/images/hero/actions-table-16-16.png`, preview `output/art/citlali-actions-preview.png`):** 16 rows x 4 frames built on the same hero (walk and roll rows are her shipped cells; swing, push, pull and reach redraw only the arms). **Swing is in the game:** four poses (ready, wind-up, strike, follow-through) timed to the 8-frame swing, with the strike on the frames where the blade can hit; the blade itself is still the separate effect sprite 14 px in front. **Hurt** (squinting, arms flung out, then a recoil; she stays solid while it shows) and **item-get** (both arms up, the item floating above her head until the pickup box closes) are in the game too. Push, pull and reach are drawn but have nothing to trigger them yet. **The machete** has its own art: a broad single-edge blade with a clipped tip (`tools/gen_icons.py`): a diagonal icon for the HUD and dialog, and a straight right/left/down/up blade for the swing effect.
 - **First pass, not final:** the silhouette is deliberately simple. Not drawn yet: hurt, item-get, a lit-flashlight pose; push/pull/reach are drawn but unused. Her name and story role are still open (question 2).
 
 ### 13.5 Intro and title screen (built)
@@ -357,7 +408,7 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 | M1 | Player move, roll, camera in a **2 x 2 room**. **Built** (`source/rooms/valle_2x2.lua`, generated; preview in `docs/valle_2x2_preview.png`); Simulator playtest pending |
 | M2 | Door transitions + **LDtk import**. **Built**: `levels/citlali.ldtk` (3 linked rooms), `tools/ldtk_to_lua.py`, `world/room_manager.lua` (dither wipe, paired doors); compiled and geometry-checked, Simulator playtest pending. LDtk editor not yet installed/tried |
 | M3 | Tutorial (Valle -> A -> B -> C), flashlight + crank, **HUD brightness follows the flashlight level**. **Built and scripted-playtested** (27 checks pass in the Simulator: `tools/playtest.ps1`); a human playtest on the Simulator and the device is still pending. Rooms A/B/C are placeholders in look and layout; the crank is only tested with a simulated crank |
-| M3.5 | Title screen (**built**: animated intro, Press A) + Equipment/pause screen |
+| M3.5 | Title screen (**built**: animated intro, Press A) + Equipment/pause screen (**built**: dock the crank or Menu; items, status, Loteria, journal) |
 | M4 | First real cave (puzzle) + chest + save/load |
 | M5 | First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec's forge + bellows minigame) |
 | M6 | Codex Lens + retroactive carvings + Journal |
@@ -377,3 +428,6 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 7. HUD dimming: "flashlight level" is read as the **live battery charge** (not the upgrade tier). Should the HUD have a minimum brightness floor (suggested 25%), and should menus/dialogs stay full brightness?
 8. Art: is *1-bit Oracles - Monochrome Tilesets* the long-term terrain style, or placeholder? Which pack should supply characters, enemies and items (Kenney 1-Bit Pack is a candidate: 16 x 16, same grid)?
 9. Xipe Tótec: OK with the bellows-crank forging minigame? Should he stay in the hub, or travel to the obsidian region for the final forging? And who advises on depicting him respectfully?
+10. Regions and bosses (sections 4 and 11): are the draft region table, the five bosses and the cave rules close to what you picture? Which region comes right after the Valle?
+11. Music (section 13): are the draft instruments per region right? Any traditional tunes you want us to build from (public domain or arranged)?
+12. Folklore creatures: keep enemies to animals, spirits and stone guardians for now, and bring named figures from folklore in only with your guidance?

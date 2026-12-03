@@ -71,19 +71,90 @@
   .legend span{display:inline-block;margin-right:14px;font-size:.85rem}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
   footer{text-align:center;color:var(--light);padding:30px;font-size:.85rem;border-top:1px solid var(--line)}
+
+  /* ===== v0.2 flavour ===== */
+  header{overflow:hidden;padding-bottom:70px}
+  header>*:not(canvas){position:relative;z-index:1}
+  #stars{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated}
+  .titleart{margin:18px 0 0;line-height:0}
+  .titleart img{width:min(588px,86vw);image-rendering:pixelated;filter:drop-shadow(4px 4px 0 var(--marigold))}
+  .subart{width:min(420px,70vw);image-rendering:pixelated;margin-top:16px}
+  #hdrHero{position:absolute;bottom:8px;left:0;width:64px;height:64px;image-rendering:pixelated;z-index:1;pointer-events:none}
+  nav a.on{color:var(--marigold);box-shadow:0 2px 0 var(--marigold)}
+  /* papel picado dividers between sections */
+  .pdiv{display:flex;height:16px;margin:50px 0 0;overflow:hidden}
+  .pdiv i{flex:1;min-width:18px;height:16px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 50%,50% 100%,0 50%)}
+  .pdiv + section{margin-top:20px}
+  /* Talavera-blue dotted tile behind headings */
+  h2{padding:6px 12px;border-radius:0 8px 8px 0;
+     background:radial-gradient(circle at 8px 8px,#2f6fb55c 0 2px,transparent 3px) 0 0/16px 16px,
+                linear-gradient(90deg,#f2a5162b,transparent 70%)}
+  /* real screenshots inside steps */
+  .shot{display:block;width:100%;margin-top:8px;image-rendering:pixelated;border:2px solid var(--c);border-radius:4px}
+  /* icon strip */
+  .icons{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+  .icons figure{margin:0;text-align:center;font-size:.75rem;color:var(--light)}
+  .icons img{display:block;width:64px;height:64px;margin:0 auto 4px;image-rendering:pixelated;background:#000;border:2px solid var(--line);border-radius:6px;padding:4px}
+  /* core loop */
+  .loopsvg{width:100%;background:#26241e;border:1px solid var(--line);border-radius:10px;margin:14px 0 0}
+  /* world map */
+  #worldSvg{width:100%;background:#26241e;border:1px solid var(--line);border-radius:10px}
+  #worldSvg .reg{cursor:pointer;transition:opacity .25s}
+  #worldSvg .reg.locked{opacity:.6}
+  #worldSvg .reg.sel .box{stroke:#fff;stroke-width:4}
+  #worldSvg .reg:hover .box{stroke:var(--paper);stroke-width:3}
+  #worldSvg text{pointer-events:none}
+  .gear{display:flex;flex-wrap:wrap;gap:8px 10px;margin:12px 0}
+  .gear label{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 12px 3px 9px;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:7px}
+  .gear label.on{border-color:var(--c);background:#26241e}
+  .gear label i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+  .gear input{display:none}
+  .regpanel{min-width:250px;flex:1}
+  .regpanel h4{margin:0 0 6px;font-size:1.3rem}
+  .regpanel dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.9rem}
+  .regpanel dt{color:var(--marigold);font-weight:700}
+  .regpanel dd{margin:0}
+  .state{display:inline-block;padding:1px 10px;border-radius:99px;font-size:.78rem;font-weight:800;color:#111}
+  /* bestiary flip cards */
+  .mon{perspective:800px;height:222px;cursor:pointer}
+  .mon .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .mon.flip .in{transform:rotateY(180deg)}
+  .mon .f,.mon .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 12px 12px 18px;overflow:hidden}
+  .mon .f::before,.mon .b::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+  .mon .b{transform:rotateY(180deg);font-size:.86rem;line-height:1.4}
+  .mon .b b{color:var(--marigold)}
+  .mon .art{width:84px;height:84px;margin:6px 0 8px;background:#000;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center}
+  .mon .art img{width:64px;height:64px;image-rendering:pixelated}
+  .mon .art.none{border-style:dashed;color:var(--line);font-size:.75rem}
+  .mon h4{margin:0}
+  .mon small{color:var(--light)}
+  .mon .hintflip{position:absolute;right:10px;bottom:6px;font-size:.7rem;color:var(--light)}
+  .bossrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:6px}
+  /* music box */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chips button{background:var(--c);color:#111}
+  .chips button.playing{outline:3px solid #fff;outline-offset:2px}
+  .eq{display:inline-flex;gap:3px;align-items:flex-end;height:18px;margin-left:10px;vertical-align:middle}
+  .eq b{width:5px;background:var(--marigold);height:4px;border-radius:1px}
+  .eq.on b{animation:eq .5s infinite ease-in-out alternate}
+  .eq.on b:nth-child(2){animation-delay:.12s}.eq.on b:nth-child(3){animation-delay:.24s}.eq.on b:nth-child(4){animation-delay:.06s}
+  @keyframes eq{from{height:3px}to{height:18px}}
 </style>
 </head>
 <body>
 <header>
+  <canvas id="stars"></canvas>
   <div class="banner" id="banner"></div>
-  <h1><span class="star">★</span> CITLALI <span class="star">★</span></h1>
+  <h1 class="titleart"><img src="../source/images/intro/title.png" alt="Citlali"></h1>
+  <div><img class="subart" src="../source/images/intro/subtitle.png" alt="Echoes of the Future"></div>
   <div class="sub">A Playdate adventure • top-down, gear-gated, crank-powered • “citlali” = star (Nahuatl)</div>
-  <span class="badge">GAME SPEC • DRAFT v0.1 • for Tyler</span>
+  <span class="badge">GAME SPEC • DRAFT v0.2 • for Tyler</span>
+  <canvas id="hdrHero" width="16" height="16"></canvas>
 </header>
 <nav>
-  <a href="#pillars">Pillars</a><a href="#screen">Screen &amp; rooms</a><a href="#controls">Controls</a><a href="#tutorial">Tutorial</a>
+  <a href="#pillars">Pillars</a><a href="#screen">Screen &amp; rooms</a><a href="#world">World map</a><a href="#controls">Controls</a><a href="#tutorial">Tutorial</a>
   <a href="#gating">Gating</a><a href="#light">Flashlight demo</a><a href="#swords">Swords</a><a href="#smith">Smith</a><a href="#lens">Codex Lens</a>
-  <a href="#items">Health &amp; items</a><a href="#ui">UI mockups</a><a href="#story">Story</a><a href="#care">Cultural care</a><a href="#art">Art</a>
+  <a href="#items">Health &amp; items</a><a href="#bestiary">Bestiary</a><a href="#ui">UI mockups</a><a href="#story">Story</a><a href="#audio">Audio</a><a href="#care">Cultural care</a><a href="#art">Art</a>
   <a href="#tech">Tech</a><a href="#milestones">Milestones</a><a href="#questions">Questions</a>
 </nav>
 <main>
@@ -98,6 +169,25 @@
     <div class="card" style="--c:var(--rosa)"><h4>The crank matters</h4><p>The flashlight runs on the crank. Dark caves stay readable only while you keep it charged.</p></div>
     <div class="card" style="--c:var(--azul)"><h4>Celebrate, never joke at</h4><p>Food, music, crafts, language, history, family. Warm, proud, respectful.</p></div>
   </div>
+  <h3>The rhythm of the game</h3>
+  <p>The player is never underground for long: every cave sends them back into the open air with something new to chase.</p>
+  <svg class="loopsvg" viewBox="0 0 900 190" role="img" aria-label="The loop: outside, teaser, cave, item, boss, back outside">
+    <defs><marker id="lp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b1aea7"/></marker>
+          <marker id="lm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f2a516"/></marker></defs>
+    <g stroke="#b1aea7" stroke-width="2.4" fill="none" marker-end="url(#lp)">
+      <path d="M130 56 L 152 56"/><path d="M284 56 L 306 56"/><path d="M438 56 L 460 56"/><path d="M592 56 L 614 56"/><path d="M746 56 L 768 56"/>
+    </g>
+    <path d="M835 92 C 835 185, 65 185, 65 94" stroke="#f2a516" stroke-width="2.2" stroke-dasharray="7 5" fill="none" marker-end="url(#lm)"/>
+    <text x="450" y="172" fill="#f2a516" font-size="13" font-weight="700" text-anchor="middle">…and the new teaser sends you somewhere new (or back somewhere old)</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <g><rect x="0" y="20" width="130" height="72" rx="10" fill="#6aa84f"/><text x="65" y="42" fill="#10200a" font-size="10">OUTSIDE</text><text x="65" y="60" fill="#10200a" font-size="12">New region</text><text x="65" y="76" fill="#10200a" font-size="10" font-weight="400">pedestal · shop</text></g>
+      <g><rect x="154" y="20" width="130" height="72" rx="10" fill="#f2a516"/><text x="219" y="42" fill="#222" font-size="10">TEASER</text><text x="219" y="60" fill="#222" font-size="12">Cave mouth</text><text x="219" y="76" fill="#222" font-size="10" font-weight="400">something out of reach</text></g>
+      <g><rect x="308" y="20" width="130" height="72" rx="10" fill="#2f6fb5"/><text x="373" y="42" fill="#fff" font-size="10">CAVE, PART 1</text><text x="373" y="60" fill="#fff" font-size="12">Puzzles</text><text x="373" y="76" fill="#fff" font-size="10" font-weight="400">one dark room</text></g>
+      <g><rect x="462" y="20" width="130" height="72" rx="10" fill="#d6336c"/><text x="527" y="42" fill="#fff" font-size="10">MIDPOINT</text><text x="527" y="60" fill="#fff" font-size="12">The item</text><text x="527" y="76" fill="#fff" font-size="10" font-weight="400">large chest · shortcut</text></g>
+      <g><rect x="616" y="20" width="130" height="72" rx="10" fill="#7a4fb0"/><text x="681" y="42" fill="#fff" font-size="10">PART 2 + BOSS</text><text x="681" y="60" fill="#fff" font-size="12">Use the item</text><text x="681" y="76" fill="#fff" font-size="10" font-weight="400">the boss needs it</text></g>
+      <g><rect x="770" y="20" width="130" height="72" rx="10" fill="#1c9c8f"/><text x="835" y="42" fill="#fff" font-size="10">BACK OUT</text><text x="835" y="60" fill="#fff" font-size="12">Open air</text><text x="835" y="76" fill="#fff" font-size="10" font-weight="400">new teaser appears</text></g>
+    </g>
+  </svg>
 </section>
 
 <section id="screen">
@@ -120,6 +210,31 @@
   </div>
 </section>
 
+<section id="world">
+  <h2>2b · The world <small>draft region map • names TBD</small></h2>
+  <p>Seven regions around the tianguis hub. Tick the gear you own and watch the map open up; <b>click a region</b> for its enemies, music and signature find. A dimmed region is a <b>teaser</b>: you can see it, but you can’t get in yet.</p>
+  <div class="ctl" id="presets">
+    <b>Presets:</b>
+    <button data-p="new">New game</button><button data-p="tut" class="alt">After the tutorial</button><button data-p="mid" class="alt">Mid game</button><button data-p="all" class="alt">Everything</button>
+  </div>
+  <div class="gear" id="gear"></div>
+  <div class="row">
+    <div style="flex:2;min-width:340px"><svg id="worldSvg" viewBox="0 0 760 400" role="img" aria-label="Region map"></svg>
+      <div class="legend" style="margin-top:6px"><span><i style="background:#6aa84f"></i>unlocked</span><span><i style="background:#59554a"></i>locked (teaser)</span></div></div>
+    <div class="card regpanel" id="regPanel" style="--c:var(--marigold)"></div>
+  </div>
+  <div class="note tbd"><b>Demo rules only:</b> the Cenote gate is still TBD (a boat or water item), and the obsidian fields are shown as needing the mirror and the papalote. The real gating table is in section 5.</div>
+  <h3>Cave design rules <small style="color:var(--light);font-weight:400">draft</small></h3>
+  <div class="grid">
+    <div class="card" style="--c:var(--verde)"><span class="tag" style="--c:var(--verde)">1</span><h4>Teaser first</h4><p>You’ve already seen the cave mouth, and something you can’t reach inside it.</p></div>
+    <div class="card" style="--c:var(--marigold)"><span class="tag">2</span><h4>Item at the midpoint</h4><p>A large chest, guarded by a mini-boss.</p></div>
+    <div class="card" style="--c:var(--rosa)"><span class="tag" style="--c:var(--rosa)">3</span><h4>Use it, then the boss needs it</h4><p>The second half teaches new uses. The boss is built around the item.</p></div>
+    <div class="card" style="--c:var(--azul)"><span class="tag" style="--c:var(--azul)">4</span><h4>One dark room</h4><p>Never a whole dark cave: the crank should be a rhythm, not a chore.</p></div>
+    <div class="card" style="--c:var(--teal)"><span class="tag" style="--c:var(--teal)">5</span><h4>A shortcut out</h4><p>A door back to the open air unlocks after the midpoint.</p></div>
+    <div class="card" style="--c:var(--morado)"><span class="tag" style="--c:var(--morado)">6</span><h4>End outside</h4><p>A new region, a new teaser, a reason to revisit an older place.</p></div>
+  </div>
+</section>
+
 <section id="controls">
   <h2>3 · Controls</h2>
   <table>
@@ -129,17 +244,18 @@
     <tr><td><b style="color:var(--teal)">B</b></td><td>Assigned item (Roll first)</td></tr>
     <tr><td><b>A + B</b></td><td>Quick-item strip (time slows)</td></tr>
     <tr><td><b style="color:var(--rosa)">Crank</b></td><td>Charge the flashlight (later: winches, water wheels, music boxes)</td></tr>
-    <tr><td><b>Menu</b></td><td>System menu + our “Equipment” and “Save” entries</td></tr>
+    <tr><td><b>Dock the crank</b></td><td>Fold the crank in: opens the <b>Equipment</b> screen. Pull it out: closes it</td></tr>
+    <tr><td><b>Menu</b></td><td>System menu + our “Equipment” (same screen) and later “Save” entries</td></tr>
   </table>
 </section>
 
 <section id="tutorial">
   <h2>4 · Opening sequence <small>Valle → A → B → C</small></h2>
   <div class="flow">
-    <div class="step" style="--c:var(--verde)"><div class="k">OUTSIDE</div><h4>Valle (start)</h4><p>Movement, camera, signs. A first <b>carving you can’t read</b> plants the hook.</p></div>
-    <div class="step" style="--c:var(--marigold)"><div class="k">ROOM A</div><h4>Pedestal</h4><p>Something floats above it: <b>Roll</b> (<i>Huaraches del Viento</i>). Needed at once to cross a crumbling floor.</p></div>
-    <div class="step" style="--c:var(--morado)"><div class="k">ROOM B</div><h4>Rusty sword</h4><p>A rusty <b>machete</b>. Low damage. A weak enemy or two. Vines can now be cut.</p></div>
-    <div class="step" style="--c:var(--rosa)"><div class="k">ROOM C · THE GIMMICK</div><h4>Flashlight</h4><p>Dark room, <b>low battery</b>. Crank to recharge. Teaches the whole loop safely.</p></div>
+    <div class="step" style="--c:var(--verde)"><div class="k">OUTSIDE</div><h4>Valle (start)</h4><p>Movement, camera, signs. A first <b>carving you can’t read</b> plants the hook.</p><img class="shot" src="valle_2x2_preview.png" alt="The Valle, 2x2 room preview"></div>
+    <div class="step" style="--c:var(--marigold)"><div class="k">ROOM A</div><h4>Pedestal</h4><p>Something floats above it: <b>Roll</b> (<i>Huaraches del Viento</i>). Needed at once to cross a crumbling floor.</p><img class="shot" src="m3/04_a_item.png" alt="Room A in the game"></div>
+    <div class="step" style="--c:var(--morado)"><div class="k">ROOM B</div><h4>Rusty sword</h4><p>A rusty <b>machete</b>. Low damage. A weak enemy or two. Vines can now be cut.</p><img class="shot" src="m3/07_room_b.png" alt="Room B in the game"></div>
+    <div class="step" style="--c:var(--rosa)"><div class="k">ROOM C · THE GIMMICK</div><h4>Flashlight</h4><p>Dark room, <b>low battery</b>. Crank to recharge. Teaches the whole loop safely.</p><img class="shot" src="m3/14_c_beam.png" alt="Room C, flashlight beam"></div>
   </div>
   <div class="note">After Room C the valley’s teasers make sense: the dark cave mouth, the vine-blocked path, the crumbling bridge, and the carving you still can’t read.</div>
 </section>
@@ -294,6 +410,20 @@
     <div class="card" style="--c:var(--azul)"><span class="tag" style="--c:var(--azul)">SHOP</span><h4>🥐 Pan dulce</h4><p>Panadería item. Cheap, reliable.</p></div>
     <div class="card" style="--c:var(--teal)"><span class="tag" style="--c:var(--teal)">MAX HEALTH</span><h4>🌽 Elote pieces</h4><p>Four pieces make one extra container. Hidden around the world.</p></div>
   </div>
+  <h3>Icons already in the game <small style="color:var(--light);font-weight:400">16×16, shown at 4×</small></h3>
+  <div class="icons">
+    <figure><img src="../source/images/items/heart.png" alt="heart"><span>heart</span></figure>
+    <figure><img src="../source/images/items/heart_empty.png" alt="empty heart"><span>empty</span></figure>
+    <figure><img src="../source/images/items/apple.png" alt="apple"><span>apple</span></figure>
+    <figure><img src="../source/images/items/cheese.png" alt="cheese"><span>cheese</span></figure>
+    <figure><img src="../source/images/items/potion.png" alt="potion"><span>potion</span></figure>
+    <figure><img src="../source/images/items/key.png" alt="key"><span>key</span></figure>
+    <figure><img src="../source/images/items/flashlight.png" alt="flashlight"><span>flashlight</span></figure>
+    <figure><img src="../source/images/items/huaraches.png" alt="huaraches"><span>huaraches</span></figure>
+    <figure><img src="../source/images/items/machete.png" alt="machete"><span>machete</span></figure>
+    <figure><img src="../source/images/items/sword.png" alt="sword"><span>sword</span></figure>
+  </div>
+  <p style="font-size:.85rem;color:var(--light)">Placeholder food art from the Kenney pack for now (apple, cheese); the taco, tamal, pozole and elote icons are still to be drawn.</p>
   <h3>Fairies, potions, money</h3>
   <div class="grid">
     <div class="card" style="--c:#f2a516"><span class="tag">FAIRY ANALOGUE</span><h4>🦋 Monarch in a jar</h4><p>Auto-revives you. Echoes the Día de Muertos belief about monarchs and returning souls.</p></div>
@@ -309,13 +439,23 @@
   </div>
   <h3>Collect them all</h3>
   <div class="row">
-    <div class="loteria"><span class="num">No. ??</span><div class="art">★</div><div class="nm">LA ESTRELLA</div></div>
+    <figure style="margin:0"><img class="pixel" style="width:172px;image-rendering:pixelated;background:#fff" src="../source/images/loteria/35_laestrella.png" alt="La Estrella, card 35, converted for the game"><figcaption class="legend" style="text-align:center">La Estrella · no. 35<br>(as it looks in game)</figcaption></figure>
     <div style="flex:1;min-width:260px">
       <div class="card" style="--c:var(--rosa)"><h4>Lotería cards · 54</h4><p>The classic deck has 54 cards. They’re the main completion set. Hidden in rooms, behind gates, and as quest rewards. Prizes at 10 / 25 / 54.</p></div>
       <div class="card" style="--c:var(--azul);margin-top:12px"><h4>Alebrije figurines</h4><p>Small hidden critters for a display shelf at the hub.</p></div>
       <div class="card" style="--c:var(--verde);margin-top:12px"><h4>Papel picado banners</h4><p>Hang them in the village as you find them.</p></div>
     </div>
   </div>
+</section>
+
+<section id="bestiary">
+  <h2>9b · Bestiary &amp; bosses <small>draft • click a card to flip it</small></h2>
+  <p>Every enemy teaches or tests something you already own. Sprites are the real in-game ones where they exist; “art TBD” cards are still to be drawn. Names, behaviour and drops are working drafts (tuning).</p>
+  <div class="grid" id="monGrid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))"></div>
+  <h3>One boss per major cave</h3>
+  <p>Each boss is built around the item you find in the middle of its cave. None is a deity or sacred figure: those get consultation first (see Cultural care).</p>
+  <div class="bossrow" id="bossRow"></div>
+  <div class="note tbd"><b>Working names.</b> Spanish names and the folklore flavour of any creature need review by a reader of the language before release. Keep every design dignified, never a caricature.</div>
 </section>
 
 <section id="ui">
@@ -329,7 +469,9 @@
   <canvas id="mkTitle" width="400" height="240" class="pixel" style="width:800px"></canvas>
   <h3>Equipment screen</h3>
   <canvas id="mkEquip" width="400" height="240" class="pixel" style="width:800px"></canvas>
-  <div class="note">The Menu button belongs to the Playdate system, so “Equipment” is an entry we add to the system menu. A + B opens the quick-item strip only.</div>
+  <div class="note">The Menu button belongs to the Playdate system, so “Equipment” is also an entry we add to the system menu. <b>Docking the crank</b> opens the screen and pulling it out closes it. A + B opens the quick-item strip only (later).</div>
+  <p><b>Built (M3.5)</b>, real screens from the scripted playtest (400 × 240): Items, Status, Loteria, Journal. Left/right changes page, up/down picks an item, B or pulling the crank out closes it. The game is frozen underneath and the screen is full brightness. Loteria slots fill in when a card flag is given (nothing awards cards yet). Still to do: B-item assignment, Options, Save and quit.</p>
+  <img class="pixel" style="width:820px;max-width:100%" src="equipment_preview.png" alt="Equipment screen: items, status, loteria, journal">
 </section>
 
 <section id="story">
@@ -341,6 +483,21 @@
     <li><b>TBD:</b> is Citlali the guide, the one to be found, or an ancestor?</li>
     <li><b>TBD:</b> final antagonist and ending</li>
   </ul>
+</section>
+
+<section id="audio">
+  <h2>11b · Audio <small>draft • press a button, sound starts on click</small></h2>
+  <p>A different lead instrument for each region. These are quick Web Audio sketches of the <b>mood</b> (a pentatonic phrase per region), not the real music. Press a region, then press it again to stop.</p>
+  <div class="chips" id="musChips"></div>
+  <div id="musInfo" style="min-height:26px;color:var(--light)">Pick a region <span class="eq" id="eq"><b></b><b></b><b></b><b></b></span></div>
+  <h3>Stings</h3>
+  <div class="chips" id="stingChips"></div>
+  <div class="grid">
+    <div class="card" style="--c:var(--marigold)"><h4>Crank cue</h4><p>The charge loop pitches up with the battery level, so you can <i>hear</i> a full battery without looking.</p></div>
+    <div class="card" style="--c:var(--rosa)"><h4>Low battery</h4><p>A slow heartbeat tick that speeds up as the light fades.</p></div>
+    <div class="card" style="--c:var(--teal)"><h4>Forge</h4><p>Heat in the green band gives a steady ring; out of it, the ring wobbles.</p></div>
+    <div class="card" style="--c:var(--azul)"><h4>Tools</h4><p>A <code>tools/sound_lab</code> page for trying effects and music already exists; nothing here is built into the game yet.</p></div>
+  </div>
 </section>
 
 <section id="care">
@@ -398,7 +555,7 @@
     </div>
     <img class="pixel" style="width:384px;max-width:100%;image-rendering:pixelated" src="hero_preview.png" alt="all hero frames">
   </div>
-  <div class="note"><b>Cells (1-based):</b> down 1–4, up 5–8, left 9–12, roll 13–16. A step lasts 6 frames at 30 fps; the body dips a pixel on step poses. <b>Actions sheet</b> (<code>tools/gen_citlali_actions.py</code>, preview <code>output/art/citlali-actions-preview.png</code>): 16 rows × 4 frames on the same hero; walk and roll are her shipped cells, swing / push / pull / reach redraw only the arms. <b>Swing is in the game</b> (ready, wind-up, strike, follow-through, strike on the frames the blade can hit; the blade stays a separate effect sprite). Push, pull and reach are drawn but have nothing to trigger them yet. <b>First pass:</b> simple on purpose. Not drawn yet: hurt, item-get. Her name and story role are still open (question 2).</div>
+  <div class="note"><b>Cells (1-based):</b> down 1–4, up 5–8, left 9–12, roll 13–16. A step lasts 6 frames at 30 fps; the body dips a pixel on step poses. <b>Actions sheet</b> (<code>tools/gen_citlali_actions.py</code>, preview <code>output/art/citlali-actions-preview.png</code>): 16 rows × 4 frames on the same hero; walk and roll are her shipped cells, swing / push / pull / reach redraw only the arms. <b>Swing is in the game</b> (ready, wind-up, strike, follow-through, strike on the frames the blade can hit; the blade stays a separate effect sprite). <b>Hurt</b> and <b>item-get</b> poses are in the game too. Push, pull and reach are drawn but have nothing to trigger them yet. The <b>machete</b> has its own art (broad blade, clipped tip) for the HUD, the dialog and the swing effect. <b>First pass:</b> simple on purpose. Not drawn yet: hurt, item-get. Her name and story role are still open (question 2).</div>
   <script>
   (function(){
     var cv=document.getElementById('heroDemo'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
@@ -457,7 +614,7 @@
         <img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/14_c_beam.png" alt="Room C: the flashlight beam">
         <img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/16_c_low.png" alt="Low battery: the HUD dims with the light">
       </div></li>
-    <li style="--c:var(--azul)"><b>M3.5</b> Title screen (<b>built</b>: animated intro, Press A) + Equipment/pause screen</li>
+    <li style="--c:var(--azul)"><b>M3.5</b> Title screen (<b>built</b>: animated intro, Press A) + Equipment/pause screen (<b>built</b>: dock the crank or Menu)</li>
     <li style="--c:var(--azul)"><b>M4</b> First puzzle cave + chest + save/load</li>
     <li style="--c:var(--morado)"><b>M5</b> First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec’s forge + bellows minigame)</li>
     <li style="--c:var(--morado)"><b>M6</b> Codex Lens + retroactive carvings + Journal</li>
@@ -478,6 +635,9 @@
     <li>HUD dimming: I read “flashlight level” as the <b>live battery charge</b> (not the upgrade tier). Should the HUD have a minimum brightness floor (suggested 25%), and should menus/dialogs stay full brightness?</li>
     <li>Art: is <i>1-bit Oracles – Monochrome Tilesets</i> the long-term terrain style, or placeholder? Which pack should supply characters, enemies and items (Kenney 1-Bit Pack is a candidate: 16×16, same grid)?</li>
     <li>Xipe Tótec: OK with the bellows-crank forging minigame? Should he stay in the hub, or travel to the obsidian region for the final forging? And who advises on depicting him respectfully?</li>
+    <li>Regions and bosses: are the draft region map, the five bosses and the cave rules close to what you picture? Which region comes right after the Valle?</li>
+    <li>Music: are the draft instruments per region right? Any traditional tunes you want us to build from (public domain or arranged)?</li>
+    <li>Folklore creatures: keep enemies to animals, spirits and stone guardians for now, and bring named figures from folklore in only with your guidance?</li>
   </ol>
 </section>
 </main>
@@ -741,6 +901,262 @@ for(let i=0;i<60;i++){const e=document.createElement('i');e.style.setProperty('-
     box(g,232,194,150,32,D,L);txt(g,'♥ 4.5 / 5  ·  Elote 2/4',240,208,L,9);txt(g,'Cacao 17  ·  Lotería 12/54',240,221,L,9);
     txt(g,'A: assign   B: back',16,226,L,9);
   })();
+})();
+</script>
+
+<script>
+/* ================= v0.2 additions ================= */
+
+/* ---- header: pixel star-field + the princess walking the bottom edge ---- */
+(function(){
+  var cv=document.getElementById('stars'),g=cv.getContext('2d'),hd=cv.parentElement,W=0,H=0,stars=[];
+  function size(){
+    W=Math.ceil(hd.clientWidth/3);H=Math.ceil(hd.clientHeight/3);cv.width=W;cv.height=H;stars=[];
+    var n=Math.floor(W*H/90);
+    for(var i=0;i<n;i++)stars.push({x:(Math.random()*W)|0,y:(Math.random()*H)|0,p:Math.random()*6.28,s:.5+Math.random()*2});
+  }
+  size();addEventListener('resize',size);
+  function draw(t){
+    g.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){
+      var s=stars[i],v=Math.sin(t/700*s.s+s.p);
+      if(v>.2){
+        g.fillStyle=v>.85?'#f2a516':'#b1aea7';g.fillRect(s.x,s.y,1,1);
+        if(v>.95){g.fillRect(s.x-1,s.y,3,1);g.fillRect(s.x,s.y-1,1,3);}
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  var hc=document.getElementById('hdrHero'),hx=hc.getContext('2d');hx.imageSmoothingEnabled=false;
+  var im=new Image();im.src='../source/images/hero/hero-table-16-16.png';
+  var x=-70,t=0,dir=1;
+  function walk(){
+    t++;x+=dir*1.2;var w=hd.clientWidth;
+    if(x>w+6)dir=-1;if(x<-70)dir=1;
+    hc.style.left=x+'px';hx.clearRect(0,0,16,16);
+    if(im.complete&&im.naturalWidth){
+      var cell=8+(Math.floor(t/12)%4);   /* left-facing walk cells 9-12 (1-based) */
+      hx.save();if(dir>0){hx.translate(16,0);hx.scale(-1,1);}
+      hx.drawImage(im,(cell%4)*16,Math.floor(cell/4)*16,16,16,0,0,16,16);hx.restore();
+    }
+    requestAnimationFrame(walk);
+  }
+  requestAnimationFrame(walk);
+})();
+
+/* ---- papel picado dividers between sections ---- */
+(function(){
+  var pal=['#f2a516','#d6336c','#1c9c8f','#2f6fb5','#6aa84f','#7a4fb0'];
+  document.querySelectorAll('main > section').forEach(function(s,k){
+    if(!k)return;
+    var d=document.createElement('div');d.className='pdiv';d.setAttribute('aria-hidden','true');
+    var a=pal[k%pal.length],b=pal[(k+2)%pal.length];
+    for(var i=0;i<60;i++){var e=document.createElement('i');e.style.setProperty('--c',i%2?a:b);d.appendChild(e);}
+    s.parentNode.insertBefore(d,s);
+  });
+})();
+
+/* ---- nav: highlight the section being read ---- */
+(function(){
+  var links=[].slice.call(document.querySelectorAll('nav a')),map={};
+  links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){links.forEach(function(l){l.classList.remove('on');});var a=map[e.target.id];if(a)a.classList.add('on');}
+    });
+  },{rootMargin:'-30% 0px -60% 0px'});
+  document.querySelectorAll('main > section').forEach(function(s){io.observe(s);});
+})();
+
+/* ---- world map: tick your gear, regions open up ---- */
+(function(){
+  var ITEMS=[['roll','Roll','#f2a516'],['machete','Machete','#7a4fb0'],['flashlight','Flashlight','#d6336c'],['lazo','Lazo','#2f6fb5'],
+             ['cuetes','Cuetes','#1c9c8f'],['lens','Codex Lens','#f2a516'],['mirror','Obsidian mirror','#7a4fb0'],['papalote','Papalote','#6aa84f'],['water','Water item (TBD)','#4aa3c7']];
+  var NAME={};ITEMS.forEach(function(i){NAME[i[0]]=i[1];});
+  /* keep in step with the region table in GAME_SPEC.md section 4 */
+  var REG=[
+   {id:'barranca',name:'Barranca',x:20,y:20,w:220,h:110,c:'#2f6fb5',tx:'#fff',req:['lazo'],gate:'Lazo',feel:'Canyon with chasms and ledges',enemies:'Coyotes, crows',music:'Guitarrón and wind',find:'The Lazo cave; ledge heart pieces'},
+   {id:'cenote',name:'Cenote',x:270,y:20,w:220,h:110,c:'#1c9c8f',tx:'#fff',req:['water'],gate:'TBD (boat or water item)',feel:'Water caves',enemies:'Bats, cave crawlers',music:'Harp and water-drop percussion',find:'TBD'},
+   {id:'panteon',name:'Panteón',x:520,y:20,w:220,h:110,c:'#f2a516',tx:'#222',req:['lens','mirror'],gate:'Codex Lens + obsidian mirror',feel:'Day-of-the-Dead-inspired marigold fields, gentle spirits',enemies:'Gentle spirits, night mischief',music:'Violin, son-jarocho-inspired',find:'Monarch jars; the heart of Citlali’s story'},
+   {id:'tianguis',name:'Tianguis',x:270,y:150,w:220,h:100,c:'#d6336c',tx:'#fff',req:[],gate:'Open (grows over time)',feel:'Market town: shops, NPCs, Xipe Tótec’s forge',enemies:'None (a safe place)',music:'Marimba and mariachi trumpet',find:'The forge, shops, the Lotería draw game'},
+   {id:'valle',name:'Valle',x:20,y:270,w:220,h:110,c:'#6aa84f',tx:'#10200a',req:[],gate:'Open. Teasers: vines, crumbling bridge, dark cave mouth',feel:'Warm valley, fields, a village edge',enemies:'Snakes, crows',music:'Marimba',find:'Roll, machete, flashlight; first copper ore'},
+   {id:'nopalera',name:'Nopalera',x:270,y:270,w:220,h:110,c:'#c8723c',tx:'#fff',req:['cuetes'],gate:'Cuetes (cracked walls)',feel:'Cactus and desert flats',enemies:'Alacranes, coyotes',music:'Huapango-style guitar and jarana',find:'Bronze / iron ore'},
+   {id:'obsidiana',name:'Obsidian fields',x:520,y:270,w:220,h:110,c:'#16141a',tx:'#f2a516',req:['mirror','papalote'],gate:'Obsidian arc (demo rule: mirror + papalote)',feel:'Black glass fields, the endgame',enemies:'Stone guardians, light-shy enemies',music:'Sparse drums and ocarina',find:'Obsidian shards → macuahuitl'}
+  ];
+  var byId={};REG.forEach(function(r){byId[r.id]=r;});
+  var have={},sel='valle';
+  var svg=document.getElementById('worldSvg'),NS='http://www.w3.org/2000/svg';
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  /* patterns */
+  var defs=el('defs',{},svg);
+  var pd=el('pattern',{id:'wDots',width:8,height:8,patternUnits:'userSpaceOnUse'},defs);el('rect',{x:0,y:0,width:2,height:2,fill:'#000','fill-opacity':.14},pd);el('rect',{x:4,y:4,width:2,height:2,fill:'#000','fill-opacity':.14},pd);
+  var ph=el('pattern',{id:'wHatch',width:10,height:10,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);el('rect',{x:0,y:0,width:4,height:10,fill:'#26241e','fill-opacity':.3},ph);
+  /* roads */
+  var cen=function(r){return [r.x+r.w/2,r.y+r.h/2];};
+  [['valle','tianguis'],['tianguis','barranca'],['tianguis','cenote'],['tianguis','panteon'],['tianguis','nopalera'],['nopalera','obsidiana'],['panteon','obsidiana']].forEach(function(p){
+    var A=cen(byId[p[0]]),B=cen(byId[p[1]]);
+    el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#59554a','stroke-width':4,'stroke-dasharray':'2 8','stroke-linecap':'round'},svg);
+  });
+  var nodes={};
+  REG.forEach(function(r){
+    var g=el('g',{'class':'reg',tabindex:0,role:'button','aria-label':r.name},svg);
+    el('rect',{'class':'box',x:r.x,y:r.y,width:r.w,height:r.h,rx:14,fill:r.c,stroke:r.id==='obsidiana'?'#f2a516':'#26241e','stroke-width':r.id==='obsidiana'?3:2},g);
+    el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:14,fill:'url(#wDots)'},g);
+    var hat=el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:14,fill:'url(#wHatch)',opacity:0},g);
+    var t1=el('text',{x:r.x+14,y:r.y+36,fill:r.tx,'font-size':22,'font-weight':800},g);t1.textContent=r.name;
+    var t2=el('text',{x:r.x+14,y:r.y+58,fill:r.tx,'font-size':11,opacity:.85},g);t2.textContent=r.feel.length>34?r.feel.slice(0,32)+'…':r.feel;
+    var t3=el('text',{x:r.x+14,y:r.y+r.h-14,fill:r.tx,'font-size':12,'font-weight':800},g);
+    nodes[r.id]={g:g,hat:hat,st:t3};
+    g.addEventListener('click',function(){sel=r.id;update();});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){sel=r.id;update();e.preventDefault();}});
+  });
+  function missing(r){return r.req.filter(function(i){return !have[i];});}
+  /* gear chips */
+  var gear=document.getElementById('gear');
+  ITEMS.forEach(function(it){
+    var l=document.createElement('label');l.style.setProperty('--c',it[2]);
+    l.innerHTML='<input type="checkbox" data-i="'+it[0]+'"><i></i>'+it[1];gear.appendChild(l);
+  });
+  gear.addEventListener('change',function(e){
+    var i=e.target.getAttribute('data-i');if(!i)return;
+    if(e.target.checked)have[i]=1;else delete have[i];update();
+  });
+  var PRE={'new':[],tut:['roll','machete','flashlight'],mid:['roll','machete','flashlight','lazo','cuetes','lens'],all:ITEMS.map(function(i){return i[0];})};
+  document.getElementById('presets').addEventListener('click',function(e){
+    var p=e.target.getAttribute('data-p');if(!p)return;
+    have={};PRE[p].forEach(function(i){have[i]=1;});update();
+  });
+  function update(){
+    [].forEach.call(gear.querySelectorAll('input'),function(c){
+      var on=!!have[c.getAttribute('data-i')];c.checked=on;c.parentNode.classList.toggle('on',on);
+    });
+    REG.forEach(function(r){
+      var m=missing(r),n=nodes[r.id];
+      n.g.classList.toggle('locked',m.length>0);n.g.classList.toggle('sel',r.id===sel);
+      n.hat.setAttribute('opacity',m.length?1:0);
+      n.st.textContent=m.length?'LOCKED · needs '+m.map(function(i){return NAME[i];}).join(' + '):'OPEN';
+      if(m.length&&n.st.textContent.length>34)n.st.textContent='LOCKED · needs '+m.length+' items';
+    });
+    var r=byId[sel],m=missing(r),p=document.getElementById('regPanel');
+    p.style.setProperty('--c',r.id==='obsidiana'?'#f2a516':r.c);
+    p.innerHTML='<h4>'+r.name+'</h4>'+
+      (m.length?'<span class="state" style="background:#d6336c;color:#fff">LOCKED · needs '+m.map(function(i){return NAME[i];}).join(' + ')+'</span>':'<span class="state" style="background:#6aa84f">UNLOCKED</span>')+
+      '<dl><dt>Feel</dt><dd>'+r.feel+'</dd><dt>Gate</dt><dd>'+r.gate+'</dd><dt>Enemies</dt><dd>'+r.enemies+'</dd><dt>Music</dt><dd>'+r.music+'</dd><dt>Signature find</dt><dd>'+r.find+'</dd></dl>';
+  }
+  update();
+})();
+
+/* ---- bestiary + bosses ---- */
+(function(){
+  var MON=[
+   {n:'Snake',es:'víbora',r:'Valle',c:'#6aa84f',img:'snake',b:'Slow slither, bites on contact. <i>Built: 2 hits.</i>',k:'Machete',d:'Cacao'},
+   {n:'Crow',es:'cuervo',r:'Valle, Barranca',c:'#2f6fb5',b:'Circles, then dives. Vulnerable while it lands.',k:'Sword timing, roll',d:'Taco'},
+   {n:'Coyote',es:'coyote',r:'Barranca, Nopalera',c:'#c8723c',img:'coyote',b:'Charges, then retreats.',k:'Roll aside, strike as it turns',d:'Cacao'},
+   {n:'Alacrán',es:'scorpion',r:'Nopalera',c:'#c8723c',img:'alacran',b:'Scuttles sideways. Its tail strike has a short wind-up.',k:'Cuetes stun it, or hit from the side',d:'Tamal (rare)'},
+   {n:'Bat',es:'murciélago',r:'Caves',c:'#7a4fb0',img:'bat',b:'Fast and erratic. Lives in dark rooms.',k:'Keep the beam on it, then sword',d:'Cacao'},
+   {n:'Cave crawler',es:'',r:'Caves',c:'#7a4fb0',b:'Slow, armored on its back.',k:'Hit from the front, or flip with the lazo',d:'Llave (sometimes)'},
+   {n:'Stone guardian',es:'',r:'Caves, obsidian fields',c:'#9fb4c2',b:'A statue that wakes when the room goes dark.',k:'Stay lit; mirror light stuns it',d:'Cacao, ore'},
+   {n:'Light-shy shade',es:'',r:'Caves, obsidian fields',c:'#59554a',b:'Flees your beam. Takes damage <b>only while lit</b>.',k:'Flashlight plus sword',d:'Battery refill'},
+   {n:'Gentle spirit',es:'espíritu',r:'Panteón',c:'#f2a516',img:'ghost',b:'Does not attack. Drifts, teases, can lead you to secrets.',k:'Talk to it',d:'A story line'},
+   {n:'Night mischief',es:'',r:'Outside, at night',c:'#d6336c',b:'Appears only after dark; vanishes when hit.',k:'Sword',d:'Cacao'}
+  ];
+  var grid=document.getElementById('monGrid');
+  MON.forEach(function(m){
+    var d=document.createElement('div');d.className='mon';d.tabIndex=0;d.style.setProperty('--c',m.c);
+    var art=m.img?'<div class="art"><img src="../source/images/sprites/'+m.img+'.png" alt="'+m.n+'"></div>':'<div class="art none">art TBD</div>';
+    d.innerHTML='<div class="in"><div class="f">'+art+'<h4>'+m.n+'</h4><small>'+(m.es?m.es+' · ':'')+m.r+'</small><span class="hintflip">flip ↻</span></div>'+
+      '<div class="b"><h4>'+m.n+'</h4><p><b>Does:</b> '+m.b+'</p><p><b>Counter:</b> '+m.k+'</p><p><b>Drops:</b> '+m.d+'</p></div></div>';
+    function flip(){d.classList.toggle('flip');}
+    d.addEventListener('click',flip);d.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){flip();e.preventDefault();}});
+    grid.appendChild(d);
+  });
+  var BOSS=[
+   ['CAVE 1 · LAZO','Piedra Grande','Stone colossus. Hook the glowing weak point on its arm to pull it off balance.','#2f6fb5'],
+   ['CAVE 2 · CUETES','El Gran Alacrán','Armored scorpion. Blast its shell open with cuetes, then strike.','#1c9c8f'],
+   ['CAVE 3 · CODEX LENS','El Muro Mudo','The silent wall. Its attack pattern is carved in glyphs; only the lens lets you read the next move.','#f2a516'],
+   ['CAVE 4 · OBSIDIAN MIRROR','La Sombra','The shadow. Reflect its light beam back into it.','#7a4fb0'],
+   ['CAVE 5 · PAPALOTE','La Tormenta','Storm cloud. Glide between wind tiles over a wide arena.','#6aa84f'],
+   ['FINAL · OBSIDIAN WEAPON','TBD','Depends on the story (section 11).','#16141a']
+  ];
+  var br=document.getElementById('bossRow');
+  BOSS.forEach(function(b){
+    var c=document.createElement('div');c.className='card';c.style.setProperty('--c',b[3]==='#16141a'?'#f2a516':b[3]);
+    c.innerHTML='<span class="tag" style="--c:'+(b[3]==='#16141a'?'#f2a516':b[3])+'">'+b[0]+'</span><h4>'+b[1]+'</h4><p>'+b[2]+'</p>';
+    br.appendChild(c);
+  });
+})();
+
+/* ---- music box (Web Audio sketches; starts only on click) ---- */
+(function(){
+  var ctx=null,bus=null,timer=null,cur=null;
+  var MUS={
+   valle:{n:'Valle',i:'Marimba',c:'#6aa84f',root:262,wave:'triangle',dec:.38,step:.17,seq:[0,4,7,9,7,4,2,4],cut:4000},
+   barranca:{n:'Barranca',i:'Guitarrón and wind',c:'#2f6fb5',root:98,wave:'triangle',dec:.9,step:.3,seq:[0,7,5,7,0,-5,0,7],cut:900},
+   nopalera:{n:'Nopalera',i:'Huapango guitar, jarana',c:'#c8723c',root:220,wave:'sawtooth',dec:.22,step:.125,seq:[0,3,7,10,7,3,0,5],cut:2200},
+   tianguis:{n:'Tianguis',i:'Marimba and trumpet',c:'#d6336c',root:330,wave:'triangle',dec:.25,step:.12,seq:[0,4,7,12,9,7,4,7],cut:5000},
+   cenote:{n:'Cenote',i:'Harp and water drops',c:'#1c9c8f',root:392,wave:'sine',dec:1.1,step:.3,seq:[0,7,12,7,16,12,7,4],cut:6000},
+   panteon:{n:'Panteón',i:'Violin, son-jarocho feel',c:'#f2a516',root:294,wave:'sawtooth',dec:.9,step:.36,seq:[0,3,7,3,5,2,0,-2],cut:1800,att:.08},
+   obsidiana:{n:'Obsidian fields',i:'Sparse drums and ocarina',c:'#7a4fb0',root:247,wave:'sine',dec:.8,step:.5,seq:[0,7,5,0,-2,0],cut:3000,drum:1}
+  };
+  var eq=document.getElementById('eq'),info=document.getElementById('musInfo');
+  function init(){
+    if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume();
+  }
+  function tone(t,f,o){
+    var osc=ctx.createOscillator(),fl=ctx.createBiquadFilter(),gn=ctx.createGain(),a=o.att||.005,dec=o.dec||.3;
+    osc.type=o.wave||'sine';osc.frequency.value=f;fl.type='lowpass';fl.frequency.value=o.cut||4000;
+    gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(o.vol||.22,t+a);gn.gain.exponentialRampToValueAtTime(.0008,t+a+dec);
+    osc.connect(fl);fl.connect(gn);gn.connect(bus);osc.start(t);osc.stop(t+a+dec+.05);
+  }
+  function thump(t){
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);
+    g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);
+    o.connect(g);g.connect(bus);o.start(t);o.stop(t+.3);
+  }
+  function noise(t,d,hp,vol){
+    var n=Math.floor(ctx.sampleRate*d),buf=ctx.createBuffer(1,n,ctx.sampleRate),a=buf.getChannelData(0);
+    for(var i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
+    var s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    s.buffer=buf;f.type='highpass';f.frequency.value=hp;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(bus);s.start(t);
+  }
+  function stop(){
+    if(bus){var b=bus;try{b.gain.setTargetAtTime(0,ctx.currentTime,.03);}catch(e){}setTimeout(function(){b.disconnect();},250);bus=null;}
+    clearTimeout(timer);cur=null;
+    [].forEach.call(document.querySelectorAll('#musChips button'),function(b){b.classList.remove('playing');});
+    eq.classList.remove('on');
+  }
+  function newBus(){init();stop();bus=ctx.createGain();bus.gain.value=1;bus.connect(ctx.destination);return ctx.currentTime+.05;}
+  function play(id,btn){
+    if(cur===id){stop();info.firstChild.textContent='Stopped. Pick a region ';return;}
+    var t0=newBus(),m=MUS[id],reps=3;cur=id;
+    for(var r=0;r<reps;r++)m.seq.forEach(function(s,i){
+      var t=t0+(r*m.seq.length+i)*m.step;tone(t,m.root*Math.pow(2,s/12),m);if(m.drum&&i%2===0)thump(t);
+    });
+    btn.classList.add('playing');eq.classList.add('on');
+    info.firstChild.textContent=m.n+' · '+m.i+' ';
+    timer=setTimeout(stop,(reps*m.seq.length*m.step+m.dec)*1000);
+  }
+  var chips=document.getElementById('musChips');
+  Object.keys(MUS).forEach(function(id){
+    var b=document.createElement('button');b.textContent=MUS[id].n;b.style.setProperty('--c',MUS[id].c);
+    b.addEventListener('click',function(){play(id,b);});chips.appendChild(b);
+  });
+  var STING={
+   'Item get':function(t){[0,4,7,12,16].forEach(function(s,i){tone(t+i*.09,523*Math.pow(2,s/12),{wave:'triangle',dec:.35,cut:5000});});},
+   'Carving readable':function(t){tone(t,880,{wave:'sine',dec:.7,vol:.2});tone(t+.12,1320,{wave:'sine',dec:.8,vol:.16});},
+   'Low battery':function(t){var at=0,gap=.5;for(var i=0;i<6;i++){tone(t+at,110,{wave:'square',dec:.08,cut:600,vol:.25});at+=gap;gap*=.8;}},
+   'Forge in the green':function(t){tone(t,660,{wave:'sine',dec:1.2,vol:.18});tone(t,663,{wave:'sine',dec:1.2,vol:.14});},
+   'Door wipe':function(t){noise(t,.35,2500,.12);}
+  };
+  var sc=document.getElementById('stingChips');
+  Object.keys(STING).forEach(function(k){
+    var b=document.createElement('button');b.className='alt';b.textContent=k;
+    b.addEventListener('click',function(){STING[k](newBus());});sc.appendChild(b);
+  });
 })();
 </script>
 </body>

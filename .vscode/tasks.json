@@ -37,6 +37,20 @@
       "problemMatcher": []
     },
     {
+      "label": "Citlali: Sound Lab (make sounds and music)",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-NoProfile", "-File", "${workspaceFolder}/tools/sound_lab/start.ps1"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Citlali: Sound Lab tests",
+      "type": "shell",
+      "command": "node --test tools/sound_lab/test.mjs",
+      "problemMatcher": []
+    },
+    {
       "label": "Playdate: Build",
       "type": "pdc",
       "problemMatcher": ["$pdc-lua", "$pdc-external"]

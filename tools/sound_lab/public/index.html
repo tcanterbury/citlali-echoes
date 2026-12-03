@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citlali Sound Lab</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc833'/%3E%3Cpath d='M8 2l1.6 4.4L14 8l-4.4 1.6L8 14l-1.6-4.4L2 8l4.4-1.6z' fill='%23222'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="star">&#10022;</span> Citlali <b>Sound Lab</b></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="sfx" class="on">Sound effects</button>
+    <button data-tab="music">Music</button>
+  </nav>
+  <div class="how">Pick a sound &rarr; press <kbd>B</kbd> until you like it &rarr; <b>Save to game</b></div>
+</header>
+
+<main>
+  <!-- ===================== SOUND EFFECTS ===================== -->
+  <section id="sfx" class="pane on">
+    <aside class="kinds" id="sfxKinds"></aside>
+    <div class="stage">
+      <div class="screen">
+        <div class="screen-top"><h2 id="sfxTitle"></h2><span id="sfxInfo" class="info"></span></div>
+        <p id="sfxHint" class="hint"></p>
+        <canvas id="sfxWave" height="130"></canvas>
+      </div>
+      <div class="actions">
+        <button class="btn round" id="sfxPlay" title="Play (Space)"><i>A</i> Play</button>
+        <button class="btn round" id="sfxAnother" title="New variation (R)"><i>B</i> Another</button>
+        <button class="btn ghost" id="sfxPrev" title="Previous take">&#8630; Back</button>
+        <span class="grow"></span>
+        <input id="sfxName" class="name" spellcheck="false" maxlength="48" aria-label="File name">
+        <button class="btn save" id="sfxSave" title="Ctrl+S">Save to game</button>
+        <button class="btn ghost" id="sfxDownload" title="Download the .wav instead">&#10515; .wav</button>
+      </div>
+      <div class="sliders">
+        <label>Pitch <input type="range" id="mPitch" min="-12" max="12" step="1" value="0"><output id="oPitch"></output></label>
+        <label>Length <input type="range" id="mLength" min="0.4" max="2.5" step="0.05" value="1"><output id="oLength"></output></label>
+        <label>Crunch <input type="range" id="mCrunch" min="0" max="4" step="1" value="0"><output id="oCrunch"></output></label>
+        <button class="btn ghost small" id="mReset">Reset</button>
+      </div>
+      <details class="adv"><summary>Advanced: every knob</summary><div id="advGrid" class="adv-grid"></div></details>
+    </div>
+  </section>
+
+  <!-- ===================== MUSIC ===================== -->
+  <section id="music" class="pane">
+    <aside class="kinds" id="musKinds"></aside>
+    <div class="stage">
+      <div class="screen">
+        <div class="screen-top"><h2 id="musTitle"></h2><span id="musInfo" class="info"></span></div>
+        <p id="musHint" class="hint"></p>
+        <canvas id="musRoll" height="190"></canvas>
+      </div>
+      <div class="actions">
+        <button class="btn round" id="musPlay" title="Play / stop (Space)"><i>A</i> <span>Play</span></button>
+        <button class="btn round" id="musAnother" title="New take (R)"><i>B</i> New take</button>
+        <button class="btn ghost" id="musPrev" title="Previous take">&#8630; Back</button>
+        <span class="grow"></span>
+        <input id="musName" class="name" spellcheck="false" maxlength="48" aria-label="File name">
+        <button class="btn save" id="musSave" title="Ctrl+S">Save to game</button>
+        <button class="btn ghost" id="musMidi" title="Save a .mid too (for playdate.sound.sequence)">+ .mid</button>
+        <button class="btn ghost" id="musDownload" title="Download the .wav instead">&#10515; .wav</button>
+      </div>
+      <div class="sliders">
+        <label>Key <select id="musKey"></select></label>
+        <label>Tempo <input type="range" id="musTempo" min="50" max="190" step="1" value="100"><output id="oTempo"></output></label>
+        <label id="barsLabel">Length <select id="musBars"><option value="8">8 bars</option><option value="16" selected>16 bars</option><option value="32">32 bars</option></select></label>
+        <button class="btn ghost small" id="musAuto">Auto tempo &amp; key</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="code">
+    <div class="code-head"><b>Use it in the game</b><button class="btn ghost small" id="copyLua">Copy</button></div>
+    <pre id="lua"></pre>
+  </section>
+
+  <section class="library">
+    <div class="code-head"><b>Already in the game</b><span class="muted" id="libPath"></span><span class="grow"></span><button class="btn ghost small" id="openFolder">Open folder</button></div>
+    <div id="lib" class="lib"></div>
+  </section>
+</main>
+
+<footer>
+  <label>Quality
+    <select id="optRate"><option value="11025">11 kHz (crunchy, tiny)</option><option value="22050" selected>22 kHz (default)</option><option value="44100">44 kHz (clean, bigger)</option></select>
+  </label>
+  <label><select id="optBits"><option value="16" selected>16-bit</option><option value="8">8-bit (lo-fi)</option></select></label>
+  <span class="grow"></span>
+  <button class="btn ghost" id="pack" title="Renders one of every sound and song. Never overwrites a file that already exists.">Make the starter pack</button>
+</footer>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

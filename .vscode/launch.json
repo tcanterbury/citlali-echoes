@@ -13,6 +13,30 @@
       "type": "playdate",
       "request": "launch",
       "preLaunchTask": "Playdate: Build"
+    },
+    {
+      "name": "Sound Lab: Run",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "node tools/sound_lab/server.mjs",
+      "cwd": "${workspaceFolder}",
+      "serverReadyAction": {
+        "pattern": "running at (https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "Sound Lab: Debug",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/tools/sound_lab/server.mjs",
+      "cwd": "${workspaceFolder}",
+      "serverReadyAction": {
+        "pattern": "running at (https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
     }
   ]
 }
