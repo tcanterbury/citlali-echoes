@@ -20,6 +20,8 @@ Player = {
   maxHp = Config.PLAYER_MAX_HP,
   invuln = 0,            -- frames of invulnerability left (blinking)
   knockFrames = 0, kx = 0, ky = 0,
+  hurtFrames = 0,        -- frames left of the hurt pose
+  itemGet = false,       -- holding a new item up (pickup dialog open)
   swing = 0,             -- frames of sword swing left
   swingCooldown = 0,
   swingId = 0,           -- counts swings, so an enemy is hit once per swing
@@ -33,11 +35,13 @@ local ROLL_CELL = 12
 -- covers the frames where the blade can hit (see swingUpdate).
 local SWING_ROW = { down = 16, up = 20, left = 24, right = 24 }
 local SWING_POSE = { 0, 1, 2, 2, 2, 2, 3, 3 }
+local HURT_ROW = { down = 64, up = 68, left = 72, right = 72 }
+local HURT_FRAMES = 8 -- the hit pose for the first half, then the recoil
+local ITEM_GET_CELL = 76 -- item-get row; its 2nd cell (arms fully up) is the held pose
 local WALK_STEP_FRAMES = 6 -- game frames per walk pose (30 fps)
 local FACE = { down = { 0, 1 }, up = { 0, -1 }, left = { -1, 0 }, right = { 1, 0 } }
-local SWORD_ANGLE = { right = 45, down = 135, left = 225, up = 315 } -- blade art points up-right
 
-local swordSprite, swordImages
+local swordSprite, swordImages, itemSprite
 
 -- Pick the right cell for what the player is doing and show it.
 -- The art faces left; right-facing is the same cell mirrored.
@@ -47,6 +51,16 @@ local function animate(moving)
     local elapsed = Config.ROLL_FRAMES - Player.rollFrames -- 0 .. ROLL_FRAMES-1
     local k = math.min(3, math.floor(elapsed * 4 / Config.ROLL_FRAMES))
     s:setImage(Player.images:getImage(ROLL_CELL + k + 1), gfx.kImageUnflipped)
+    return
+  end
+  if Player.itemGet then
+    s:setImage(Player.actions:getImage(ITEM_GET_CELL + 2), gfx.kImageUnflipped)
+    return
+  end
+  if Player.hurtFrames > 0 then
+    local flip = (Player.facing == "right") and gfx.kImageFlippedX or gfx.kImageUnflipped
+    local pose = (Player.hurtFrames > HURT_FRAMES // 2) and 0 or 1
+    s:setImage(Player.actions:getImage(HURT_ROW[Player.facing] + pose + 1), flip)
     return
   end
   if Player.swing > 0 then
@@ -80,6 +94,8 @@ function Player.place(x, y, dx, dy)
   Player.cooldown = 0
   Player.swing = 0
   Player.knockFrames = 0
+  Player.hurtFrames = 0
+  Player.hideItem()
   Player.animT = 0
   animate(false)
   Player.sprite:setZIndex(math.floor(y))
@@ -107,12 +123,11 @@ function Player.create(x, y)
   Player.invuln = 0
   Player.dead = false
 
-  -- the sword effect: the Kenney blade, pre-rotated for each facing
-  local blade = gfx.image.new("images/items/sword")
-  assert(blade, "missing images/items/sword.png")
+  -- the blade effect: one machete image per facing (tools/gen_icons.py draws them)
   swordImages = {}
-  for dir, angle in pairs(SWORD_ANGLE) do
-    swordImages[dir] = blade:rotatedImage(angle)
+  for _, dir in ipairs({ "right", "left", "down", "up" }) do
+    swordImages[dir] = gfx.image.new("images/items/machete_fx_" .. dir)
+    assert(swordImages[dir], "missing images/items/machete_fx_" .. dir .. ".png (run tools/gen_icons.py)")
   end
   swordSprite = gfx.sprite.new(swordImages.right)
   swordSprite:setZIndex(5000)
@@ -162,7 +177,9 @@ function Player.update()
   local mx, my = 0, 0
 
   if Player.invuln > 0 then Player.invuln = Player.invuln - 1 end
-  s:setVisible(Player.invuln == 0 or math.floor(Player.invuln / 3) % 2 == 0)
+  if Player.hurtFrames > 0 then Player.hurtFrames = Player.hurtFrames - 1 end
+  -- blink while invulnerable, but stay solid while the hurt pose shows
+  s:setVisible(Player.invuln == 0 or Player.hurtFrames > 0 or math.floor(Player.invuln / 3) % 2 == 0)
 
   if Player.knockFrames > 0 then
     Player.knockFrames = Player.knockFrames - 1
@@ -233,6 +250,32 @@ function Player.isRolling()
 end
 
 -- Fell into a gap: wipe, and come back at the spot you entered the room.
+-- Hold a new item up over her head (called when a pedestal item is taken); the pose and
+-- the item stay until Player.hideItem (the pickup dialog's onClose).
+function Player.showItem(icon)
+  local s = Player.sprite
+  local img = gfx.image.new(20, 20, gfx.kColorBlack)
+  gfx.pushContext(img)
+  icon:draw(2, 2)
+  gfx.popContext()
+  if not itemSprite then
+    itemSprite = gfx.sprite.new(img)
+    itemSprite:setZIndex(9500) -- above the cave darkness (9000), below the HUD
+    itemSprite:add()
+  else
+    itemSprite:setImage(img)
+  end
+  itemSprite:moveTo(s.x, s.y - 26)
+  itemSprite:setVisible(true)
+  Player.itemGet = true
+  s:setImage(Player.actions:getImage(ITEM_GET_CELL + 2), gfx.kImageUnflipped)
+end
+
+function Player.hideItem()
+  Player.itemGet = false
+  if itemSprite then itemSprite:setVisible(false) end
+end
+
 function Player.fall()
   RoomManager.transition(function()
     local a = RoomManager.arrival
@@ -253,6 +296,7 @@ function Player.hurt(n, fx, fy)
   if len < 0.01 then dx, dy, len = 0, 1, 1 end
   Player.kx, Player.ky, Player.knockFrames = dx / len * 3, dy / len * 3, 4
   Player.swing = 0
+  Player.hurtFrames = HURT_FRAMES
   swordSprite:setVisible(false)
   if Player.hp == 0 then Player.die() end
 end

@@ -5,6 +5,8 @@ Run from the project root:  python tools/gen_citlali_actions.py
 Built on the in-game hero (tools/gen_hero.py) so every action keeps her readable
 structure: crown, eyes, a neck gap, a separate torso, a skirt and a real stride.
   * walk + roll rows are the shipped hero cells, unchanged
+  * rows (first cell, 0-based): swing 16/20/24 (down/up/left), push 28.., pull 40.., reach
+    52.., hurt 64/68/72, item get 76. The game uses swing, hurt and item get.
   * action rows reuse her head, torso and skirt; only the arms change (plain white arms,
     outlined fists where a hand crosses the body). No blade is drawn: the game draws its
     own blade effect in front of her during a swing
@@ -248,6 +250,32 @@ def reach(view, f):
     return c
 
 
+def hurt(view, f):
+    """Flinch: eyes squeezed shut, arms flung out, then a recoil (frame 0 = the hit,
+    frame 1 = reeling back). The game shows frame 0, then 1, while she is hurt."""
+    f = min(f, 1)  # columns 2-3 repeat the recoil
+    if view == "left":
+        c = body("left", "stand", lean=1, bob=f == 1)
+        arm(c, (7, 7), (11, 2 + 2 * f))      # arm thrown up and back
+        return c
+    c = body(view, "stand", bob=f == 1)
+    if view == "down":                        # eyes squeezed into two dashes
+        for x in (6, 9):
+            c.put(x, 3, "#")
+        for x in (5, 6, 9, 10):
+            c.put(x, 4, "o")
+    arm(c, (4, 7), (1, 2 + 2 * f)); arm(c, (11, 7), (14, 2 + 2 * f))
+    return c
+
+
+def itemget(f):
+    """Holding a new item up with both hands (the game draws the item above her head)."""
+    c = body("down", "stand", bob=f == 2)
+    up = (3, 3 if f == 0 else 0)  # frame 0: arms half raised; 1-3: fully up
+    arm(c, (4, 7), (2, up[1])); arm(c, (11, 7), (13, up[1]))
+    return c
+
+
 ROWS = []  # (label, [4 images])
 
 
@@ -265,9 +293,11 @@ def build():
     ROWS.append(("Walk up", hero_row(1)))
     ROWS.append(("Walk left", hero_row(2)))
     ROWS.append(("Roll", hero_row(3)))
-    for name, fn in (("Swing", swing), ("Push", push), ("Pull", pull), ("Reach", reach)):
+    for name, fn in (("Swing", swing), ("Push", push), ("Pull", pull), ("Reach", reach),
+                     ("Hurt", hurt)):
         for view in ("down", "up", "left"):
             ROWS.append(("%s %s" % (name, view), [to_img(fn(view, f)) for f in range(4)]))
+    ROWS.append(("Item get", [to_img(itemget(f)) for f in range(4)]))
 
 
 def export():

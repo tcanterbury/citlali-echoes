@@ -61,7 +61,7 @@ local function renderHud(dens, blinkOff)
       for i = 0, segs - 1 do gfx.fillRect(8 + i * 6, 26, 5, 7) end
     end
   end
-  drawBox(W - 62, "A", Flags.has("machete") and "sword" or nil)
+  drawBox(W - 62, "A", Flags.has("machete") and "machete" or nil)
   drawBox(W - 32, "B", Flags.has("roll") and "huaraches" or nil)
   gfx.popContext()
   if dens < 1 then

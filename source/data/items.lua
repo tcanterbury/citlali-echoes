@@ -7,7 +7,7 @@ Items = {
   },
   machete = {
     name = "RUSTY MACHETE",
-    icon = "sword",
+    icon = "machete",
     text = "Press A to swing it. It can cut vines and hurt enemies.",
   },
   flashlight = {

@@ -57,6 +57,8 @@ PD_Citlalli/
     entities/enemy.lua    <- wandering enemy: chase, contact damage, dies to the sword
     systems/light.lua     <- battery, crank, darkness mask and the beam
     ui/dialog.lua         <- typewriter text box (A advances)
+    ui/equipment.lua      <- Equipment/pause screen (dock the crank or Menu; B or undock closes)
+    ui/intro.lua          <- animated intro / title screen (Press A)
     ui/hud.lua            <- hearts, battery, A/B boxes (dims with the light); debug panel via the Menu
     debug/hook.lua        <- empty; the test build swaps in tests/autotest.lua
     rooms/*.lua           <- GENERATED from levels/citlali.ldtk (one per level) + index.lua
@@ -88,7 +90,7 @@ PD_Citlalli/
 
 Regenerate art after changing the tools: `python tools/slice_art.py; python tools/slice_kenney.py; python tools/slice_loteria.py; python tools/gen_hero.py; python tools/gen_icons.py`.
 
-**Scripted playtest (M3):** `powershell -NoProfile -File tools/playtest.ps1` (or the VS Code task "Citlali: Playtest (scripted)") builds a test copy where `tests/autotest.lua` presses the buttons and turns the crank, plays the intro (stills, skip, Press A) and then Valle -> A -> B -> C, checks 32 things, writes screenshots and a log to `build/playtest/`, then closes the Simulator. A Simulator window opens for about a minute: leave it alone. It plays the real game engine, but a person still needs to judge feel (speeds, wipe, the crank on the real device).
+**Scripted playtest (M3):** `powershell -NoProfile -File tools/playtest.ps1` (or the VS Code task "Citlali: Playtest (scripted)") builds a test copy where `tests/autotest.lua` presses the buttons and turns the crank, plays the intro (stills, skip, Press A) and then Valle -> A -> B -> C, checks 50 things, writes screenshots and a log to `build/playtest/`, then closes the Simulator. A Simulator window opens for about a minute: leave it alone. It plays the real game engine, but a person still needs to judge feel (speeds, wipe, the crank on the real device).
 
 **Level entities (LDtk):** `Door`, `Spawn`, `Prop`, `Creature`, `Sign` (field `text` = key in `data/strings.lua`), `Pedestal` (`item` = id in `data/items.lua`), `Pit` (rect), `Vine` (rect), `Enemy` (`img`, `hp`); level field `dark`. The converter validates all of them.
 

@@ -22,10 +22,12 @@ local function ensure()
 end
 
 local function nextLine()
+  local prev = Dialog.current
   Dialog.current = table.remove(Dialog.queue, 1)
   Dialog.shown = 0
   Dialog.dirty = true
   sprite:setVisible(Dialog.current ~= nil)
+  if prev and prev.onClose then prev.onClose() end
 end
 
 -- Break text into lines that fit `width` px (word wrap; a newline in the text forces a
@@ -49,12 +51,14 @@ local function wrap(text, width)
 end
 
 -- text: a string (use "\n" for line breaks). icon: optional 16x16 image at the left.
-function Dialog.show(text, icon)
+-- onClose: optional function called when this box is dismissed.
+function Dialog.show(text, icon, onClose)
   ensure()
   local x = icon and 34 or 10
   local lines = wrap(text, BOX_W - x - 12)
   Dialog.queue[#Dialog.queue + 1] = {
     text = table.concat(lines, "\n"), lines = lines, icon = icon, born = Dialog.frame,
+    onClose = onClose,
   }
   if not Dialog.current then nextLine() end
 end

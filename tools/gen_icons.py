@@ -4,6 +4,8 @@ Run from the project root:  python tools/gen_icons.py
 
 Writes:
   source/images/items/huaraches.png   roll item (Huaraches del Viento)
+  source/images/items/machete.png     rusty machete (item icon, HUD, dialog)
+  source/images/items/machete_fx_{right,left,down,up}.png  the swing blade effect
   source/images/items/flashlight.png  flashlight item (Linterna)
   source/images/props/pedestal.png    item pedestal (feet = bottom row)
   source/images/props/carving.png     carved stone with unreadable glyphs
@@ -22,6 +24,14 @@ ICONS = {
         "..############..", ".#oooooooo####..", ".#############..", ".#############..",
         ".##############.", B, B,
     ],
+    # rusty machete, blade up-right (the swing effect rotates it per facing): a broad
+    # single-edge blade with a clipped tip, a short guard and a handle with grip dots.
+    "items/machete": [
+        B, "...........####.", "..........#####.", "..........###o#.", ".........######.",
+        "........#######.", ".......###o###..", "......#######...", "....#.#####.....",
+        "....######......", "....#o#.........", "...####.........", "..#o#...........",
+        ".###............", ".##.............", B,
+    ],
     "items/flashlight": [
         B, "....########....", "...##########...", "...#oooooooo#...", "...##########...",
         "....########....", ".....######.....", ".....######.....", ".....#oooo#.....",
@@ -39,6 +49,27 @@ ICONS = {
         "..############..", "..############..", "..############..", "..############..",
         "..############..", ".##############.", ".##############.",
     ],
+}
+
+
+# The swing effect: a straight machete pointing right (handle at the left, spine on top,
+# the edge belly dropping then curving up to a clipped tip). The other three directions are
+# exact 90-degree turns / a mirror of this, so there are no rotation jaggies in the game.
+MACHETE_FX = [
+    B, B, B, B, B,
+    ".....##########.",   # spine (straight) + top of the guard
+    ".###############",   # handle, guard, blade up to the tip
+    ".#o#############",   # grip dot
+    ".....#########..",   # belly drops...
+    ".......#######..",
+    ".........####...",
+    B, B, B, B,
+]
+FX = {  # name -> transform of the right-pointing art
+    "right": None,
+    "left": Image.FLIP_LEFT_RIGHT,
+    "down": Image.ROTATE_270,
+    "up": Image.ROTATE_90,
 }
 
 
@@ -61,6 +92,12 @@ def main():
         im = render(rows)
         path = os.path.join(ROOT, "source", "images", name + ".png")
         os.makedirs(os.path.dirname(path), exist_ok=True)
+        im.save(path)
+        imgs.append(im)
+    base = render(MACHETE_FX)
+    for name, t in FX.items():
+        im = base if t is None else base.transpose(t)
+        path = os.path.join(ROOT, "source", "images", "items", "machete_fx_%s.png" % name)
         im.save(path)
         imgs.append(im)
     Z = 8

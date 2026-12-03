@@ -257,7 +257,8 @@ function Room.load(def)
         if g.item == "flashlight" then Light.battery = Config.BATTERY_CAPACITY end
         if ped.icon then ped.icon:remove() end
         local icon = image("images/items/" .. item.icon)
-        Dialog.show(string.format(Strings.got_item, item.name) .. "\n" .. item.text, icon)
+        Player.showItem(icon) -- she holds it up until the box is closed
+        Dialog.show(string.format(Strings.got_item, item.name) .. "\n" .. item.text, icon, Player.hideItem)
       end,
     }
   end

@@ -10,10 +10,12 @@ import "core/flags"
 import "data/strings"
 import "data/items"
 import "data/intro_timing"
+import "data/loteria"
 import "rooms/index"
 import "systems/light"
 import "ui/dialog"
 import "ui/intro"
+import "ui/equipment"
 import "world/room"
 import "world/camera"
 import "world/room_manager"
@@ -29,10 +31,15 @@ gfx.setBackgroundColor(gfx.kColorBlack)
 Player.create(0, 0)
 RoomManager.startGame()
 HUD.create()
+Equipment.install()
 
 function playdate.update()
   if Intro.active then -- title screen: nothing else runs until A
     Intro.update()
+    return
+  end
+  if Equipment.active then -- pause screen (system Menu > Equipment): the game is frozen
+    Equipment.update()
     return
   end
   -- paused: a dialog box is open, or a room change / wipe is running
@@ -49,6 +56,17 @@ function playdate.update()
   HUD.update()
   gfx.sprite.update()
   playdate.timer.updateTimers()
+end
+
+-- The crank dock is the pause button: fold the crank in to open the Equipment screen, pull
+-- it out to close it again (system Menu > Equipment and B also work). The crank charges the
+-- flashlight, so putting it away is the natural "stop and look at my gear".
+function playdate.crankDocked()
+  Equipment.open()
+end
+
+function playdate.crankUndocked()
+  if Equipment.active then Equipment.close() end
 end
 
 -- Test builds (tools/playtest.ps1) define AutoTest in debug/hook.lua: scripted inputs.
