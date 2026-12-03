@@ -85,3 +85,8 @@ canvas#cOrig.pencil { cursor: crosshair; }
 .thumb.pinned::after { content: "📌"; position: absolute; right: -3px; top: -6px; font-size: 14px; filter: drop-shadow(0 1px 1px #000); }
 #pin.on { background: var(--rosa); border-color: var(--rosa); color: #fff; }
 canvas.zoom { box-sizing: content-box; } /* so the 64x86 pixels fill exactly zoom px each (the border sits outside) */
+.blacksw { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.swb { width: 20px; height: 20px; padding: 0; border: 2px solid var(--light); border-radius: 4px; cursor: pointer; }
+.swb:hover { border-color: var(--rosa); }
+#eyeBlack.on { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+#eyeRemove.on { background: var(--azul); border-color: var(--azul); color: #fff; }

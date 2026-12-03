@@ -1,4 +1,4 @@
-import { W, H, DEFAULTS, METHODS, convert, analyse, lum, diffCount } from './engine.js';
+import { W, H, CAP_TOP, DEFAULTS, METHODS, convert, analyse, lum, diffCount } from './engine.js';
 
 const $ = (s) => document.querySelector(s);
 const WEAK = new Set(['01_elgallo', '31_lasjaras', '38_elapache', '48_lachalupa', 'bonus_elote']);  // pale subject on pale ground
@@ -15,7 +15,7 @@ const SPEC = [
   { k: 'capThr', label: 'Caption text', min: 0.05, max: 0.6, step: 0.01 },
 ];
 
-let cards = [], tuning, sel = 0, scope = 'card', tool = 'none', eyedrop = false, showOrig = false, zoom = +localStorage.getItem('loteriaZoom') || 4, pd = false;
+let cards = [], tuning, sel = 0, scope = 'card', tool = 'none', picker = null, showOrig = false, zoom = +localStorage.getItem('loteriaZoom') || 4, pd = false;
 const results = [];       // final bits per card (with touch-ups)
 const undo = {};          // key -> [snapshots of that card's edits]
 let gameBits = null, saveTimer = null;
@@ -26,16 +26,41 @@ const defaultsNow = () => ({ ...DEFAULTS, ...tuning.defaults });
 const resolved = (key) => ({ ...defaultsNow(), ...(tuning.overrides[key] || {}) });
 const editsOf = (key) => tuning.edits[key] || {};
 const hasEdits = (key) => Object.keys(editsOf(key)).length > 0;
-const isTuned = (key) => Object.keys(tuning.overrides[key] || {}).length > 0 || hasEdits(key) || Object.keys(tuning.inks[key] || {}).length > 0;
+const isTuned = (key) => Object.keys(tuning.overrides[key] || {}).length > 0 || hasEdits(key) || Object.keys(tuning.inks[key] || {}).length > 0 || hasPicks('black', key) || hasPicks('remove', key);
 const isPinned = (key) => !!tuning.pinned[key];
 function status(msg, cls = '') { const s = $('#status'); s.textContent = msg; s.className = 'status ' + cls; }
 
 // Ink: strokes drawn on the ORIGINAL are painted into the source pixels, then dithered like everything else.
 const inksOf = (key) => tuning.inks[key] || {};
 const hasInk = (key) => Object.keys(inksOf(key)).length > 0;
+// Colour pickers on the Original. Each kind holds colours; every art pixel close to one is forced:
+//   black  -> pure black (ink the automatic conversion lost)
+//   remove -> the card's background colour (a colour you want gone: stains, a halo, a stray tint)
+const PICK_STORE = { black: 'blacks', remove: 'removes' };
+const KINDS = Object.keys(PICK_STORE);
+const cap = (k) => k[0].toUpperCase() + k.slice(1);
+const picksOf = (kind, key) => tuning[PICK_STORE[kind]][key] || { picks: [], tol: 30 };
+const hasPicks = (kind, key) => picksOf(kind, key).picks.length > 0;
+const srcChanged = (key) => hasInk(key) || KINDS.some((k) => hasPicks(k, key));
+function forceColour(p, src, bl, col) { // match on the untouched colours (src), write into p
+  const t2 = bl.tol * bl.tol;
+  for (let y = 0; y < CAP_TOP; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4; if (src[i + 3] < 128) continue;
+    for (const q of bl.picks) {
+      const dr = src[i] - q[0], dg = src[i + 1] - q[1], db = src[i + 2] - q[2];
+      if (dr * dr + dg * dg + db * db <= t2) { p[i] = col[0]; p[i + 1] = col[1]; p[i + 2] = col[2]; break; }
+    }
+  }
+}
+// the background colour the conversion is really using (a picked one, else the automatic one)
+const bgFor = (c) => resolved(c.key).bg || c.stats0.bgRGB;
 function applyInks(c) {
   c.px = c.px0.slice();
-  const bgc = c.stats0.bgRGB, e = inksOf(c.key);
+  // remove first, then black, so a colour you marked as ink wins where the two overlap
+  const rm = picksOf('remove', c.key), bk = picksOf('black', c.key);
+  if (rm.picks.length) forceColour(c.px, c.px0, rm, bgFor(c));
+  if (bk.picks.length) forceColour(c.px, c.px0, bk, [0, 0, 0]);
+  const bgc = bgFor(c), e = inksOf(c.key);
   for (const k in e) {
     const [x, y] = k.split(',').map(Number), i = (y * W + x) * 4, col = e[k] ? bgc : [0, 0, 0];
     c.px[i] = col[0]; c.px[i + 1] = col[1]; c.px[i + 2] = col[2]; c.px[i + 3] = 255;
@@ -45,7 +70,7 @@ function applyInks(c) {
 // so drawing a big black area doesn't shift the contrast of everything else.
 function paramsFor(key, c) {
   const p = resolved(key);
-  if (hasInk(key)) { if (p.lo == null) p.lo = c.stats0.lo; if (p.bg == null) p.bg = c.stats0.bgRGB; }
+  if (srcChanged(key)) { if (p.lo == null) p.lo = c.stats0.lo; if (p.bg == null) p.bg = c.stats0.bgRGB; }
   return p;
 }
 function render(key, c) {
@@ -157,6 +182,47 @@ function refreshControls() {
     } else { rng.value = p[s.k]; val.textContent = (+p[s.k]).toFixed(2); }
   }
   $('#resetCard').disabled = scope !== 'card';
+  renderPickUI();
+}
+function renderPickUI() {
+  for (const kind of KINDS) {
+    const bl = picksOf(kind, cur().key), box = $(`#${kind}Sw`);
+    box.innerHTML = '';
+    bl.picks.forEach((q, n) => {
+      const b = document.createElement('button'); b.className = 'swb'; b.style.background = `rgb(${q})`; b.title = `rgb(${q}) - click to remove`;
+      b.onclick = () => removePick(kind, n); box.appendChild(b);
+    });
+    $(`#${kind}Tol`).value = bl.tol; $(`#${kind}TolTxt`).textContent = bl.tol;
+    $(`#clear${cap(kind)}`).disabled = !bl.picks.length;
+  }
+}
+function pickChanged() { applyInks(cur()); results[sel] = render(cur().key, cur()); refresh(false); queueSave(); }
+function addPick(kind, rgb) {
+  const k = cur().key, bl = (tuning[PICK_STORE[kind]][k] ||= { picks: [], tol: 30 });
+  if (bl.picks.some((q) => Math.hypot(q[0] - rgb[0], q[1] - rgb[1], q[2] - rgb[2]) < 2)) return;
+  pushUndo(); bl.picks.push(rgb);
+  const px0 = cur().px0, t2 = bl.tol * bl.tol; // touch-ups on pixels this pick now covers would hide it: drop them
+  for (let y = 0; y < CAP_TOP; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, dr = px0[i] - rgb[0], dg = px0[i + 1] - rgb[1], db = px0[i + 2] - rgb[2];
+    if (px0[i + 3] >= 128 && dr * dr + dg * dg + db * db <= t2) dropEdit(k, x + ',' + y);
+  }
+  pickChanged();
+}
+function removePick(kind, n) {
+  const k = cur().key, st = tuning[PICK_STORE[kind]]; pushUndo(); st[k].picks.splice(n, 1);
+  if (!st[k].picks.length) delete st[k]; pickChanged();
+}
+const PICK_HELP = {
+  bg: 'Click the Original on the background colour.',
+  black: 'Click the Original on the colour of the ink: everything close to it turns black. Pick several if the ink varies. Esc to stop.',
+  remove: 'Click the Original on a colour to remove: everything close to it becomes background (white). Pick several if needed. Esc to stop.',
+};
+function setPicker(which) { // null | 'bg' | 'black' | 'remove': only one eyedropper is armed at a time
+  picker = which;
+  $('#eyedrop').classList.toggle('on', which === 'bg');
+  for (const kind of KINDS) $(`#eye${cap(kind)}`).classList.toggle('on', which === kind);
+  $('#cOrig').classList.toggle('armed', !!which); $('#cOrig').classList.toggle('pencil', tool !== 'none' && !which);
+  if (which) status(PICK_HELP[which]);
 }
 
 // ---------- drawing ----------
@@ -191,6 +257,8 @@ function refresh(full) {
   const lbl = document.querySelector('#undo'); lbl.disabled = !(undo[cur().key] || []).length;
 }
 function changed() {
+  if (scope === 'defaults') cards.forEach((c) => { if (srcChanged(c.key)) applyInks(c); });
+  else if (srcChanged(cur().key)) applyInks(cur());
   if (scope === 'defaults') cards.forEach((c, i) => { results[i] = render(c.key, c); });
   else results[sel] = render(cur().key, cur());
   if (scope === 'defaults') cards.forEach((c, i) => updateThumb(i));
@@ -202,7 +270,7 @@ function pxAt(e, canvas) { // inside the border, so the pixel under the cursor i
   const r = canvas.getBoundingClientRect(), bx = canvas.clientLeft, by = canvas.clientTop;
   return [Math.floor((e.clientX - r.left - bx) / (canvas.clientWidth / W)), Math.floor((e.clientY - r.top - by) / (canvas.clientHeight / H))];
 }
-function pushUndo() { const k = cur().key; (undo[k] ||= []).push(JSON.stringify({ e: editsOf(k), i: inksOf(k) })); if (undo[k].length > 100) undo[k].shift(); }
+function pushUndo() { const k = cur().key; (undo[k] ||= []).push(JSON.stringify({ e: editsOf(k), i: inksOf(k), b: picksOf('black', k), r: picksOf('remove', k) })); if (undo[k].length > 100) undo[k].shift(); }
 function setLayer(store, k, obj) { if (Object.keys(obj).length) store[k] = obj; else delete store[k]; }
 function paintAt(x, y) {
   if (x < 0 || y < 0 || x >= W || y >= H || tool === 'none') return;
@@ -214,14 +282,16 @@ function paintAt(x, y) {
 }
 function undoEdit() {
   const k = cur().key, s = (undo[k] || []).pop(); if (s == null) return;
-  const snap = JSON.parse(s); setLayer(tuning.edits, k, snap.e); setLayer(tuning.inks, k, snap.i);
+  const snap = JSON.parse(s); setLayer(tuning.edits, k, snap.e); setLayer(tuning.inks, k, snap.i); for (const [kind, f] of [['black', 'b'], ['remove', 'r']]) { const st = tuning[PICK_STORE[kind]]; if (snap[f] && snap[f].picks.length) st[k] = snap[f]; else delete st[k]; }
   applyInks(cur()); results[sel] = render(k, cur()); refresh(false); queueSave();
 }
 
+// A stroke on the Original is the newest word for that pixel, so an older touch-up on the Result must not hide it.
+function dropEdit(key, kk) { const e = tuning.edits[key]; if (!e || !(kk in e)) return; delete e[kk]; if (!Object.keys(e).length) delete tuning.edits[key]; }
 function inkAt(x, y) {
   if (x < 0 || y < 0 || x >= W || y >= H || tool === 'none') return;
   const k = cur().key, e = (tuning.inks[k] ||= {}), kk = x + ',' + y;
-  if (tool === 'x') delete e[kk]; else e[kk] = +tool;
+  if (tool === 'x') delete e[kk]; else { e[kk] = +tool; dropEdit(k, kk); }
   if (!Object.keys(e).length) delete tuning.inks[k];
   applyInks(cur()); results[sel] = render(k, cur()); refresh(false); queueSave();
 }
@@ -246,8 +316,8 @@ function showMarks(x, y) { // the same pixel lit on both panels: trace on one, w
 function queueSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    const { defaults, overrides, edits, inks, done, pinned } = tuning;
-    try { await fetch('/api/tuning', { method: 'PUT', body: JSON.stringify({ defaults, overrides, edits, inks, done, pinned }) }); } catch (e) { status('Could not save settings: ' + e.message, 'err'); }
+    const { defaults, overrides, edits, inks, blacks, removes, done, pinned } = tuning;
+    try { await fetch('/api/tuning', { method: 'PUT', body: JSON.stringify({ defaults, overrides, edits, inks, blacks, removes, done, pinned }) }); } catch (e) { status('Could not save settings: ' + e.message, 'err'); }
   }, 400);
 }
 async function loadGameCard(key) {
@@ -297,11 +367,11 @@ async function init() {
   const info = await (await fetch('/api/info')).json();
   cards = info.cards;
   if (!cards.length) { status('No cards found in source/data/loteria.lua', 'err'); return; }
-  tuning = { defaults: {}, overrides: {}, edits: {}, inks: {}, done: {}, pinned: {}, written: [], ...info.tuning };
-  for (const k of ['defaults', 'overrides', 'edits', 'inks', 'done', 'pinned']) tuning[k] ||= {};
+  tuning = { defaults: {}, overrides: {}, edits: {}, inks: {}, blacks: {}, removes: {}, done: {}, pinned: {}, written: [], ...info.tuning };
+  for (const k of ['defaults', 'overrides', 'edits', 'inks', 'blacks', 'removes', 'done', 'pinned']) tuning[k] ||= {};
   tuning.written ||= [];
   await Promise.all(cards.map(loadArt));
-  cards.forEach((c) => { if (hasInk(c.key)) applyInks(c); });
+  cards.forEach((c) => { if (srcChanged(c.key)) applyInks(c); });
   gameBits = {}; await Promise.all(cards.map(async (c) => { gameBits[c.key] = await loadGameCard(c.key); }));
   cards.forEach((c, i) => { results[i] = render(c.key, c); });
   buildThumbs(); buildControls(); cards.forEach((c, i) => updateThumb(i));
@@ -329,21 +399,32 @@ $('#clearInk').onclick = () => { if (!hasInk(cur().key)) return; pushUndo(); del
 $('#clearEdits').onclick = () => { pushUndo(); delete tuning.edits[cur().key]; results[sel] = render(cur().key, cur()); refresh(false); queueSave(); };
 document.querySelectorAll('.tool').forEach((b) => b.addEventListener('click', () => {
   tool = b.dataset.tool; document.querySelectorAll('.tool').forEach((x) => x.classList.toggle('on', x === b));
-  $('#cRes').classList.toggle('pencil', tool !== 'none'); $('#cOrig').classList.toggle('pencil', tool !== 'none' && !eyedrop);
+  $('#cRes').classList.toggle('pencil', tool !== 'none'); $('#cOrig').classList.toggle('pencil', tool !== 'none' && !picker);
 }));
-$('#eyedrop').onclick = () => { eyedrop = !eyedrop; $('#cOrig').classList.toggle('pencil', tool !== 'none' && !eyedrop); $('#eyedrop').classList.toggle('on', eyedrop); $('#cOrig').classList.toggle('armed', eyedrop); };
+$('#eyedrop').onclick = () => setPicker(picker === 'bg' ? null : 'bg');
+for (const kind of KINDS) {
+  const K = cap(kind), store = PICK_STORE[kind];
+  $(`#eye${K}`).onclick = () => setPicker(picker === kind ? null : kind);
+  $(`#clear${K}`).onclick = () => { if (!hasPicks(kind, cur().key)) return; pushUndo(); delete tuning[store][cur().key]; pickChanged(); };
+  $(`#${kind}Tol`).oninput = () => {
+    const k = cur().key, bl = (tuning[store][k] ||= { picks: [], tol: 30 }); bl.tol = +$(`#${kind}Tol`).value; $(`#${kind}TolTxt`).textContent = bl.tol;
+    if (!bl.picks.length) { delete tuning[store][k]; return; } pickChanged();
+  };
+}
 $('#cOrig').addEventListener('click', (e) => {
-  if (!eyedrop) return;
-  const [x, y] = pxAt(e, $('#cOrig')), i = (y * W + x) * 4, px = cur().px;
-  if (x < 0 || y < 0 || x >= W || y >= H || px[i + 3] < 128) return;
-  setParam('bg', [px[i], px[i + 1], px[i + 2]]); eyedrop = false; $('#eyedrop').classList.remove('on'); $('#cOrig').classList.remove('armed');
+  if (!picker) return;
+  const [x, y] = pxAt(e, $('#cOrig')), i = (y * W + x) * 4;
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  if (picker !== 'bg') { const px = cur().px0; if (px[i + 3] >= 128) addPick(picker, [px[i], px[i + 1], px[i + 2]]); return; }
+  const px = cur().px; if (px[i + 3] < 128) return;
+  setParam('bg', [px[i], px[i + 1], px[i + 2]]); setPicker(null);
 });
 let drawing = null, lastPt = null;
 const bigTool = () => tool !== 'none';
 for (const [id, apply] of [['#cOrig', (x, y) => inkAt(x, y)], ['#cRes', (x, y) => paintAt(x, y)]]) {
   const cvs = $(id);
   cvs.addEventListener('pointerdown', (e) => {
-    if (!bigTool() || (id === '#cOrig' && eyedrop)) return;
+    if (!bigTool() || (id === '#cOrig' && picker)) return;
     drawing = id; pushUndo(); cvs.setPointerCapture(e.pointerId); lastPt = pxAt(e, cvs); apply(...lastPt);
   });
   cvs.addEventListener('pointermove', (e) => {
@@ -380,7 +461,8 @@ $('#done').onclick = async () => {
 $('#saveAll').onclick = saveAll;
 window.addEventListener('keydown', (e) => {
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && document.activeElement.type !== 'radio';
-  if (e.ctrlKey && e.key === 's') { e.preventDefault(); $('#save').click(); }
+  if (e.key === 'Escape' && picker) setPicker(null);
+  else if (e.ctrlKey && e.key === 's') { e.preventDefault(); $('#save').click(); }
   else if (e.ctrlKey && e.key === 'z') { e.preventDefault(); undoEdit(); }
   else if (!typing && e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
   else if (!typing && e.key === 'ArrowRight') { e.preventDefault(); step(1); }
@@ -394,3 +476,4 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => { if ((e.key === 'c' || e.key === 'C') && showOrig) { showOrig = false; drawMain(); } });
 applyZoom(zoom, false);
 init().catch((e) => status('Could not start: ' + e.message, 'err'));
+document.querySelector('[data-tool="0"]').click();   // start with the Black pencil, so drawing on the Original just works

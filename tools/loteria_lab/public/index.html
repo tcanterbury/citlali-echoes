@@ -58,6 +58,14 @@
         <span class="hint">Draw on the <b>Original</b> to trace into the source (the 1-bit redraws live) or on the <b>Result</b> to set single pixels.</span>
       </div>
       <div class="grp">
+        <button id="eyeBlack" title="Click the Original on the ink colour: everything close to it becomes black">&#9724; Pick black</button>
+        <span id="blackSw" class="blacksw"></span>
+        <label>Tolerance <input type="range" id="blackTol" min="0" max="120" value="30" style="width:90px"> <b id="blackTolTxt">30</b></label>
+        <button id="clearBlack" title="Forget the picked blacks for this card">Clear picks</button>
+        <button id="eyeRemove" title="Click the Original on a colour to remove: everything close to it becomes background">&#10006; Pick colour to remove</button>
+        <span id="removeSw" class="blacksw"></span>
+        <label>Tolerance <input type="range" id="removeTol" min="0" max="120" value="30" style="width:90px"> <b id="removeTolTxt">30</b></label>
+        <button id="clearRemove" title="Forget the removed colours for this card">Clear removes</button>
         <button id="eyedrop" title="Then click the original to choose the background colour">&#9998; Pick background</button>
         <label><input type="checkbox" id="pd"> Playdate colours</label>
         <label>Zoom <input type="range" id="zoom" min="2" max="16" value="4" step="1"> <b id="zoomTxt">4&times;</b></label>
