@@ -203,6 +203,16 @@ local function script()
   check(Flags.has("machete"), "pedestal gives the machete")
   shot("08_b_item"); closeDialog()
 
+  -- the swing poses
+  log("== swing poses")
+  walkTo(140, 112) -- open floor, away from the pedestal and the vines
+  for _, dir in ipairs({ "down", "left", "right" }) do
+    face(dir); tap("a")
+    check(Player.swing > 0, "A swings the machete facing " .. dir)
+    shot("08c_swing_" .. dir)
+    wait(14)
+  end
+
   -- fight
   log("== fight the snakes")
   local hp0 = Player.hp

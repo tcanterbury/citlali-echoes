@@ -398,7 +398,7 @@
     </div>
     <img class="pixel" style="width:384px;max-width:100%;image-rendering:pixelated" src="hero_preview.png" alt="all hero frames">
   </div>
-  <div class="note"><b>Cells (1-based):</b> down 1–4, up 5–8, left 9–12, roll 13–16. A step lasts 6 frames at 30 fps; the body dips a pixel on step poses. <b>First pass:</b> simple on purpose. Not drawn yet: sword swing, hurt, item-get, push/pull. Her name and story role are still open (question 2).</div>
+  <div class="note"><b>Cells (1-based):</b> down 1–4, up 5–8, left 9–12, roll 13–16. A step lasts 6 frames at 30 fps; the body dips a pixel on step poses. <b>Actions sheet</b> (<code>tools/gen_citlali_actions.py</code>, preview <code>output/art/citlali-actions-preview.png</code>): 16 rows × 4 frames on the same hero; walk and roll are her shipped cells, swing / push / pull / reach redraw only the arms. <b>Swing is in the game</b> (ready, wind-up, strike, follow-through, strike on the frames the blade can hit; the blade stays a separate effect sprite). Push, pull and reach are drawn but have nothing to trigger them yet. <b>First pass:</b> simple on purpose. Not drawn yet: hurt, item-get. Her name and story role are still open (question 2).</div>
   <script>
   (function(){
     var cv=document.getElementById('heroDemo'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;

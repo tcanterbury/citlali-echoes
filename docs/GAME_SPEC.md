@@ -305,7 +305,8 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 - **Look:** a white figure with black details (the world is black): tiara with a star (a nod to *citlali*), a long braid, a short dress with a **papel-picado** dotted hem.
 - **Frames:** walk down, up and left, 4 poses each (stand, step, stand, step; the right-facing walk is the left one mirrored), the stand pose doubles as idle, plus a 4-frame **roll** (a spinning ball with a band and a crown dot). Walk pose changes every 6 frames; the body dips a pixel on the step poses; roll frames follow the 8-frame roll.
 - **Imagetable cells (1-based):** down 1-4, up 5-8, left 9-12, roll 13-16. `source/entities/player.lua` picks the cell (`animate`).
-- **First pass, not final:** the silhouette is deliberately simple. Not drawn yet: sword swing (A), hurt, item-get, push/pull, a lit-flashlight pose. Her name and story role are still open (question 2).
+- **Actions sheet (`tools/gen_citlali_actions.py`, `source/images/hero/actions-table-16-16.png`, preview `output/art/citlali-actions-preview.png`):** 16 rows x 4 frames built on the same hero (walk and roll rows are her shipped cells; swing, push, pull and reach redraw only the arms). **Swing is in the game:** four poses (ready, wind-up, strike, follow-through) timed to the 8-frame swing, with the strike on the frames where the blade can hit; the blade itself is still the separate effect sprite 14 px in front. Push, pull and reach are drawn but have nothing to trigger them yet.
+- **First pass, not final:** the silhouette is deliberately simple. Not drawn yet: hurt, item-get, a lit-flashlight pose; push/pull/reach are drawn but unused. Her name and story role are still open (question 2).
 
 ### 13.5 Intro and title screen (built)
 

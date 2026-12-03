@@ -3,6 +3,8 @@
 -- Art: the animated princess from tools/gen_hero.py (images/hero/hero-table-16-16.png).
 -- Imagetable cells (1-based): down 1-4, up 5-8, left 9-12 (right = left mirrored),
 -- roll 13-16. Walk cycle: stand, step, stand, step; cell 1 of a row is the idle pose.
+-- Swing poses come from images/hero/actions-table-16-16.png (tools/gen_citlali_actions.py):
+-- 4 cells per row, swing rows down 5, up 6, left 7 (right = left mirrored).
 local gfx = playdate.graphics
 
 Player = {
@@ -12,6 +14,7 @@ Player = {
   rollFrames = 0,
   cooldown = 0,
   images = nil,          -- the hero imagetable
+  actions = nil,         -- the actions imagetable (swing poses)
   animT = 0,             -- frames spent walking (drives the walk cycle)
   hp = Config.PLAYER_MAX_HP,
   maxHp = Config.PLAYER_MAX_HP,
@@ -25,6 +28,11 @@ Player = {
 
 local DIR_CELL = { down = 0, up = 4, left = 8, right = 8 } -- offset of each row
 local ROLL_CELL = 12
+-- actions sheet: first cell (0-based) of each swing row, and which of its 4 poses (ready,
+-- wind-up, strike, follow-through) to show on each frame of the swing. The strike pose
+-- covers the frames where the blade can hit (see swingUpdate).
+local SWING_ROW = { down = 16, up = 20, left = 24, right = 24 }
+local SWING_POSE = { 0, 1, 2, 2, 2, 2, 3, 3 }
 local WALK_STEP_FRAMES = 6 -- game frames per walk pose (30 fps)
 local FACE = { down = { 0, 1 }, up = { 0, -1 }, left = { -1, 0 }, right = { 1, 0 } }
 local SWORD_ANGLE = { right = 45, down = 135, left = 225, up = 315 } -- blade art points up-right
@@ -39,6 +47,13 @@ local function animate(moving)
     local elapsed = Config.ROLL_FRAMES - Player.rollFrames -- 0 .. ROLL_FRAMES-1
     local k = math.min(3, math.floor(elapsed * 4 / Config.ROLL_FRAMES))
     s:setImage(Player.images:getImage(ROLL_CELL + k + 1), gfx.kImageUnflipped)
+    return
+  end
+  if Player.swing > 0 then
+    local elapsed = Config.SWORD_FRAMES - Player.swing -- 0 .. SWORD_FRAMES-1
+    local pose = SWING_POSE[elapsed + 1] or 3
+    local flip = (Player.facing == "right") and gfx.kImageFlippedX or gfx.kImageUnflipped
+    s:setImage(Player.actions:getImage(SWING_ROW[Player.facing] + pose + 1), flip)
     return
   end
   local phase = 0
@@ -73,6 +88,8 @@ end
 function Player.create(x, y)
   Player.images = gfx.imagetable.new("images/hero/hero")
   assert(Player.images, "missing images/hero/hero-table-16-16.png (run tools/gen_hero.py)")
+  Player.actions = gfx.imagetable.new("images/hero/actions")
+  assert(Player.actions, "missing images/hero/actions-table-16-16.png (run tools/gen_citlali_actions.py)")
   local s = gfx.sprite.new(Player.images:getImage(1))
   s:setCenter(0.5, 1.0)          -- x,y is the feet position
   s:setCollideRect(4, 8, 8, 8)   -- feet box
