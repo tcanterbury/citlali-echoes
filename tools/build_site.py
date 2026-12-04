@@ -188,7 +188,7 @@ def main():
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
     html = html.replace("../art/", "assets/art/")
-    html = re.sub(r'src="((?:m[34]/)?[\w.-]+\.png)"', r'src="spec/\1"', html)
+    html = re.sub(r'src="((?:m[345]/)?[\w.-]+\.png)"', r'src="spec/\1"', html)
     # the top bar gets the two pages that are not the spec
     if "<nav>" not in html:
         raise SystemExit("build_site: docs/GAME_SPEC.html has no <nav> to add the Play / Loteria links to")
@@ -200,7 +200,7 @@ def main():
         '<meta http-equiv="refresh" content="0; url=../"><a href="../">Design spec</a>', encoding="utf-8")
     for png in DOCS.glob("*.png"):
         shutil.copy2(png, spec / png.name)
-    for sub in ("m3", "m4"):
+    for sub in ("m3", "m4", "m5"):
         if (DOCS / sub).is_dir():
             shutil.copytree(DOCS / sub, spec / sub)
 

@@ -174,7 +174,7 @@ local function swingUpdate()
       local ex, ey = e.sprite.x, e.sprite.y
       if e.lastHit ~= Player.swingId and ex + 7 > x and ex - 7 < x + w and ey > y and ey - 12 < y + h then
         e.lastHit = Player.swingId
-        Enemy.hit(e, 1, s.x, s.y)
+        Enemy.hit(e, Player.damage(), s.x, s.y)
       end
     end
     Room.cutVines(x, y, w, h)
@@ -204,7 +204,14 @@ function Player.update()
     local L = Player.lazo
     L.t = L.t + 1
     if not L.pull then
-      if L.t >= LAZO_THROW_FRAMES then L.pull = true end
+      if L.t >= LAZO_THROW_FRAMES then
+        L.pull = true
+        if L.boss then -- the rope caught the boss's arm: it is dragged off balance, we stay put
+          Boss.yank()
+          Player.endLazo()
+          Player.cooldown = Config.ROLL_COOLDOWN
+        end
+      end
     else
       local along = (L.hx - s.x) * L.fx + (L.hy - s.y) * L.fy
       if along <= Cave.LAZO_STOP or (L.px and math.abs(s.x - L.px) + math.abs(s.y - L.py) < 1) then
@@ -256,9 +263,9 @@ function Player.update()
 
     if playdate.buttonJustPressed(playdate.kButtonB) and Player.cooldown == 0 then
       local f = FACE[Player.facing]
-      local hook = Flags.has("lazo") and Cave.hookFor(s.x, s.y, f[1], f[2])
-      if hook then -- B at a hook post: throw the lazo (it beats the roll)
-        Player.lazo = { hx = hook.x + 8, hy = hook.y + 14, fx = f[1], fy = f[2], t = 0, pull = false }
+      local hook = Flags.has("lazo") and (Cave.hookFor(s.x, s.y, f[1], f[2]) or Boss.hookFor(s.x, s.y, f[1], f[2]))
+      if hook then -- B at a hook post (or a glowing boss arm): throw the lazo (it beats the roll)
+        Player.lazo = { hx = hook.x + 8, hy = hook.y + 14, fx = f[1], fy = f[2], t = 0, pull = false, boss = hook.boss }
         mx, my = 0, 0
       elseif Flags.has("roll") then
         Player.rollFrames = Config.ROLL_FRAMES
@@ -315,6 +322,13 @@ end
 function Player.endLazo()
   Player.lazo = nil
   if ropeSprite then ropeSprite:setVisible(false) end
+end
+
+-- Sword damage for the current tier (flags sword_t1..sword_t4 are set by the forge; none yet = 0).
+function Player.damage()
+  local tier = 0
+  for t = 1, 4 do if Flags.has("sword_t" .. t) then tier = t end end
+  return Config.SWORD_DAMAGE[tier + 1]
 end
 
 function Player.isRolling()

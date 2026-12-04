@@ -53,6 +53,8 @@ Rooms.cave1_c = {
   gates = {
     { x = 304, y = 96, w = 32, h = 32, flag = "cave1_c" },
   },
+  bosses = {
+  },
   winches = {
   },
   hooks = {

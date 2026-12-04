@@ -10,4 +10,8 @@ import "rooms/cave1_b"
 import "rooms/cave1_c"
 import "rooms/cave1_d"
 import "rooms/cave1_e"
+import "rooms/cave2_a"
+import "rooms/cave2_b"
+import "rooms/cave2_c"
+import "rooms/cave2_d"
 RoomStart = { room = "valle_2x2", spawn = "start" }

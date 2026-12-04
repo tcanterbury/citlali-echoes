@@ -20,6 +20,11 @@ Items = {
     icon = "lazo",
     text = "Face a hook post and press B: the lasso catches it and pulls you across.",
   },
+  found_copper_ore = {
+    name = "COPPER ORE",
+    icon = "copper_ore",
+    text = "A heavy red-brown stone. Someone who works metal could forge it into a better blade.",
+  },
   card = { -- not gear: the icon a found Loteria card shows
     name = "LOTERIA CARD",
     icon = "card",

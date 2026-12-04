@@ -55,6 +55,8 @@ Rooms.cave1_d = {
   gates = {
     { x = 160, y = 144, w = 64, h = 16, flag = "cave1_d" },
   },
+  bosses = {
+  },
   winches = {
     { x = 80, y = 128, flag = "cave1_d" },
   },

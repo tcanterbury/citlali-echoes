@@ -43,6 +43,7 @@ function Room.clear()
   Room.pits = {}
   Room.vines = {}
   Room.enemies = {}
+  if Boss then Boss.clear() end
   if Cave then Cave.clear() end
   Room.tilemap = nil
   Room.current = nil
@@ -279,11 +280,21 @@ function Room.load(def)
     end
   end
 
-  -- Enemies (they live and die with the room; they come back when you re-enter).
-  for _, g in ipairs(def.enemies or {}) do
-    local e = Enemy.new(g)
-    track(e.sprite)
-    Room.enemies[#Room.enemies + 1] = e
+  -- Enemies (they live and die with the room; they come back when you re-enter), unless the
+  -- room was cleared for good (flag clear_<room>, given when the last enemy falls).
+  if not Flags.has("clear_" .. def.name) then
+    for _, g in ipairs(def.enemies or {}) do
+      local e = Enemy.new(g)
+      track(e.sprite)
+      Room.enemies[#Room.enemies + 1] = e
+    end
+  end
+  for _, g in ipairs(def.bosses or {}) do -- bosses: gone for good once beaten (flag cave2_boss)
+    if not Flags.has("cave2_boss") then
+      local e = Boss.new(g)
+      track(e.sprite); track(e.ringSprite)
+      Room.enemies[#Room.enemies + 1] = e
+    end
   end
 
   Cave.load(def) -- chests, push blocks, switches, gates, glyphs, hook posts (world/cave.lua)
@@ -312,6 +323,8 @@ function Room.update()
     Enemy.update(e)
     if e.dead then table.remove(Room.enemies, i) end
   end
+  local cf = "clear_" .. Room.current.name -- a combat room is cleared when its last enemy falls
+  if #(Room.current.enemies or {}) > 0 and #Room.enemies == 0 and not Flags.has(cf) then Flags.give(cf) end
   Cave.update()
 end
 

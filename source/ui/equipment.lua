@@ -85,7 +85,7 @@ local function drawItems()
       end
       tile(g.id):draw(14, y + 1)
       if sel then gfx.setImageDrawMode(gfx.kDrawModeFillWhite) end
-      gfx.drawTextInRect(Items[g.id].name, 40, y + 2, 142, 24, nil, "...")
+      gfx.drawTextInRect(Items[g.id].name, 40, y + 2, 142, 24, nil, "...", kTextAlignment.left, boldFont)
       gfx.setImageDrawMode(gfx.kDrawModeCopy)
     else
       gfx.setColor(gfx.kColorBlack)

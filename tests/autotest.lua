@@ -7,7 +7,7 @@ local gfx = playdate.graphics
 AutoTest = {}
 -- AUTOTEST_SCRIPT (set by tools/playtest.ps1 -Script) picks the script: nil = the tutorial
 -- playtest (plays the intro first), "m4" = the first cave, saving and the title menu.
-AutoTest.intro = (AUTOTEST_SCRIPT ~= "m4") -- main.lua starts the intro; the tutorial script plays it first
+AutoTest.intro = (AUTOTEST_SCRIPT == nil) -- main.lua starts the intro; the tutorial script plays it first
 
 local held, lastHeld, justNow = {}, {}, {}
 local crankDeg = 0
@@ -390,9 +390,12 @@ local function scriptM4()
   check(room() == "cave1_c", "the east door leads to the dark room")
 
   log("== cave1_c: glyphs in the dark")
+  check(Dialog.active(), "the first time in the dark room a hint says the flashlight wakes the glyphs")
+  shot("m4_05a_glyph_hint"); closeDialog(); wait(3)
   check(Room.current.dark and Light.level > 0.9, "the dark room is lit by the flashlight")
   walkTo(56, 60); face("up"); wait(5); shot("m4_05_glyph_beam")
   check(not Cave.glyphs[1].lit, "a glyph does not wake instantly")
+  wait(20); check(Cave.glyphs[1].flick ~= nil and Cave.glyphs[1].charge > 0, "a glyph flickers while the beam charges it")
   wait(70)
   check(Cave.glyphs[1].lit, "holding the beam on a glyph wakes it")
   check(Light.battery < Config.BATTERY_CAPACITY, "the beam costs battery")
@@ -491,13 +494,135 @@ local function scriptM4()
   log("== DONE: %d passed, %d failed", passes, fails)
 end
 
+-- ---- the M5 playtest: combat cave 2, the boss, the copper ore ---------------------------------
+-- Fight with the sword, never hurt. Coyotes and bats come to you (stand and swing when one is close);
+-- scorpions are walked up to.
+local function godFight(limit)
+  for _ = 1, limit do
+    Player.invuln = 1000; Player.hp = Player.maxHp
+    if #Room.enemies == 0 then return true end
+    local e, d = nearestEnemy()
+    local px, py = pos()
+    local dx, dy = e.sprite.x - px, (e.sprite.y - 4) - py
+    if d < 36 then
+      face(math.abs(dx) > math.abs(dy) and (dx > 0 and "right" or "left") or (dy > 0 and "down" or "up"))
+      tap("a"); wait(4)
+    elseif e.kind == "alacran" or d > 120 then
+      frames(1, { [dx > 0 and "right" or "left"] = math.abs(dx) > 4 or nil, [dy > 0 and "down" or "up"] = math.abs(dy) > 4 or nil })
+    else
+      wait(2)
+    end
+  end
+  for _, e in ipairs(Room.enemies) do log("  left: %s hp=%d at %.0f,%.0f mode=%s player %.0f,%.0f", e.kind, e.hp, e.sprite.x, e.sprite.y, tostring(e.mode), pos()) end
+  return #Room.enemies == 0
+end
+
+local function scriptM5()
+  wait(5)
+  Flags.give("roll"); Flags.give("machete"); Flags.give("flashlight"); Flags.give("lazo")
+  Light.battery = Config.BATTERY_CAPACITY
+  check(Player.damage() == 1, "the machete does 1 damage")
+  Flags.give("sword_t1"); check(Player.damage() == 2, "sword tier 1 does 2 damage"); Flags.set.sword_t1 = nil
+
+  log("== the Valle door")
+  RoomManager.jumpDoor("valle_2x2", "cave2"); wait(3)
+  check(room() == "valle_2x2", "the Valle has the new west door")
+  shot("m5_00_valle_door")
+
+  log("== cave2_a: coyotes")
+  RoomManager.jumpDoor("cave2_a", "west"); wait(3)
+  check(#Room.enemies == 2 and Room.enemies[1].kind == "coyote", "two coyotes")
+  check(#Cave.gates == 2, "the east gate and the sealed alcove door")
+  shot("m5_01_coyotes")
+  local sawDash = false
+  walkTo(110, 112, 100)
+  for _ = 1, 200 do
+    Player.invuln = 1000
+    wait(1)
+    for _, e in ipairs(Room.enemies) do if e.mode == "dash" then sawDash = true end end
+  end
+  shot("m5_02_coyote_fight")
+  check(sawDash, "a coyote winds up and dashes")
+  check(godFight(3000), "both coyotes are beaten with the sword")
+  wait(2)
+  check(Flags.has("clear_cave2_a"), "clearing the room is remembered")
+  wait(40)
+  check(#Cave.gates == 1, "the east gate opens, the alcove door stays sealed")
+  path({ { 200, 112 }, { 200, 165 }, { 300, 165 }, { 300, 112 } }); walkTo(392, 112, 200); untilIdle(); wait(5)
+  check(room() == "cave2_b", "the east door leads to room B")
+
+  log("== cave2_b: bats and scorpions")
+  check(#Room.enemies == 5, "three bats and two scorpions")
+  shot("m5_03_bats")
+  check(godFight(4000), "they are all beaten")
+  wait(2); check(Flags.has("clear_cave2_b"), "room B is cleared")
+  wait(40)
+  path({ { 150, 112 }, { 200, 165 }, { 300, 165 }, { 300, 112 } }); walkTo(392, 112, 200); untilIdle(); wait(5)
+  check(room() == "cave2_c", "the east door leads to the arena")
+
+  log("== cave2_c: Piedra Grande")
+  check(Boss.active ~= nil, "the boss is here")
+  shot("m5_04_boss")
+  -- the sword clangs while it is upright
+  local b = Boss.active
+  Player.invuln = 1000
+  walkTo(math.floor(b.sprite.x - 24), math.floor(b.sprite.y - 2), 300); face("right")
+  b.state = "walk"
+  for _ = 1, 3 do tap("a"); wait(16) end
+  check(b.hp == 8, "the sword only clangs off it while it is upright")
+  -- the fight: lazo its glowing arm, then hit it while it is off balance
+  local fought = 0
+  for _ = 1, 4000 do
+    Player.invuln = 1000; Player.hp = Player.maxHp
+    if not Boss.active then break end
+    b = Boss.active
+    local bx, by = b.sprite.x, b.sprite.y
+    if b.state == "stagger" then
+      if fought == 0 then shot("m5_05_stagger"); fought = 1 end
+      local px, py = pos()
+      if math.abs(px - (bx - 22)) > 3 or math.abs(py - (by - 2)) > 3 then
+        walkTo(math.floor(bx - 22), math.floor(by - 2), 40)
+      else
+        face("right"); tap("a"); wait(8)
+      end
+    else
+      local px, py = pos()
+      if math.abs(py - (by - 8)) > 3 or math.abs(px - (bx - 60)) > 6 then
+        walkTo(math.floor(bx - 60), math.floor(by - 8), 20)
+      else
+        face("right")
+        if Boss.hookFor(px, py, 1, 0) then tap("b"); wait(14); if b.state == "stagger" then fought = fought end end
+        wait(1)
+      end
+    end
+  end
+  check(Boss.active == nil and Flags.has("cave2_boss"), "the boss falls after being yanked off balance and hit")
+  shot("m5_06_boss_down")
+  closeDialog(); wait(40)
+  check(#Cave.gates == 0, "the east gate opens")
+  path({ { 300, 120 } }); walkTo(392, 112, 200); untilIdle(); wait(5)
+  check(room() == "cave2_d", "the east door leads to the treasure room")
+
+  log("== cave2_d: the copper ore")
+  shot("m5_07_ore_room")
+  path({ { 200, 150 } }); face("up"); tap("a"); wait(30)
+  check(Flags.has("found_copper_ore"), "the pedestal gives the copper ore")
+  shot("m5_08_ore"); closeDialog()
+  path({ { 240, 150 }, { 240, 60 } }); walkTo(200, 20, 200); untilIdle(); wait(5)
+  check(room() == "cave2_a" and #Cave.gates == 0, "the exit door leads to the unsealed alcove in room A")
+  check(#Room.enemies == 0, "a cleared room stays clear")
+  local d = playdate.datastore.read("save")
+  check(d and d.flags.found_copper_ore and d.flags.cave2_boss, "the game saved the victory")
+  log("== DONE: %d passed, %d failed", passes, fails)
+end
+
 -- ---- driver -----------------------------------------------------------------------
 function AutoTest.install()
   local f = playdate.file.open(LOG, playdate.file.kFileWrite)
   if f then f:write("AUTOTEST log\n"); f:close() end
   installInput()
   playdate.display.setRefreshRate(0) -- as fast as possible
-  co = coroutine.create(AUTOTEST_SCRIPT == "m4" and scriptM4 or script)
+  co = coroutine.create(AUTOTEST_SCRIPT == "m4" and scriptM4 or AUTOTEST_SCRIPT == "m5" and scriptM5 or script)
   local realUpdate = playdate.update
   local finished = false
   playdate.update = function()

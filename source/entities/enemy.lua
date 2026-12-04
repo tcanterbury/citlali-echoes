@@ -8,6 +8,55 @@ local WANDER_SPEED, CHASE_SPEED, SIGHT = 0.5, 0.8, 80
 local animated = { snake=true, crow=true, coyote=true, alacran=true, bat=true,
   cave_crawler=true, stone_guardian=true, shade=true, gentle_spirit=true,
   night_mischief=true, tarantula=true, horned_lizard=true, beetle=true, owl=true }
+-- Per-species movement (M5). Each returns the move (mx, my) for this frame and may keep state
+-- in e. Species not listed here use the plain wander / chase.
+--   coyote  circles in sight, then winds up (stops, 18 frames), dashes (3.4 px, 16 frames) in a straight
+--           line, then trots away: dodge the dash (roll) and hit it as it turns.
+--   bat     fast and erratic: changes heading every 8-18 frames, biased toward you.
+--   alacran slow, scuttles along one axis at a time (sideways first), so it is easiest to hit head on.
+local AI = {}
+
+function AI.coyote(e, dx, dy, dist)
+  e.mode = e.mode or "stalk"
+  e.mt = (e.mt or 0) - 1
+  if e.mode == "stalk" then
+    if dist < 110 and e.mt <= 0 then e.mode, e.mt = "wind", 18; e.flash = 0 end
+    if dist > 0.01 and dist < 130 then -- keep a distance of about 60, circling
+      local k = (dist > 60) and 0.7 or -0.4
+      return dx / dist * k - dy / dist * 0.5, dy / dist * k + dx / dist * 0.5
+    end
+    return 0, 0
+  elseif e.mode == "wind" then
+    e.dashx, e.dashy = dx / math.max(dist, 1), dy / math.max(dist, 1)
+    if e.mt <= 0 then e.mode, e.mt = "dash", 16 end
+    return 0, 0
+  elseif e.mode == "dash" then
+    if e.mt <= 0 then e.mode, e.mt = "retreat", 30 end
+    return e.dashx * 3.4, e.dashy * 3.4
+  else
+    if e.mt <= 0 then e.mode, e.mt = "stalk", 40 end
+    return -dx / math.max(dist, 1) * 1.0, -dy / math.max(dist, 1) * 1.0
+  end
+end
+
+function AI.bat(e, dx, dy, dist)
+  e.mt = (e.mt or 0) - 1
+  if e.mt <= 0 then
+    local a = math.random() * math.pi * 2
+    local bias = (dist < 140 and math.random() < 0.6)
+    if bias then a = math.atan(dy, dx) + (math.random() - 0.5) * 1.2 end
+    e.hx, e.hy = math.cos(a) * 1.3, math.sin(a) * 1.3
+    e.mt = math.random(8, 18)
+  end
+  return e.hx, e.hy
+end
+
+function AI.alacran(e, dx, dy, dist)
+  if dist > 110 or dist < 0.01 then return 0, 0 end
+  if math.abs(dx) > 6 then return (dx > 0 and 0.7 or -0.7), 0 end -- line up sideways first
+  return 0, (dy > 0 and 0.7 or -0.7)
+end
+
 -- Weak values let old rooms' sheets be collected, while instances share a sheet.
 local sheets = setmetatable({}, { __mode = "v" })
 
@@ -34,7 +83,7 @@ function Enemy.new(def)
   s:setCollidesWithGroups({ GROUP_WORLD })
   s:add()
   return {
-    sprite = s, hp = def.hp or 2, dead = false,
+    sprite = s, hp = def.hp or 2, dead = false, kind = def.img,
     dx = 0, dy = 0, t = 0,       -- wander direction and frames left on it
     knock = 0, kx = 0, ky = 0,   -- knockback
     flash = 0,                   -- blink after a hit
@@ -45,6 +94,7 @@ end
 
 -- Sword hit: lose HP, get shoved away from (fx, fy). Returns true if it died.
 function Enemy.hit(e, dmg, fx, fy)
+  if e.boss then return Boss.hit(e, dmg, fx, fy) end
   local s = e.sprite
   e.hp = e.hp - dmg
   local dx, dy = s.x - fx, (s.y - 6) - (fy - 6)
@@ -62,6 +112,7 @@ end
 
 function Enemy.update(e)
   if e.dead then return end
+  if e.boss then return Boss.update(e) end
   local s = e.sprite
   local px, py = Player.sprite.x, Player.sprite.y
   local mx, my = 0, 0
@@ -72,7 +123,9 @@ function Enemy.update(e)
   else
     local dx, dy = px - s.x, py - s.y
     local dist = math.sqrt(dx * dx + dy * dy)
-    if dist > 0.01 and dist < SIGHT then
+    if AI[e.kind] then
+      mx, my = AI[e.kind](e, dx, dy, dist)
+    elseif dist > 0.01 and dist < SIGHT then
       mx, my = dx / dist * CHASE_SPEED, dy / dist * CHASE_SPEED
     else
       e.t = e.t - 1

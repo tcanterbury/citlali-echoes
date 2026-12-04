@@ -140,6 +140,10 @@ function Cave.load(def)
     track(s)
     Cave.glyphs[#Cave.glyphs + 1] = { x = g.x, y = g.y, flag = g.flag, sprite = s, lit = lit, charge = 0 }
   end
+  if #Cave.glyphs > 0 and not Flags.has("hint_glyph") then -- the first time: say what the light does here
+    Flags.give("hint_glyph")
+    Dialog.show(Strings.hint_glyph)
+  end
 
   for _, g in ipairs(def.gates or {}) do
     if not Flags.has(g.flag) then
@@ -300,6 +304,12 @@ function Cave.update()
         g.charge = g.charge + 1
       else
         g.charge = math.max(0, g.charge - 2)
+      end
+      -- while the beam charges it the stone flickers, faster the closer it is to waking
+      local flick = g.charge > 0 and (g.charge // (g.charge > GLYPH_FRAMES / 2 and 2 or 4)) % 2 == 1
+      if flick ~= g.flick then
+        g.flick = flick
+        g.sprite:setImage(Room.image("images/props/glyph_" .. (flick and "on" or "off")))
       end
       if g.charge >= GLYPH_FRAMES then
         g.lit = true

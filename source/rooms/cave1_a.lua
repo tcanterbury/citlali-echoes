@@ -56,6 +56,8 @@ Rooms.cave1_a = {
     { x = 192, y = 96, w = 32, h = 32, flag = "cave1_a" },
     { x = 256, y = 176, w = 32, h = 16, flag = "cave1_shortcut" },
   },
+  bosses = {
+  },
   winches = {
   },
   hooks = {

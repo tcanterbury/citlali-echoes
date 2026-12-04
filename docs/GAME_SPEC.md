@@ -212,7 +212,7 @@ How the pieces work (all data in LDtk, no per-room code; a puzzle is a **flag**)
 
 - **Push block:** lean on it for about a third of a second and it slides one tile (never into a wall, a gap, a door or another block). Leaving and re-entering the room resets the blocks, so nothing can soft-lock.
 - **Plate:** pressed while a block rests on it (a stone plate: standing on it does nothing).
-- **Glyph:** wakes after 2 s of the beam resting on it; a woken glyph keeps glowing in the dark.
+- **Glyph:** wakes after 2 s of the beam resting on it; a woken glyph keeps glowing in the dark. So the player knows: the first time they enter a room with glyphs, a message explains that the flashlight wakes them (flag `hint_glyph`), and a glyph **flickers** (faster and faster) while the beam charges it.
 - **Winch:** stand within about 26 px and turn the crank; the gate rises as you wind (`Config.WINCH_TURNS`, tuning). The crank is read once a frame (`Crank.change`), so the flashlight and the winch can share it.
 - **Gate:** a stone slab that blocks a gap until its flag is given; when it opens it blinks and vanishes for good.
 - **Flag:** every plate, glyph or winch names a flag. When all of them in the room are on, the flag is given (and saved), and every gate with that flag opens. A solved room loads already solved.
@@ -222,6 +222,23 @@ How the pieces work (all data in LDtk, no per-room code; a puzzle is a **flag**)
 **Saving (built):** one slot in the Playdate datastore (`systems/save.lua`). It **saves by itself** on every room change and every flag (items, cards, cut vines, opened chests, solved puzzles), and stores hearts, flashlight battery and the room entrance you last used. The title screen offers **Continue** or **New game** when a save exists (up/down, A); otherwise it still says "Press A to start". Continue puts you back at the last room entrance (like being knocked out does).
 
 **Tests:** `tools/playtest.ps1 -Script m4` plays the whole cave (push, glyphs, winch, chest, Lazo, saving, the title menu): **50 checks pass** in the Simulator. The tutorial script still passes too. Screens: `docs/m4/`. The browser build does not have the cave yet (its door shows "the cave is only in the Playdate version for now").
+
+### 5.3 The first combat cave (M5, as built)
+
+Working name **Cueva 2**. A new west door in the Valle (with a sign). Four rooms, `cave2_a` to `cave2_d`, seeded by `tools/gen_cave2.py`.
+
+| Room | What happens |
+|---|---|
+| **A** | Two **coyotes**: they circle, wind up (they stop), dash in a straight line, then trot away. Roll out of the dash and hit them as they turn. Clear the room and the east gate opens. A sealed alcove door in the south waits for later. |
+| **B** | Three **bats** (fast, erratic, 1 hit) and two **scorpions** (slow, line up sideways first, 3 hits). Clear them to open the gate. |
+| **C** | The boss, **Piedra Grande** (below). Beating it opens the east gate. |
+| **D** | The prize: **copper ore** on a pedestal (sets `found_copper_ore`, the flag spec 6.6 wants), and an exit that leads into room A's alcove (now unsealed): a shortcut back out. |
+
+- **Cleared rooms stay cleared:** when the last enemy of a room falls, `clear_<room>` is given (and saved); gates with that flag open, and the enemies do not come back. A beaten boss stays beaten (`cave2_boss`).
+- **Piedra Grande** (stone giant, `entities/boss.lua`): it walks slowly after you and, now and then, **slams** (a dithered circle shows where, for about 1.3 s: step out or roll). Its sword-proof body just clangs. Every few seconds **one arm glows** (a hook ring floats there): face it and press **B**: the **Lazo** catches the arm and drags it off balance for 5 s, on its knees. **Only now do sword hits hurt it** (8 hit points). Touching its feet costs a heart. This is the Lazo's first combat use (spec section 11).
+- **Sword tiers:** damage now comes from `Config.SWORD_DAMAGE` = 1, 2, 3, 4, 6 by tier (spec 6.4). The tier comes from flags `sword_t1` to `sword_t4`, which the forge will set. **The forge, Xipe Tótec and the bellows minigame are not built yet**, so the copper ore does nothing for now; it is just carried. They are the next M5 slice, with the hub and cacao.
+- **Enemy behaviour** lives in `entities/enemy.lua` (`AI.coyote`, `AI.bat`, `AI.alacran`); other species still use the plain wander and chase.
+- **Tests:** `tools/playtest.ps1 -Script m5`: **23 checks pass** (the dash, clearing rooms, the clang, the lazo yank, the kill, the ore, saving the win). Screens in `docs/m5/`. The browser build does not have the cave.
 
 ## 7. Health, consumables, currency
 
@@ -445,7 +462,7 @@ Each boss is built around the item found in the middle of its cave. None of them
 | M3 | Tutorial (Valle -> A -> B -> C), flashlight + crank, **HUD brightness follows the flashlight level**. **Built and scripted-playtested** (27 checks pass in the Simulator: `tools/playtest.ps1`); a human playtest on the Simulator and the device is still pending. Rooms A/B/C are placeholders in look and layout; the crank is only tested with a simulated crank |
 | M3.5 | Title screen (**built**: animated intro, Press A) + Equipment/pause screen (**built**: dock the crank or Menu; items, status, Loteria, journal) |
 | M4 | First real cave (puzzle) + chest + save/load. **Built and scripted-playtested** (50 checks pass: `tools/playtest.ps1 -Script m4`): five rooms, push blocks and plates, glyphs, a crank winch, chests, the **Lazo**, a Loteria card, autosave with Continue / New game (section 5.2). Rooms are placeholder tiles; human playtest pending. The browser build does not have the cave yet |
-| M5 | First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec's forge + bellows minigame) |
+| M5 | First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec's forge + bellows minigame). **Slice 1 built and scripted-playtested** (23 checks, `-Script m5`): combat cave with coyote / bat / scorpion behaviour, the **Piedra Grande** boss (Lazo yank, then sword), copper ore, sword damage tiers as data (section 5.3). **Still to do:** the hub, Xipe Tótec, cacao, the bellows crank minigame and actually forging tier 1 |
 | M6 | Codex Lens + retroactive carvings + Journal |
 | M7 | Shops, potions, monarch jar, Loteria page |
 | Later | Obsidian arc, endgame, polish, localization pass, cultural review |

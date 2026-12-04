@@ -153,7 +153,7 @@
   <canvas id="hdrHero" width="16" height="16"></canvas>
 </header>
 <nav>
-  <a href="#pillars">Pillars</a><a href="#screen">Screen &amp; rooms</a><a href="#world">World map</a><a href="#controls">Controls</a><a href="#tutorial">Tutorial</a><a href="#cave">First cave</a>
+  <a href="#pillars">Pillars</a><a href="#screen">Screen &amp; rooms</a><a href="#world">World map</a><a href="#controls">Controls</a><a href="#tutorial">Tutorial</a><a href="#cave">First cave</a><a href="#cave2">Combat cave</a>
   <a href="#gating">Gating</a><a href="#light">Flashlight demo</a><a href="#swords">Swords</a><a href="#smith">Smith</a><a href="#lens">Codex Lens</a>
   <a href="#items">Health &amp; items</a><a href="#bestiary">Bestiary</a><a href="#ui">UI mockups</a><a href="#story">Story</a><a href="#audio">Audio</a><a href="#care">Cultural care</a><a href="#art">Art</a>
   <a href="#tech">Tech</a><a href="#milestones">Milestones</a><a href="#questions">Questions</a>
@@ -291,7 +291,7 @@
   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
     <div class="card" style="--c:var(--azul)"><h4>Push block</h4><p>Lean ~⅓ s and it slides a tile. Never into a wall, gap, door or block. Re-enter the room to reset (no soft-locks).</p></div>
     <div class="card" style="--c:var(--azul)"><h4>Plate</h4><p>Pressed while a block rests on it. Standing on it does nothing.</p></div>
-    <div class="card" style="--c:var(--morado)"><h4>Glyph</h4><p>Wakes after 2 s of beam. Stays glowing in the dark.</p></div>
+    <div class="card" style="--c:var(--morado)"><h4>Glyph</h4><p>Wakes after 2 s of beam. Flickers faster as it charges, then stays glowing in the dark. A message explains it the first time you enter.</p></div>
     <div class="card" style="--c:var(--rosa)"><h4>Winch</h4><p>Stand close and turn the <b>crank</b>. 3 turns (tuning). Sinks back if you stop.</p></div>
     <div class="card" style="--c:var(--verde)"><h4>Gate</h4><p>A stone slab that blocks a gap until its flag is given, then blinks and goes for good.</p></div>
     <div class="card" style="--c:var(--marigold)"><h4>Chest</h4><p>Big (Lazo) or small (a Loteria card, <b>La Mano</b>). A opens it once.</p><img class="shot" src="m4/07_card.png" alt="Card pickup"></div>
@@ -402,6 +402,18 @@
   wdraw();
 })();
 </script>
+
+<section id="cave2">
+  <h2>4c · The first combat cave <small>M5 slice 1 • built and scripted-playtested • working name “Cueva 2”</small></h2>
+  <div class="flow">
+    <div class="step" style="--c:var(--rosa)"><div class="k">ROOM A</div><h4>Coyotes</h4><p>They circle, <b>wind up</b>, dash, trot away. Roll the dash, strike on the turn.</p><img class="shot" src="m5/01_coyotes.png" alt="Coyotes"></div>
+    <div class="step" style="--c:var(--morado)"><div class="k">ROOM B</div><h4>Bats &amp; scorpions</h4><p>Erratic bats, sideways scorpions. Clear the room, the gate opens for good.</p><img class="shot" src="m5/02_bats.png" alt="Bats and scorpions"></div>
+    <div class="step" style="--c:var(--marigold)"><div class="k">ROOM C · BOSS</div><h4>Piedra Grande</h4><p>Its arm <b>glows</b>. Press B: the Lazo drags it off balance.</p><img class="shot" src="m5/03_boss.png" alt="Piedra Grande"></div>
+    <div class="step" style="--c:var(--azul)"><div class="k">OFF BALANCE</div><h4>Now strike</h4><p>Only now does the sword hurt it (8 hits). Slam circles: step or roll out.</p><img class="shot" src="m5/04_stagger.png" alt="The boss on its knees"></div>
+    <div class="step" style="--c:var(--verde)"><div class="k">ROOM D</div><h4>Copper ore</h4><p>The prize, and a shortcut out. Xipe Tótec will forge it (next slice).</p><img class="shot" src="m5/05_ore.png" alt="Copper ore pickup"></div>
+  </div>
+  <div class="note"><b>Built:</b> cleared rooms stay cleared (<code>clear_&lt;room&gt;</code> flags), enemy behaviours (<code>AI.coyote / bat / alacran</code>), sword damage tiers 1-2-3-4-6 as data. <b>Not yet:</b> the hub, <b>Xipe Tótec</b>, cacao, the bellows crank minigame, so the ore does nothing yet. <b>Tests:</b> <code>tools/playtest.ps1 -Script m5</code>, 23 checks pass.</div>
+</section>
 
 <section id="gating">
   <h2>5 · Gear gating <small>draft progression graph</small></h2>
@@ -775,7 +787,7 @@
       </div></li>
     <li style="--c:var(--azul)"><b>M3.5</b> Title screen (<b>built</b>: animated intro, Press A) + Equipment/pause screen (<b>built</b>: dock the crank or Menu)</li>
     <li style="--c:var(--verde)"><b>M4</b> First puzzle cave + chest + save/load — <b>built and scripted-playtested</b> (50 checks pass, <code>tools/playtest.ps1 -Script m4</code>): five rooms with push blocks and plates, glyphs, a crank winch, chests, the <b>Lazo</b>, a Lotería card, autosave with Continue / New game. See <a href="#cave" style="color:var(--marigold)">the first cave</a>. Placeholder tiles; human playtest pending.</li>
-    <li style="--c:var(--morado)"><b>M5</b> First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec’s forge + bellows minigame)</li>
+    <li style="--c:var(--azul)"><b>M5</b> <b>Slice 1 built and scripted-playtested</b> (23 checks): combat cave, enemy behaviours, <b>Piedra Grande</b> boss, copper ore, sword tiers as data — see <a href="#cave2" style="color:var(--marigold)">the combat cave</a>. <b>Still to do:</b> hub, Xipe Tótec, cacao, bellows minigame, forging. Full goal: First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec’s forge + bellows minigame)</li>
     <li style="--c:var(--morado)"><b>M6</b> Codex Lens + retroactive carvings + Journal</li>
     <li style="--c:var(--rosa)"><b>M7</b> Shops, potions, monarch jar, Lotería page</li>
     <li style="--c:var(--marigold)"><b>Later</b> Obsidian arc, endgame, polish, localization + cultural review</li>

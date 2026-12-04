@@ -52,6 +52,8 @@ Rooms.cave1_e = {
   },
   gates = {
   },
+  bosses = {
+  },
   winches = {
   },
   hooks = {

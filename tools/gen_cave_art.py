@@ -13,6 +13,8 @@ Writes:
   source/images/props/glyph_off.png / glyph_on.png      light-sensitive glyph stone
   source/images/props/hook.png             hook post the lazo catches
   source/images/props/winch_0..3.png       crank winch: the handle at four positions
+  source/images/items/copper_ore.png       copper ore (M5 prize)
+  source/images/enemies/piedra_grande.png  the stone giant boss, 32 x 32 (M5)
   docs/cave_art_preview.png                8x sheet of all of it
 Pure PIL; runs on any Python 3.
 """
@@ -140,6 +142,32 @@ def winch(k):
     return im
 
 
+def ore():
+    im, d = new()
+    d.polygon([(2, 12), (3, 6), (7, 3), (12, 5), (14, 10), (11, 14), (5, 14)], fill=W)
+    for (x, y) in ((5, 8), (9, 6), (10, 11), (6, 11)):
+        rect(d, x, y, x + 1, y, K)          # copper veins
+    rect(d, 8, 8, 8, 10, K)
+    return im
+
+
+def piedra():
+    """Piedra Grande: a stone giant, 32 x 32, feet on the bottom row. White stone, black cracks."""
+    im, d = new(32, 32)
+    rect(d, 8, 4, 23, 13, W)                    # head
+    rect(d, 10, 7, 13, 9, K); rect(d, 18, 7, 21, 9, K)      # eyes
+    rect(d, 11, 8, 12, 8, W); rect(d, 19, 8, 20, 8, W)
+    rect(d, 12, 11, 19, 11, K)                  # mouth slit
+    rect(d, 6, 14, 25, 26, W)                   # body
+    rect(d, 14, 16, 17, 24, K); rect(d, 15, 17, 16, 23, W)  # the glowing core, as a lozenge
+    rect(d, 0, 12, 6, 28, W); rect(d, 25, 12, 31, 28, W)    # arms
+    rect(d, 1, 17, 5, 17, K); rect(d, 26, 21, 30, 21, K)    # cracks
+    rect(d, 8, 27, 14, 31, W); rect(d, 17, 27, 23, 31, W)  # legs
+    rect(d, 9, 29, 13, 29, K); rect(d, 18, 29, 22, 29, K)
+    d.line([8, 15, 11, 18], fill=K); d.line([22, 15, 20, 19], fill=K)
+    return im
+
+
 def card():
     im, d = new()
     rect(d, 3, 1, 12, 14, W)
@@ -154,6 +182,8 @@ def card():
 
 os.makedirs(os.path.join(OUT, "props"), exist_ok=True)
 save("items/card", card())
+save("items/copper_ore", ore())
+save("enemies/piedra_grande", piedra())
 for k in range(4):
     save("props/winch_%d" % k, winch(k))
 save("items/lazo", lazo())
