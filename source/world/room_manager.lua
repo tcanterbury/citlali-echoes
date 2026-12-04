@@ -68,6 +68,7 @@ local function enterRoom(roomName, spawn, door)
                           x = x, y = y, dx = dx, dy = dy }
   Camera.reset()
   Camera.follow(Player.sprite.x, Player.sprite.y - 8)
+  if Save then Save.dirty = true end -- every room entry is an autosave point
 end
 
 local function findDoor(def, name)
@@ -82,6 +83,19 @@ function RoomManager.startGame()
   enterRoom(RoomStart.room, RoomStart.spawn)
 end
 
+-- Continue a saved game (systems/save.lua): load the saved room and stand where the
+-- player entered it. d = { room, door, spawn, x, y, dx, dy }. Call at a black screen.
+function RoomManager.resume(d)
+  local def = Rooms[d.room]
+  assert(def, "saved room " .. tostring(d.room) .. " no longer exists")
+  Room.load(def)
+  Player.place(d.x, d.y, d.dx, d.dy)
+  RoomManager.arrival = { room = d.room, door = d.door, spawn = d.spawn,
+                          x = d.x, y = d.y, dx = d.dx, dy = d.dy }
+  Camera.reset()
+  Camera.follow(Player.sprite.x, Player.sprite.y - 8)
+end
+
 -- Direct jump to a room by name (debug / tests). Uses a spawn name.
 function RoomManager.jump(roomName, spawn)
   enterRoom(roomName, spawn or "start")
@@ -93,6 +107,12 @@ function RoomManager.reloadArrival()
   local a = RoomManager.arrival
   local def = Rooms[a.room]
   enterRoom(a.room, a.spawn, a.door and findDoor(def, a.door) or nil)
+end
+
+-- Tests: jump to a room and stand at the landing spot of one of its doors.
+function RoomManager.jumpDoor(roomName, doorName)
+  local def = Rooms[roomName]
+  enterRoom(roomName, nil, findDoor(def, doorName))
 end
 
 -- Start with a black screen and wipe in (after the intro fades out).
@@ -118,6 +138,7 @@ end
 
 local function throughDoor(from)
   return function()
+    if from.flag then Flags.give(from.flag) end -- a door can open a shortcut behind it
     local target = Rooms[from.targetRoom]
     assert(target, "door " .. from.name .. " leads to unknown room " .. from.targetRoom)
     local arrival = findDoor(target, from.targetDoor)

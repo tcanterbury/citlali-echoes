@@ -15,7 +15,9 @@ Conventions
   * Tiles layer "Tiles": LDtk tile id t (0-based) -> game tile id t + 1. Cells left empty
     become tile 1 (ground). Tiles with id >= SOLID_FROM are solid (see slice_art.py).
   * Entities layer: Door (rect, in the wall gap on a room edge), Spawn, Prop, Creature,
-    Sign (text key), Pedestal (item id), Pit (rect), Vine (rect), Enemy (img, hp).
+    Sign (text key), Pedestal (item id), Pit (rect), Vine (rect), Enemy (img, hp), and the
+    M4 cave pieces Chest (size, item | card), Block, Switch (flag), Gate (rect, flag),
+    Glyph (flag), Hook, Winch (flag). A Door may carry a flag it gives when used.
   * Level field "dark" (Bool): the room is dark (needs the flashlight).
   * A door's "landing" is where the player appears when arriving through it: just inside
     the room, in front of the door, facing away from the wall.
@@ -51,6 +53,17 @@ def lua_keys(filename):
 
 STRING_KEYS = lua_keys("strings.lua")
 ITEM_IDS = lua_keys("items.lua")
+
+
+def card_ids():
+    path = os.path.join(DATA, "loteria.lua")
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return set(re.findall(r"\bid = '(\w+)'", f.read()))
+
+
+CARD_IDS = card_ids()
 
 
 def fields_of(ent):
@@ -93,7 +106,8 @@ def convert_level(lv, errors):
     lvf = {f["__identifier"]: f["__value"] for f in lv.get("fieldInstances", [])}
     room = {"name": name, "w": w, "h": h, "tiles": tiles, "spawns": {}, "props": [],
             "creatures": [], "doors": [], "signs": [], "pedestals": [], "pits": [], "vines": [],
-            "enemies": [], "dark": bool(lvf.get("dark"))}
+            "enemies": [], "dark": bool(lvf.get("dark")),
+            "chests": [], "blocks": [], "switches": [], "gates": [], "glyphs": [], "hooks": [], "winches": []}
     for e in layers["Entities"]["entityInstances"]:
         kind, f = e["__identifier"], fields_of(e)
         x, y = e["px"]
@@ -134,9 +148,42 @@ def convert_level(lv, errors):
             if not img or not os.path.exists(os.path.join(IMAGES, "sprites", img + ".png")):
                 errors.append("level %s: enemy image '%s' not in source/images/sprites" % (name, img))
             room["enemies"].append({"img": img, "x": x, "y": y, "hp": f.get("hp") or 2})
+        elif kind in ("Chest", "Block", "Switch", "Glyph", "Hook", "Gate", "Winch"):
+            where = "level %s %s at %d,%d" % (name, kind, x, y)
+            if x % T or y % T:
+                errors.append("%s: not on the 16 px grid" % where)
+            if kind == "Chest":
+                size, item, card = f.get("size") or "small", f.get("item"), f.get("card")
+                if size not in ("small", "big"):
+                    errors.append("%s: size must be small or big" % where)
+                if bool(item) == bool(card):
+                    errors.append("%s: give exactly one of item or card" % where)
+                if item and item not in ITEM_IDS:
+                    errors.append("%s: item '%s' not in data/items.lua" % (where, item))
+                if card and card not in CARD_IDS:
+                    errors.append("%s: card '%s' not in data/loteria.lua" % (where, card))
+                room["chests"].append({"x": x, "y": y, "w": e["width"], "size": size,
+                                       "item": item or None, "card": card or None})
+            elif kind == "Block":
+                room["blocks"].append({"x": x, "y": y})
+            elif kind == "Hook":
+                room["hooks"].append({"x": x, "y": y})
+            else:
+                flag = f.get("flag")
+                if not flag:
+                    errors.append("%s: needs a flag" % where)
+                if kind == "Switch":
+                    room["switches"].append({"x": x, "y": y, "flag": flag})
+                elif kind == "Glyph":
+                    room["glyphs"].append({"x": x, "y": y, "flag": flag})
+                elif kind == "Winch":
+                    room["winches"].append({"x": x, "y": y, "flag": flag})
+                else:
+                    room["gates"].append({"x": x, "y": y, "w": e["width"], "h": e["height"], "flag": flag})
         elif kind == "Door":
             d = {"name": f.get("name"), "x": x, "y": y, "w": e["width"], "h": e["height"],
-                 "target_room": f.get("target_room"), "target_door": f.get("target_door")}
+                 "target_room": f.get("target_room"), "target_door": f.get("target_door"),
+                 "flag": f.get("flag") or None}
             if not d["name"]:
                 errors.append("level %s: a door has no name" % name)
             edges = door_edge(d, pw, ph)
@@ -199,12 +246,36 @@ def lua_room(r):
     L += ["  },", "  enemies = {"]
     for g in r["enemies"]:
         L.append('    { img = "%s", x = %d, y = %d, hp = %d },' % (g["img"], g["x"], g["y"], g["hp"]))
+    L += ["  },", "  chests = {"]
+    for g in r["chests"]:
+        L.append('    { x = %d, y = %d, w = %d, size = "%s", %s },' % (
+            g["x"], g["y"], g["w"], g["size"],
+            ('item = "%s"' % g["item"]) if g["item"] else ('card = "%s"' % g["card"])))
+    L += ["  },", "  blocks = {"]
+    for g in r["blocks"]:
+        L.append("    { x = %d, y = %d }," % (g["x"], g["y"]))
+    L += ["  },", "  switches = {"]
+    for g in r["switches"]:
+        L.append('    { x = %d, y = %d, flag = "%s" },' % (g["x"], g["y"], g["flag"]))
+    L += ["  },", "  glyphs = {"]
+    for g in r["glyphs"]:
+        L.append('    { x = %d, y = %d, flag = "%s" },' % (g["x"], g["y"], g["flag"]))
+    L += ["  },", "  gates = {"]
+    for g in r["gates"]:
+        L.append('    { x = %d, y = %d, w = %d, h = %d, flag = "%s" },' % (g["x"], g["y"], g["w"], g["h"], g["flag"]))
+    L += ["  },", "  winches = {"]
+    for g in r["winches"]:
+        L.append('    { x = %d, y = %d, flag = "%s" },' % (g["x"], g["y"], g["flag"]))
+    L += ["  },", "  hooks = {"]
+    for g in r["hooks"]:
+        L.append("    { x = %d, y = %d }," % (g["x"], g["y"]))
     L += ["  },", "  doors = {"]
     for d in r["doors"]:
+        flag = (', flag = "%s"' % d["flag"]) if d.get("flag") else ""
         L.append('    { name = "%s", x = %d, y = %d, w = %d, h = %d, targetRoom = "%s", targetDoor = "%s", '
-                 'edge = "%s", lx = %d, ly = %d },'
+                 'edge = "%s", lx = %d, ly = %d%s },'
                  % (d["name"], d["x"], d["y"], d["w"], d["h"], d["target_room"], d["target_door"],
-                    d.get("edge", ""), d.get("lx", 0), d.get("ly", 0)))
+                    d.get("edge", ""), d.get("lx", 0), d.get("ly", 0), flag))
     L += ["  },", "}", ""]
     return "\n".join(L)
 

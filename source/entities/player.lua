@@ -25,6 +25,7 @@ Player = {
   swing = 0,             -- frames of sword swing left
   swingCooldown = 0,
   swingId = 0,           -- counts swings, so an enemy is hit once per swing
+  lazo = nil,            -- { hx, hy, fx, fy, t, pull } while the lasso is out (spec 6.1)
   dead = false,
 }
 
@@ -41,7 +42,9 @@ local ITEM_GET_CELL = 76 -- item-get row; its 2nd cell (arms fully up) is the he
 local WALK_STEP_FRAMES = 6 -- game frames per walk pose (30 fps)
 local FACE = { down = { 0, 1 }, up = { 0, -1 }, left = { -1, 0 }, right = { 1, 0 } }
 
-local swordSprite, swordImages, itemSprite
+local swordSprite, swordImages, itemSprite, ropeSprite
+local LAZO_THROW_FRAMES = 6 -- the rope flies out this long, then pulls
+local LAZO_SPEED = 7        -- px per frame while being pulled
 
 -- Pick the right cell for what the player is doing and show it.
 -- The art faces left; right-facing is the same cell mirrored.
@@ -55,6 +58,11 @@ local function animate(moving)
   end
   if Player.itemGet then
     s:setImage(Player.actions:getImage(ITEM_GET_CELL + 2), gfx.kImageUnflipped)
+    return
+  end
+  if Player.lazo then -- arm out: the strike pose of the swing
+    local flip = (Player.facing == "right") and gfx.kImageFlippedX or gfx.kImageUnflipped
+    s:setImage(Player.actions:getImage(SWING_ROW[Player.facing] + 2 + 1), flip)
     return
   end
   if Player.hurtFrames > 0 then
@@ -95,6 +103,7 @@ function Player.place(x, y, dx, dy)
   Player.swing = 0
   Player.knockFrames = 0
   Player.hurtFrames = 0
+  Player.endLazo()
   Player.hideItem()
   Player.animT = 0
   animate(false)
@@ -191,6 +200,22 @@ function Player.update()
       swordSprite:setVisible(false)
       Player.swingCooldown = Config.SWORD_COOLDOWN
     end
+  elseif Player.lazo then
+    local L = Player.lazo
+    L.t = L.t + 1
+    if not L.pull then
+      if L.t >= LAZO_THROW_FRAMES then L.pull = true end
+    else
+      local along = (L.hx - s.x) * L.fx + (L.hy - s.y) * L.fy
+      if along <= Cave.LAZO_STOP or (L.px and math.abs(s.x - L.px) + math.abs(s.y - L.py) < 1) then
+        Player.endLazo()
+        Player.cooldown = Config.ROLL_COOLDOWN
+      else
+        mx, my = L.fx * LAZO_SPEED, L.fy * LAZO_SPEED
+        L.px, L.py = s.x, s.y
+      end
+    end
+    Player.drawRope()
   elseif Player.rollFrames > 0 then
     mx = Player.dx * Config.ROLL_SPEED
     my = Player.dy * Config.ROLL_SPEED
@@ -203,6 +228,7 @@ function Player.update()
     if Player.swingCooldown > 0 then Player.swingCooldown = Player.swingCooldown - 1 end
 
     local ix, iy = readDpad()
+    if (ix ~= 0) ~= (iy ~= 0) then Cave.push(ix, iy) else Cave.push(0, 0) end -- lean on blocks
     if ix ~= 0 or iy ~= 0 then
       local len = math.sqrt(ix * ix + iy * iy)
       Player.dx, Player.dy = ix / len, iy / len
@@ -228,8 +254,15 @@ function Player.update()
       end
     end
 
-    if Flags.has("roll") and playdate.buttonJustPressed(playdate.kButtonB) and Player.cooldown == 0 then
-      Player.rollFrames = Config.ROLL_FRAMES
+    if playdate.buttonJustPressed(playdate.kButtonB) and Player.cooldown == 0 then
+      local f = FACE[Player.facing]
+      local hook = Flags.has("lazo") and Cave.hookFor(s.x, s.y, f[1], f[2])
+      if hook then -- B at a hook post: throw the lazo (it beats the roll)
+        Player.lazo = { hx = hook.x + 8, hy = hook.y + 14, fx = f[1], fy = f[2], t = 0, pull = false }
+        mx, my = 0, 0
+      elseif Flags.has("roll") then
+        Player.rollFrames = Config.ROLL_FRAMES
+      end
     end
   end
 
@@ -240,9 +273,48 @@ function Player.update()
   s:setZIndex(math.floor(s.y)) -- y-sort against trees
 
   -- a gap only a roll crosses: if you are over one and not mid-roll, you fall
-  if Player.rollFrames == 0 and Room.pitAt(s.x, s.y - 2) then
+  if Player.rollFrames == 0 and not Player.lazo and Room.pitAt(s.x, s.y - 2) then
     Player.fall()
   end
+end
+
+-- The lazo's rope: a short-lived image sprite from her hand toward the post (it grows
+-- while it flies out, then stays taut while she is pulled).
+function Player.drawRope()
+  local L, s = Player.lazo, Player.sprite
+  if not L then return end
+  local x0, y0 = s.x + L.fx * 6, s.y - 9 + L.fy * 3
+  local frac = math.min(1, L.t / LAZO_THROW_FRAMES)
+  local x1, y1 = x0 + (L.hx - x0) * frac, y0 + ((L.hy - 5) - y0) * frac
+  local bx, by = math.floor(math.min(x0, x1)) - 2, math.floor(math.min(y0, y1)) - 2
+  local w, h = math.floor(math.abs(x1 - x0)) + 5, math.floor(math.abs(y1 - y0)) + 5
+  local img = gfx.image.new(w, h, gfx.kColorClear)
+  gfx.pushContext(img)
+  gfx.setColor(gfx.kColorWhite)
+  gfx.setLineWidth(2)
+  gfx.drawLine(x0 - bx, y0 - by, x1 - bx, y1 - by)
+  gfx.setColor(gfx.kColorBlack)
+  gfx.setLineWidth(1)
+  for i = 3, 99, 6 do -- rope twist
+    local t = i / 100
+    if t < 1 then gfx.drawPixel(x0 - bx + (x1 - x0) * t, y0 - by + (y1 - y0) * t) end
+  end
+  gfx.popContext()
+  if not ropeSprite then
+    ropeSprite = gfx.sprite.new(img)
+    ropeSprite:setCenter(0, 0)
+    ropeSprite:setZIndex(9400)
+    ropeSprite:add()
+  else
+    ropeSprite:setImage(img)
+  end
+  ropeSprite:moveTo(bx, by)
+  ropeSprite:setVisible(true)
+end
+
+function Player.endLazo()
+  Player.lazo = nil
+  if ropeSprite then ropeSprite:setVisible(false) end
 end
 
 function Player.isRolling()
@@ -296,6 +368,7 @@ function Player.hurt(n, fx, fy)
   if len < 0.01 then dx, dy, len = 0, 1, 1 end
   Player.kx, Player.ky, Player.knockFrames = dx / len * 3, dy / len * 3, 4
   Player.swing = 0
+  Player.endLazo()
   Player.hurtFrames = HURT_FRAMES
   swordSprite:setVisible(false)
   if Player.hp == 0 then Player.die() end

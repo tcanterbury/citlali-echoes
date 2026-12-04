@@ -49,9 +49,9 @@ Rooms are **LDtk levels** of variable size, always a multiple of one screen:
 |---|---|
 | **D-pad** | Move (8-way feel, 4-way facing) |
 | **A** | Sword |
-| **B** | Use the assigned item. **Roll** is the first B item. |
+| **B** | Use the assigned item. **Roll** is the first B item. At a hook post, B throws the **Lazo** instead (5.2). |
 | **A + B together** | Quick-item strip (time slows; d-pad picks, release to confirm) |
-| **Crank** | Charges the flashlight. Later: crank-driven puzzles (winches, water wheels, music boxes). |
+| **Crank** | Charges the flashlight, and raises **winch gates** in caves (built, 5.2). Later: water wheels, music boxes. |
 | **Dock the crank** | Fold the crank into its dock: opens the **Equipment** screen. Pull it out: closes it. |
 | **Menu button** | System menu. We add **Equipment** (same screen) and later **Save** entries there. The Equipment screen is ours (section 10). |
 
@@ -194,7 +194,34 @@ Metals are intermediate; **obsidian is the best**, a nod to Aztec craft (the mac
 - **Room C (dark):** you arrive with no light (HUD at its floor), the pedestal glows faintly; the flashlight starts a full battery. Its east door leads to the valley nook.
 - **Gates are data:** `Flags.has("roll" | "machete" | "flashlight")`; B and A do nothing before their item.
 - **Health:** 3 hearts (6 half-hearts); a hit is 1 half-heart with a short knockback and blinking invulnerability. Knocked out: wipe, full hearts, back at the room entrance (enemies return).
-- **Not yet:** saving flags (M4), a way to toggle the light off, health pickups, sound.
+- **Not yet:** a way to toggle the light off, health pickups, sound. (Saving arrived with M4, see 5.2.)
+
+### 5.2 The first cave (M4, as built)
+
+Working name **Cueva 1** (final name TBD). It is entered through a new door in the east wall of the Valle nook (`valle_east`, with a sign), and it follows the cave rules in section 4. Five one-screen rooms, `cave1_a` to `cave1_e`, seeded into `levels/citlali.ldtk` by `tools/gen_cave.py` (edit them in LDtk afterwards; the script never overwrites existing cave rooms unless `--force`). The tiles are the Valle's placeholders; the new props are our own art (`tools/gen_cave_art.py`).
+
+| Room | Lit? | What you do | New piece |
+|---|---|---|---|
+| **A** (entrance) | lit | Push a block onto a plate to open the gap in the divider. A sealed door in the south alcove waits for later. | Push block, plate, gate |
+| **B** | lit | Two blocks, two plates, and a divider with a 3-tile gap: route each block through it. | (same pieces, harder) |
+| **C** | **dark** | Hold the flashlight beam on three carved glyphs (about 2 s each) to wake them. The crank refills the battery if it runs low. | Glyph |
+| **D** (midpoint) | lit | The **big chest** is fenced by a gate. **Turn the crank** beside the winch to raise it (3 turns; it sinks back if you stop). Two snakes roam the room. | **Crank winch**, big chest |
+| **E** | lit | A 96 px chasm only the **Lazo** crosses (hook post on each side), a small chest with a Loteria card, and the exit door that opens the shortcut into A. | **Lazo**, hook posts, small chest |
+
+How the pieces work (all data in LDtk, no per-room code; a puzzle is a **flag**):
+
+- **Push block:** lean on it for about a third of a second and it slides one tile (never into a wall, a gap, a door or another block). Leaving and re-entering the room resets the blocks, so nothing can soft-lock.
+- **Plate:** pressed while a block rests on it (a stone plate: standing on it does nothing).
+- **Glyph:** wakes after 2 s of the beam resting on it; a woken glyph keeps glowing in the dark.
+- **Winch:** stand within about 26 px and turn the crank; the gate rises as you wind (`Config.WINCH_TURNS`, tuning). The crank is read once a frame (`Crank.change`), so the flashlight and the winch can share it.
+- **Gate:** a stone slab that blocks a gap until its flag is given; when it opens it blinks and vanishes for good.
+- **Flag:** every plate, glyph or winch names a flag. When all of them in the room are on, the flag is given (and saved), and every gate with that flag opens. A solved room loads already solved.
+- **Chest:** A opens it once. The big chest (24 x 16) gives the **Lazo**; the small one (16 x 16) gives the Loteria card **La Mano** (the card for a hand that grabs). A door can also carry a flag it gives when used: that is how the exit from E opens room A's sealed door.
+- **Lazo:** face a hook post in line and in range (170 px) and press **B**: the rope flies out and pulls you to the post, over gaps. **Decision:** until the quick-item strip exists, B at a hook post throws the Lazo and anywhere else it rolls. Falling into the chasm (or rolling into it) sends you back to the room entrance, as always.
+
+**Saving (built):** one slot in the Playdate datastore (`systems/save.lua`). It **saves by itself** on every room change and every flag (items, cards, cut vines, opened chests, solved puzzles), and stores hearts, flashlight battery and the room entrance you last used. The title screen offers **Continue** or **New game** when a save exists (up/down, A); otherwise it still says "Press A to start". Continue puts you back at the last room entrance (like being knocked out does).
+
+**Tests:** `tools/playtest.ps1 -Script m4` plays the whole cave (push, glyphs, winch, chest, Lazo, saving, the title menu): **50 checks pass** in the Simulator. The tutorial script still passes too. Screens: `docs/m4/`. The browser build does not have the cave yet (its door shows "the cave is only in the Playdate version for now").
 
 ## 7. Health, consumables, currency
 
@@ -245,7 +272,7 @@ Logo with a **star (citlali) motif**, then: **Continue / New Game / Options**. S
 
 ### 10.3 Equipment screen (pause)
 
-**Built (M3.5)** in `source/ui/equipment.lua` (screenshots: `docs/equipment_preview.png`). Opened by **docking the crank** or from the system **Menu** entry "Equipment" (A+B opens the quick strip only, later). Left/right changes page, up/down picks an item, **B or pulling the crank out closes it**. The game is frozen underneath and the screen is drawn at full brightness (white page, black ink). Built pages: **Items** (gear you own with what A/B do, and a description), **Status** (hearts, flashlight charge), **Loteria** (54 slots; a card fills in when `Flags.give("card_<n>")` is called, nothing awards cards yet), **Journal** (empty until the Codex Lens). Still to do: B-item assignment (only Roll exists), Options and Save and quit. Pages:
+**Built (M3.5)** in `source/ui/equipment.lua` (screenshots: `docs/equipment_preview.png`). Opened by **docking the crank** or from the system **Menu** entry "Equipment" (A+B opens the quick strip only, later). Left/right changes page, up/down picks an item, **B or pulling the crank out closes it**. The game is frozen underneath and the screen is drawn at full brightness (white page, black ink). Built pages: **Items** (gear you own with what A/B do, and a description), **Status** (hearts, flashlight charge), **Loteria** (54 slots; a card fills in when `Flags.give("card_<n>")` is called, the first cave's small chest gives La Mano), **Journal** (empty until the Codex Lens). Still to do: B-item assignment (only Roll exists), Options and Save and quit. Pages:
 
 1. **Items:** grid to assign the **B** item; sword tier and flashlight upgrade stats
 2. **Hearts and pieces** progress
@@ -393,11 +420,12 @@ Each boss is built around the item found in the middle of its cave. None of them
 | `world/gates` | `requires` checks against owned-item flags |
 | `entities/` | `player`, `enemy_*`, `npc`, `chest`, `pedestal`, `carving`, `door`, `switch`... on `playdate.graphics.sprite` |
 | `systems/light` | Darkness layer, flashlight cone, battery drain, crank charge |
+| `world/cave` | **Built (M4):** chests, push blocks, plates, gates, glyphs, winches, hook posts; puzzle flags (section 5.2) |
 | `systems/save` | `playdate.datastore`: flags, items, chests opened, cards, current room |
 | `ui/` | HUD (dithered by `light`, layered above the darkness), dialog (nineslice), equipment screens, title |
 | `data/` | Items, enemies, strings (single table for review), gates |
 
-**Website (browser build):** `python tools/build_site.py` (or VS Code "Citlali Web: Run") builds `site/` and serves it on localhost. It is a port of the game's Lua (rooms, player, enemies, light, HUD, dialog, intro) to a 400 x 240 canvas that reads the same art from `source/images` and the same room, item and string data, parsed from the Lua files into `data.json`, so it cannot drift from the real game. It plays the tutorial (Valle, A, B, C) with the keyboard, on-screen buttons, and a draggable crank. The site also holds this spec and the Loteria deck. `site/` is generated and git-ignored; `.github/workflows/pages.yml` publishes it with GitHub Pages when run by hand (Actions tab, "Deploy site"); it is deliberately not automatic yet, because a Pages site is public to anyone with the link. The Playdate build is unaffected.
+**Website (browser build):** `python tools/build_site.py` (or VS Code "Citlali Web: Run") builds `site/` and serves it on localhost. It is a port of the game's Lua (rooms, player, enemies, light, HUD, dialog, intro) to a 400 x 240 canvas that reads the same art from `source/images` and the same room, item and string data, parsed from the Lua files into `data.json`, so it cannot drift from the real game. It plays the tutorial (Valle, A, B, C) with the keyboard, on-screen buttons, and a draggable crank. The first cave (M4) is not ported yet. The site also holds this spec and the Loteria deck. `site/` is generated and git-ignored; `.github/workflows/pages.yml` publishes it with GitHub Pages when run by hand (Actions tab, "Deploy site"); it is deliberately not automatic yet, because a Pages site is public to anyone with the link. The Playdate build is unaffected.
 
 **Level pipeline:** LDtk project (16 x 16 tileset; layers: collision, decor, entities, doors; custom fields: `requires`, `dark`, `text_key`) -> exported JSON -> Lua tables loaded at runtime. **M2 decision:** we evaluated the community *PlaydateLDtkImporter* (Nic Magnier, a runtime Lua loader) and chose our own **build-time converter**, `tools/ldtk_to_lua.py`: it writes one compact Lua table per level (`source/rooms/<level>.lua`), so the game never parses JSON at runtime, and it validates door pairs, edges, landing spots and image names. Layers today are `Tiles` and `Entities` (`Door`, `Spawn`, `Prop`, `Creature`); the `requires` / `dark` / `text_key` fields come with M3-M4. Revisit the library if we need auto-layers or the world view. (The default `python` is 3.7; the tools are written to run on it.)
 
@@ -414,7 +442,7 @@ Each boss is built around the item found in the middle of its cave. None of them
 | M2 | Door transitions + **LDtk import**. **Built**: `levels/citlali.ldtk` (3 linked rooms), `tools/ldtk_to_lua.py`, `world/room_manager.lua` (dither wipe, paired doors); compiled and geometry-checked, Simulator playtest pending. LDtk editor not yet installed/tried |
 | M3 | Tutorial (Valle -> A -> B -> C), flashlight + crank, **HUD brightness follows the flashlight level**. **Built and scripted-playtested** (27 checks pass in the Simulator: `tools/playtest.ps1`); a human playtest on the Simulator and the device is still pending. Rooms A/B/C are placeholders in look and layout; the crank is only tested with a simulated crank |
 | M3.5 | Title screen (**built**: animated intro, Press A) + Equipment/pause screen (**built**: dock the crank or Menu; items, status, Loteria, journal) |
-| M4 | First real cave (puzzle) + chest + save/load |
+| M4 | First real cave (puzzle) + chest + save/load. **Built and scripted-playtested** (50 checks pass: `tools/playtest.ps1 -Script m4`): five rooms, push blocks and plates, glyphs, a crank winch, chests, the **Lazo**, a Loteria card, autosave with Continue / New game (section 5.2). Rooms are placeholder tiles; human playtest pending. The browser build does not have the cave yet |
 | M5 | First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec's forge + bellows minigame) |
 | M6 | Codex Lens + retroactive carvings + Journal |
 | M7 | Shops, potions, monarch jar, Loteria page |

@@ -5,7 +5,9 @@
 local gfx = playdate.graphics
 
 AutoTest = {}
-AutoTest.intro = true -- main.lua starts the intro; the script plays it first
+-- AUTOTEST_SCRIPT (set by tools/playtest.ps1 -Script) picks the script: nil = the tutorial
+-- playtest (plays the intro first), "m4" = the first cave, saving and the title menu.
+AutoTest.intro = (AUTOTEST_SCRIPT ~= "m4") -- main.lua starts the intro; the tutorial script plays it first
 
 local held, lastHeld, justNow = {}, {}, {}
 local crankDeg = 0
@@ -328,13 +330,174 @@ local function script()
   log("== DONE: %d passed, %d failed", passes, fails)
 end
 
+-- ---- the M4 playtest: first cave, chests, lazo, saving ---------------------------------------
+-- Hold `key` until the block sits on tile (tx, ty) (top-left px) or `limit` frames pass.
+local function pushTo(b, key, tx, ty, limit)
+  for _ = 1, limit or 220 do
+    if b.tx == tx and b.ty == ty and b.moving == 0 then return true end
+    frames(1, { [key] = true })
+  end
+  log("  pushTo(%d,%d) gave up: block at %d,%d", tx, ty, b.x, b.y)
+  return false
+end
+
+local function openChestAt(x, y, dir)
+  walkTo(x, y, 200); face(dir); tap("a"); wait(30)
+end
+
+local function scriptM4()
+  wait(5)
+  Flags.give("roll"); Flags.give("machete"); Flags.give("flashlight")
+  Light.battery = Config.BATTERY_CAPACITY
+
+  log("== cave1_a: first block and plate")
+  RoomManager.jumpDoor("cave1_a", "west"); wait(3)
+  check(room() == "cave1_a", "the cave entrance room loads")
+  check(#Cave.blocks == 1 and #Cave.switches == 1 and #Cave.gates == 2, "room A has a block, a plate and two gates")
+  shot("m4_01_cave_a")
+  local blk = Cave.blocks[1]
+  walkTo(66, 76); check(pushTo(blk, "right", 144, 64), "the block pushes right four tiles")
+  path({ { 136, 50 }, { 152, 50 }, { 152, 62 } })
+  check(pushTo(blk, "down", 144, 128), "the block pushes down onto the plate")
+  wait(2)
+  check(Cave.switches[1].on and Flags.has("cave1_a"), "the plate presses and the puzzle is solved")
+  wait(40)
+  check(#Cave.gates == 1, "the divider gate opens, the shortcut gate stays sealed")
+  shot("m4_02_a_solved")
+  path({ { 152, 112 }, { 300, 112 } })
+  walkTo(392, 112, 120); untilIdle(); wait(5)
+  check(room() == "cave1_b", "the east door leads to room B")
+
+  log("== cave1_b: two blocks, two plates")
+  shot("m4_03_cave_b")
+  local A, B = Cave.blocks[1], Cave.blocks[2]
+  if A.y > B.y then A, B = B, A end -- A = the northern one
+  path({ { 104, 50 } }); walkTo(104, 62)
+  check(pushTo(A, "down", 96, 96), "block A pushes down two tiles")
+  path({ { 86, 92 } }); walkTo(86, 106)
+  check(pushTo(A, "right", 224, 96), "block A pushes through the gap onto plate 1")
+  path({ { 216, 120 }, { 140, 120 }, { 140, 190 }, { 104, 190 } }); walkTo(104, 184)
+  check(pushTo(B, "up", 96, 128), "block B pushes up two tiles")
+  path({ { 80, 152 } }); walkTo(86, 138)
+  check(pushTo(B, "right", 224, 128), "block B pushes through the gap onto plate 2")
+  wait(2)
+  check(Flags.has("cave1_b"), "both plates down: puzzle B solved")
+  shot("m4_04_b_solved")
+  wait(40)
+  check(#Cave.gates == 0, "room B's gate opens")
+  path({ { 216, 124 }, { 330, 124 } })
+  walkTo(392, 112, 120); untilIdle(); wait(5)
+  check(room() == "cave1_c", "the east door leads to the dark room")
+
+  log("== cave1_c: glyphs in the dark")
+  check(Room.current.dark and Light.level > 0.9, "the dark room is lit by the flashlight")
+  walkTo(56, 60); face("up"); wait(5); shot("m4_05_glyph_beam")
+  check(not Cave.glyphs[1].lit, "a glyph does not wake instantly")
+  wait(70)
+  check(Cave.glyphs[1].lit, "holding the beam on a glyph wakes it")
+  check(Light.battery < Config.BATTERY_CAPACITY, "the beam costs battery")
+  path({ { 56, 56 }, { 280, 56 } }); face("up"); wait(70)
+  check(Cave.glyphs[2].lit, "the second glyph wakes")
+  path({ { 280, 170 }, { 216, 170 } }); walkTo(216, 176); face("down"); wait(70)
+  check(Cave.glyphs[3].lit and Flags.has("cave1_c"), "the third glyph wakes and solves the room")
+  shot("m4_06_c_solved")
+  wait(40)
+  check(#Cave.gates == 0, "room C's gate opens")
+  path({ { 300, 170 }, { 300, 120 } })
+  walkTo(392, 120, 120); untilIdle(); wait(5)
+  check(room() == "cave1_d", "the east door leads to the chest room")
+
+  log("== cave1_d: the big chest")
+  shot("m4_07_cave_d")
+  fight(1500); if Player.dead or RoomManager.busy() then untilIdle(); closeDialog() end
+  check(not Flags.has("lazo"), "no Lazo yet")
+  check(#Cave.gates == 1 and #Cave.winches == 1, "the chest is fenced by a gate with a winch")
+  path({ { 60, 176 }, { 192, 176 }, { 192, 160 } }); face("up"); tap("a"); wait(10)
+  check(not Dialog.active(), "the chest cannot be reached through the gate")
+  log("== cave1_d: the crank winch")
+  path({ { 120, 170 }, { 104, 150 } }); walkTo(104, 140)
+  crank(30, 12) -- one revolution of three
+  check(Cave.winches[1].angle > 300 and Cave.gates[1].shown < 16, "turning the crank beside the winch raises the gate")
+  shot("m4_07b_gate_rising")
+  wait(40)
+  check(Cave.winches[1].angle < 340, "the weight drags the winch back when you stop")
+  crank(30, 50)
+  wait(2)
+  check(Flags.has("cave1_d"), "three turns open the gate for good")
+  wait(40)
+  check(#Cave.gates == 0, "the gate is gone")
+  shot("m4_07c_gate_open")
+  path({ { 192, 170 }, { 192, 132 } }); face("up"); tap("a"); wait(30)
+  check(Flags.has("lazo") and Flags.has("cave1_d_chest1"), "the big chest gives the Lazo")
+  check(Dialog.active() and Player.itemGet, "she holds the Lazo up")
+  shot("m4_08_lazo"); closeDialog()
+  tap("a"); wait(10)
+  check(Dialog.active(), "an opened chest is empty")
+  closeDialog()
+  path({ { 192, 170 }, { 300, 170 }, { 300, 118 } })
+  walkTo(392, 112, 200); untilIdle(); wait(5)
+  check(room() == "cave1_e", "the east door leads to the chasm")
+
+  log("== cave1_e: the lazo across the chasm")
+  shot("m4_09_cave_e")
+  walkTo(120, 126)
+  tap("b"); wait(2)
+  check(Player.lazo ~= nil, "B facing a hook post throws the lazo")
+  wait(8); shot("m4_10_lazo_rope")
+  wait(30)
+  local lx = pos()
+  check(room() == "cave1_e" and lx > 240 and Player.lazo == nil, "the lazo pulls her over the chasm")
+  shot("m4_11_east_ledge")
+  path({ { 246, 190 }, { 328, 192 } }); face("up"); tap("a"); wait(30)
+  check(Flags.has("card_21"), "the small chest gives a Loteria card (La Mano)")
+  shot("m4_12_card"); closeDialog()
+  path({ { 260, 190 }, { 260, 174 } }); face("left"); tap("b"); wait(40)
+  lx = pos()
+  check(room() == "cave1_e" and lx < 144, "the lazo pulls her back over to the west ledge")
+  walkTo(120, 190) -- a row with no hook post: B is a plain roll here
+  frames(1, { right = true, b = true }); frames(3, { right = true }); frames(40, {})
+  untilIdle(); wait(5)
+  check(RoomManager.arrival and room() == "cave1_e" and select(1, pos()) < 144, "rolling into the chasm drops her back")
+  -- back over, then out through the exit door
+  walkTo(120, 126); tap("b"); wait(45)
+  path({ { 246, 150 }, { 336, 150 }, { 336, 60 } })
+  walkTo(336, 20, 120); untilIdle(); wait(5)
+  check(room() == "cave1_a" and Flags.has("cave1_shortcut"), "the exit door opens the shortcut into room A")
+  check(#Cave.gates == 0, "room A's sealed door is open from this side")
+  shot("m4_13_shortcut")
+
+  log("== saving")
+  wait(3)
+  local d = playdate.datastore.read("save")
+  check(d ~= nil and d.flags and d.flags.lazo and d.flags.card_21 and d.room == "cave1_a", "the game saved by itself")
+  check(Save.exists(), "Save.exists is true")
+  Flags.set = {}; Player.hp = 1
+  check(Save.apply(), "Save.apply loads the save")
+  check(Flags.has("lazo") and Flags.has("cave1_e_chest1") and Player.hp >= 1, "the flags come back")
+  check(room() == "cave1_a", "she is back in the saved room")
+  untilIdle()
+  -- the title menu: Continue / New game
+  Intro.start(); Intro.setTime(7300); wait(3); shot("m4_14_title_continue")
+  check(Intro.hasSave and Intro.choice == 1, "the title offers Continue when a save exists")
+  tap("down"); wait(2); check(Intro.choice == 2, "down picks New game"); shot("m4_15_title_newgame")
+  tap("up"); wait(2); check(Intro.choice == 1, "up picks Continue again")
+  Flags.set = {}
+  tap("a"); wait(16)
+  check(not Intro.active and Flags.has("lazo"), "Continue restores the saved game")
+  untilIdle()
+  Intro.start(); Intro.setTime(7300); wait(3)
+  tap("down"); wait(2); tap("a"); wait(16)
+  check(not Intro.active and not Save.exists(), "New game wipes the save")
+  log("== DONE: %d passed, %d failed", passes, fails)
+end
+
 -- ---- driver -----------------------------------------------------------------------
 function AutoTest.install()
   local f = playdate.file.open(LOG, playdate.file.kFileWrite)
   if f then f:write("AUTOTEST log\n"); f:close() end
   installInput()
   playdate.display.setRefreshRate(0) -- as fast as possible
-  co = coroutine.create(script)
+  co = coroutine.create(AUTOTEST_SCRIPT == "m4" and scriptM4 or script)
   local realUpdate = playdate.update
   local finished = false
   playdate.update = function()

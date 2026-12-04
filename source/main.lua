@@ -1,5 +1,5 @@
 -- Citlali (Playdate). Entry point.
--- Milestone M3: tutorial rooms (Valle -> A -> B -> C), items and gates, a sword,
+-- Milestone M4 (in progress): saving, chests, the first cave. Built on M3: tutorial rooms (Valle -> A -> B -> C), items and gates, a sword,
 -- the flashlight (crank) and a HUD that dims with the light. Opens with the intro.
 import "CoreLibs/graphics"
 import "CoreLibs/sprites"
@@ -13,10 +13,12 @@ import "data/intro_timing"
 import "data/loteria"
 import "rooms/index"
 import "systems/light"
+import "systems/save"
 import "ui/dialog"
 import "ui/intro"
 import "ui/equipment"
 import "world/room"
+import "world/cave"
 import "world/camera"
 import "world/room_manager"
 import "entities/enemy"
@@ -34,6 +36,7 @@ HUD.create()
 Equipment.install()
 
 function playdate.update()
+  Crank.change = playdate.getCrankChange()
   if Intro.active then -- title screen: nothing else runs until A
     Intro.update()
     return
@@ -56,6 +59,7 @@ function playdate.update()
   HUD.update()
   gfx.sprite.update()
   playdate.timer.updateTimers()
+  Save.update()
 end
 
 -- The crank dock is the pause button: fold the crank in to open the Equipment screen, pull
@@ -71,5 +75,5 @@ end
 
 -- Test builds (tools/playtest.ps1) define AutoTest in debug/hook.lua: scripted inputs.
 -- They skip the intro unless the script asks for it (AutoTest.intro).
-if not AutoTest or AutoTest.intro then Intro.start() end
+if not AutoTest or AutoTest.intro then Intro.start() else Save.enabled = true end
 if AutoTest then AutoTest.install() end

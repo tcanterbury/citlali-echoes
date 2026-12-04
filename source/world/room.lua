@@ -43,6 +43,7 @@ function Room.clear()
   Room.pits = {}
   Room.vines = {}
   Room.enemies = {}
+  if Cave then Cave.clear() end
   Room.tilemap = nil
   Room.current = nil
   gfx.sprite.setBackgroundDrawingCallback(nil)
@@ -285,6 +286,8 @@ function Room.load(def)
     Room.enemies[#Room.enemies + 1] = e
   end
 
+  Cave.load(def) -- chests, push blocks, switches, gates, glyphs, hook posts (world/cave.lua)
+
   Light.enterRoom(def)
   gfx.sprite.redrawBackground()
 end
@@ -309,7 +312,11 @@ function Room.update()
     Enemy.update(e)
     if e.dead then table.remove(Room.enemies, i) end
   end
+  Cave.update()
 end
+
+-- for world/cave.lua
+Room.track, Room.world, Room.image = track, world, image
 
 function Room.pixelSize()
   return Room.current.w * Config.TILE, Room.current.h * Config.TILE

@@ -13,6 +13,18 @@ The project has two layers per level:
             Pit(rect)                            - gap: falls unless rolling across,
             Vine(rect)                           - blocks until cut with the sword,
             Enemy(img, hp)                       - wandering enemy.
+          M4 cave pieces (top-left pivot, tile-aligned):
+            Chest(size, item, card)              - A opens it; size small|big (resize a big one to
+                                                   32 wide); gives item (id in data/items.lua) or a
+                                                   Loteria card (id in data/loteria.lua),
+            Block(-)                             - push block,
+            Switch(flag)                         - floor plate, pressed by a block,
+            Glyph(flag)                          - wakes when the flashlight beam rests on it,
+            Gate(flag)                           - resizable slab that blocks until flag is given,
+            Hook(-)                              - post the lazo catches,
+            Winch(flag)                          - turn the CRANK next to it: the gates with the
+                                                   same flag rise, then open for good.
+          Door also has an optional flag: using the door gives that flag (a shortcut).
 Level field: dark (Bool) - the room is dark and needs the flashlight.
 
 tools/ldtk_to_lua.py reads the same layout back. Keep the two in step.
@@ -28,14 +40,17 @@ TILESET_CELLS = (13, 2)  # columns, rows of the 208 x 32 tile table
 
 UID_TILESET, UID_L_TILES, UID_L_ENT = 1, 2, 3
 UID_E = {"Door": 10, "Spawn": 11, "Prop": 12, "Creature": 13, "Sign": 14, "Pedestal": 15,
-         "Pit": 16, "Vine": 17, "Enemy": 18}
+         "Pit": 16, "Vine": 17, "Enemy": 18, "Chest": 19, "Block": 20, "Switch": 21,
+         "Gate": 22, "Glyph": 23, "Hook": 24, "Winch": 25}
 COLORS = {"Door": "#FFB703", "Spawn": "#2EC4B6", "Prop": "#8AC926", "Creature": "#E63946",
           "Sign": "#8ECAE6", "Pedestal": "#FFD166", "Pit": "#6D597A", "Vine": "#52B788",
-          "Enemy": "#D00000"}
+          "Enemy": "#D00000", "Chest": "#F4A261", "Block": "#ADB5BD", "Switch": "#4CC9F0",
+          "Gate": "#B5179E", "Glyph": "#FFFB8F", "Hook": "#7209B7", "Winch": "#FF9E00"}
 UID_LEVEL_DARK = 900
 # entity -> (default w, default h, pivotX, pivotY, resizable, fields)
 ENTITY_DEFS = {
-    "Door": (32, 32, 0, 0, True, [("name", "String"), ("target_room", "String"), ("target_door", "String")]),
+    "Door": (32, 32, 0, 0, True, [("name", "String"), ("target_room", "String"), ("target_door", "String"),
+                                  ("flag", "String")]),
     "Spawn": (16, 16, 0.5, 1, False, [("name", "String")]),
     "Prop": (16, 16, 0.5, 1, False, [("img", "String"), ("cw", "Int"), ("ch", "Int")]),
     "Creature": (16, 16, 0.5, 1, False, [("img", "String"), ("fly", "Bool")]),
@@ -44,6 +59,13 @@ ENTITY_DEFS = {
     "Pit": (24, 24, 0, 0, True, []),
     "Vine": (16, 32, 0, 0, True, []),
     "Enemy": (16, 16, 0.5, 1, False, [("img", "String"), ("hp", "Int")]),
+    "Chest": (16, 16, 0, 0, True, [("size", "String"), ("item", "String"), ("card", "String")]),
+    "Block": (16, 16, 0, 0, False, []),
+    "Switch": (16, 16, 0, 0, False, [("flag", "String")]),
+    "Gate": (16, 32, 0, 0, True, [("flag", "String")]),
+    "Glyph": (16, 16, 0, 0, False, [("flag", "String")]),
+    "Hook": (16, 16, 0, 0, False, []),
+    "Winch": (16, 16, 0, 0, False, [("flag", "String")]),
 }
 
 

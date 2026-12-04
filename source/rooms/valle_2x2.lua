@@ -103,6 +103,20 @@ Rooms.valle_2x2 = {
   },
   enemies = {
   },
+  chests = {
+  },
+  blocks = {
+  },
+  switches = {
+  },
+  glyphs = {
+  },
+  gates = {
+  },
+  winches = {
+  },
+  hooks = {
+  },
   doors = {
     { name = "south", x = 384, y = 448, w = 32, h = 32, targetRoom = "room_a", targetDoor = "north", edge = "s", lx = 400, ly = 438 },
     { name = "east", x = 768, y = 224, w = 32, h = 32, targetRoom = "valle_east", targetDoor = "west", edge = "e", lx = 756, ly = 240 },

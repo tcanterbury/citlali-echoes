@@ -45,6 +45,20 @@ Rooms.room_b = {
     { img = "snake", x = 200, y = 150, hp = 2 },
     { img = "snake", x = 220, y = 76, hp = 2 },
   },
+  chests = {
+  },
+  blocks = {
+  },
+  switches = {
+  },
+  glyphs = {
+  },
+  gates = {
+  },
+  winches = {
+  },
+  hooks = {
+  },
   doors = {
     { name = "west", x = 0, y = 96, w = 32, h = 32, targetRoom = "room_a", targetDoor = "east", edge = "w", lx = 44, ly = 112 },
     { name = "east", x = 368, y = 96, w = 32, h = 32, targetRoom = "room_c", targetDoor = "west", edge = "e", lx = 356, ly = 112 },

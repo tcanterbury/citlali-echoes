@@ -425,7 +425,11 @@
   let wipe = 0;
   function rmUpdate() {
     if (RM.state === 'idle') {
-      if (!dialogActive()) { const d = R.def.doors.find((d) => P.x >= d.x && P.x < d.x + d.w && P.y >= d.y && P.y < d.y + d.h); if (d) transition(() => { const target = ROOMS[d.targetRoom]; enterRoom(d.targetRoom, null, findDoor(target, d.targetDoor)); }); }
+      if (!dialogActive()) { const d = R.def.doors.find((d) => P.x >= d.x && P.x < d.x + d.w && P.y >= d.y && P.y < d.y + d.h); if (d && /^cave/.test(d.targetRoom)) { // the cave (M4) is Playdate-only for now: no blocks, chests or lazo in this port yet
+        const inward = { n: [0, 1], s: [0, -1], e: [-1, 0], w: [1, 0] }[d.edge] || [0, 0];
+        P.x += inward[0] * 20; P.y += inward[1] * 20;
+        dialogShow('The cave is only in the Playdate version for now.');
+      } else if (d) transition(() => { const target = ROOMS[d.targetRoom]; enterRoom(d.targetRoom, null, findDoor(target, d.targetDoor)); }); }
     } else if (RM.state === 'out') {
       RM.t++; wipe = RM.t / 10;
       if (RM.t >= 10) { const fn = RM.action; RM.action = null; fn(); RM.state = 'in'; RM.t = 0; }

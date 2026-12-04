@@ -44,6 +44,20 @@ Rooms.room_c = {
   },
   enemies = {
   },
+  chests = {
+  },
+  blocks = {
+  },
+  switches = {
+  },
+  glyphs = {
+  },
+  gates = {
+  },
+  winches = {
+  },
+  hooks = {
+  },
   doors = {
     { name = "west", x = 0, y = 96, w = 32, h = 32, targetRoom = "room_b", targetDoor = "east", edge = "w", lx = 44, ly = 112 },
     { name = "east", x = 368, y = 96, w = 32, h = 32, targetRoom = "valle_east", targetDoor = "south", edge = "e", lx = 356, ly = 112 },

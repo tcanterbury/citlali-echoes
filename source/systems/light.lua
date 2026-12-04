@@ -38,7 +38,7 @@ end
 
 -- Call once a frame while the game is running (not paused).
 function Light.update()
-  local change = playdate.getCrankChange()
+  local change = Crank.change -- read once a frame in main.lua
   local dark = Room.current and Room.current.dark
   if Flags.has("flashlight") then
     local cap = Config.BATTERY_CAPACITY
@@ -64,6 +64,22 @@ end
 
 local FACE = { down = { 0, 1 }, up = { 0, -1 }, left = { -1, 0 }, right = { 1, 0 } }
 
+-- Is the world point (x, y) inside the flashlight beam (not just the faint glow round the
+-- player)? Same discs as Light.render, a little tighter. Glyphs wake when this is true.
+function Light.lit(x, y)
+  if Light.level <= 0 then return false end
+  local R = 18 + 46 * Light.level
+  local f = FACE[Player.facing]
+  local px, py = Player.sprite.x, Player.sprite.y - 8
+  local sizes = { 0.5, 0.65, 0.85 }
+  for k = 0, 2 do
+    local d = k * 0.6 * R
+    local cx, cy, r = px + f[1] * d, py + f[2] * d, R * sizes[k + 1] * 0.75
+    if (x - cx) ^ 2 + (y - cy) ^ 2 <= r * r then return true end
+  end
+  return false
+end
+
 -- Redraw the darkness mask. Call after the player and camera have moved.
 function Light.render()
   if not (Room.current and Room.current.dark) then return end
@@ -72,6 +88,9 @@ function Light.render()
   gfx.setColor(gfx.kColorBlack)
   for _, p in ipairs(Room.pedestals) do -- an untaken item glows faintly
     if not p.taken then hole(p.x - Camera.x, p.y - 12 - Camera.y, 16) end
+  end
+  for _, g in ipairs(Cave.glyphs) do -- a woken glyph keeps glowing
+    if g.lit then hole(g.x + 8 - Camera.x, g.y + 8 - Camera.y, 14) end
   end
   local px, py = Player.sprite.x - Camera.x, Player.sprite.y - 8 - Camera.y
   hole(px, py, AMBIENT_R)

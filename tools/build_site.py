@@ -12,7 +12,7 @@ What goes in site/:
   data.json                   the game data, parsed from the game's own Lua files
                               (source/rooms/*.lua, data/items.lua, data/strings.lua, core/config.lua,
                               data/loteria.lua), so the web build never drifts from the real game
-  spec/                       the spec's own screenshots (docs/*.png, docs/m3/), plus a redirect to the front page
+  spec/                       the spec's own screenshots (docs/*.png, docs/m3/, docs/m4/), plus a redirect to the front page
 
 site/ is generated: it is in .gitignore and the GitHub Pages workflow rebuilds it on every push.
 Pure standard library; works on any Python 3.
@@ -175,7 +175,7 @@ def main():
     (OUT / "data.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
 
     # the front page is the spec, with its image paths pointed at the copied assets.
-    # Its own screenshots (docs/*.png, docs/m3/) go in spec/, and the page reaches them as spec/...
+    # Its own screenshots (docs/*.png, docs/m3/, docs/m4/) go in spec/, and the page reaches them as spec/...
     spec = OUT / "spec"
     spec.mkdir()
     html = (DOCS / "GAME_SPEC.html").read_text(encoding="utf-8")
@@ -188,7 +188,7 @@ def main():
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
     html = html.replace("../art/", "assets/art/")
-    html = re.sub(r'src="((?:m3/)?[\w.-]+\.png)"', r'src="spec/\1"', html)
+    html = re.sub(r'src="((?:m[34]/)?[\w.-]+\.png)"', r'src="spec/\1"', html)
     # the top bar gets the two pages that are not the spec
     if "<nav>" not in html:
         raise SystemExit("build_site: docs/GAME_SPEC.html has no <nav> to add the Play / Loteria links to")
@@ -200,8 +200,9 @@ def main():
         '<meta http-equiv="refresh" content="0; url=../"><a href="../">Design spec</a>', encoding="utf-8")
     for png in DOCS.glob("*.png"):
         shutil.copy2(png, spec / png.name)
-    if (DOCS / "m3").is_dir():
-        shutil.copytree(DOCS / "m3", spec / "m3")
+    for sub in ("m3", "m4"):
+        if (DOCS / sub).is_dir():
+            shutil.copytree(DOCS / sub, spec / sub)
 
     (OUT / ".nojekyll").write_text("", encoding="utf-8")  # serve every file as-is
 

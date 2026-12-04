@@ -16,5 +16,6 @@ Config = {
 
   BATTERY_CAPACITY = 20,   -- seconds of light (tuning; spec 6.3)
   CRANK_SECONDS_PER_REV = 1.5, -- seconds of light per crank revolution (tuning)
+  WINCH_TURNS = 3,         -- crank revolutions that raise a winch gate (tuning)
   HUD_FLOOR = 0.25,        -- the HUD never dims below this density (spec 10.1)
 }

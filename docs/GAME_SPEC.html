@@ -53,6 +53,7 @@
   .step{flex:1 1 190px;min-width:190px;background:var(--card);border:2px solid var(--c);border-radius:10px;padding:12px;position:relative;margin:0 22px 18px 0}
   .step:not(:last-child)::after{content:"▶";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--c);font-size:1.2rem}
   .step h4{margin:0 0 4px} .step .k{font-size:.75rem;letter-spacing:.1em;color:var(--c);font-weight:700}
+  #cave .step{flex:1 1 150px;min-width:150px}
   .ladder{display:flex;flex-direction:column;gap:8px;max-width:760px}
   .rung{display:flex;align-items:center;gap:10px}
   .rung .n{width:190px;font-weight:600}
@@ -152,7 +153,7 @@
   <canvas id="hdrHero" width="16" height="16"></canvas>
 </header>
 <nav>
-  <a href="#pillars">Pillars</a><a href="#screen">Screen &amp; rooms</a><a href="#world">World map</a><a href="#controls">Controls</a><a href="#tutorial">Tutorial</a>
+  <a href="#pillars">Pillars</a><a href="#screen">Screen &amp; rooms</a><a href="#world">World map</a><a href="#controls">Controls</a><a href="#tutorial">Tutorial</a><a href="#cave">First cave</a>
   <a href="#gating">Gating</a><a href="#light">Flashlight demo</a><a href="#swords">Swords</a><a href="#smith">Smith</a><a href="#lens">Codex Lens</a>
   <a href="#items">Health &amp; items</a><a href="#bestiary">Bestiary</a><a href="#ui">UI mockups</a><a href="#story">Story</a><a href="#audio">Audio</a><a href="#care">Cultural care</a><a href="#art">Art</a>
   <a href="#tech">Tech</a><a href="#milestones">Milestones</a><a href="#questions">Questions</a>
@@ -241,9 +242,9 @@
     <tr><th>Input</th><th>Action</th></tr>
     <tr><td><b>D-pad</b></td><td>Move</td></tr>
     <tr><td><b style="color:var(--marigold)">A</b></td><td>Sword</td></tr>
-    <tr><td><b style="color:var(--teal)">B</b></td><td>Assigned item (Roll first)</td></tr>
+    <tr><td><b style="color:var(--teal)">B</b></td><td>Assigned item (Roll first). At a hook post: throws the <b>Lazo</b></td></tr>
     <tr><td><b>A + B</b></td><td>Quick-item strip (time slows)</td></tr>
-    <tr><td><b style="color:var(--rosa)">Crank</b></td><td>Charge the flashlight (later: winches, water wheels, music boxes)</td></tr>
+    <tr><td><b style="color:var(--rosa)">Crank</b></td><td>Charge the flashlight; turn <b>winches</b> in caves (built). Later: water wheels, music boxes</td></tr>
     <tr><td><b>Dock the crank</b></td><td>Fold the crank in: opens the <b>Equipment</b> screen. Pull it out: closes it</td></tr>
     <tr><td><b>Menu</b></td><td>System menu + our “Equipment” (same screen) and later “Save” entries</td></tr>
   </table>
@@ -259,6 +260,148 @@
   </div>
   <div class="note">After Room C the valley’s teasers make sense: the dark cave mouth, the vine-blocked path, the crumbling bridge, and the carving you still can’t read.</div>
 </section>
+
+<section id="cave">
+  <h2>4b · The first cave <small>M4 • built and scripted-playtested • working name “Cueva 1”</small></h2>
+  <p>Five one-screen rooms behind a new door in the Valle nook. Each room teaches one new piece; the <b>crank winch</b> guards the big chest, and the chest holds the <b>Lazo</b>, which the last room needs.</p>
+  <div class="flow">
+    <div class="step" style="--c:var(--verde)"><div class="k">ROOM A</div><h4>Block + plate</h4><p>Push a stone block onto the plate; the gap in the wall opens. A sealed door waits in the south.</p><img class="shot" src="m4/01_cave_a.png" alt="Cave room A"></div>
+    <div class="step" style="--c:var(--azul)"><div class="k">ROOM B</div><h4>Two blocks</h4><p>Two plates, and a wall with a 3-tile gap. Route each block through it.</p><img class="shot" src="m4/02_cave_b.png" alt="Cave room B"></div>
+    <div class="step" style="--c:var(--morado)"><div class="k">ROOM C · DARK</div><h4>Glyphs</h4><p>Hold the beam on three carved eyes for about 2 s each. Crank if the battery runs low.</p><img class="shot" src="m4/03_cave_c_glyphs.png" alt="Cave room C, glyphs glowing in the dark"></div>
+    <div class="step" style="--c:var(--rosa)"><div class="k">ROOM D · MIDPOINT</div><h4>Crank winch</h4><p>The big chest sits behind a gate. <b>Turn the crank</b> beside the winch to raise it. Two snakes roam.</p><img class="shot" src="m4/04_winch_gate.png" alt="Cave room D, the gate rising"></div>
+    <div class="step" style="--c:var(--marigold)"><div class="k">ROOM E</div><h4>Lazo</h4><p>A chasm too wide to roll. Face a hook post, press B: the rope pulls you across.</p><img class="shot" src="m4/06_lazo_rope.png" alt="Cave room E, the lazo flying out"></div>
+  </div>
+
+  <h3>Try the two new puzzles <small style="color:var(--light);font-weight:400">toy versions, same rules</small></h3>
+  <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+    <div>
+      <canvas id="blkDemo" width="320" height="192" class="pixel" style="width:480px;max-width:100%;touch-action:none"></canvas>
+      <div style="margin:6px 0;color:var(--light);font-size:.9rem">Arrow keys or the buttons: lean on the block to push it (one tile at a time, never into a wall). Get it onto the plate.</div>
+      <div id="blkBtns" style="display:flex;gap:6px;flex-wrap:wrap"><button data-k="L">&larr;</button><button data-k="U">&uarr;</button><button data-k="D">&darr;</button><button data-k="R">&rarr;</button><button data-k="X" style="background:var(--teal)">Reset</button></div>
+    </div>
+    <div style="min-width:260px;flex:1">
+      <canvas id="wnDemo" width="160" height="112" class="pixel" style="width:320px;max-width:100%"></canvas>
+      <div style="margin:6px 0">Crank <input type="range" id="wnCrank" min="0" max="1080" value="0" step="1" style="width:200px;vertical-align:middle"> <b id="wnTxt">0 turns</b></div>
+      <div style="color:var(--light);font-size:.9rem">Three turns raise the gate. Drag the slider back and forth to wind. Let go and the weight drags it back down (here, the button does that).</div>
+      <button id="wnRelease" style="margin-top:6px;background:var(--teal)">Let go</button>
+    </div>
+  </div>
+
+  <h3>The pieces <small style="color:var(--light);font-weight:400">all LDtk entities; a puzzle is just a <b>flag</b></small></h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">
+    <div class="card" style="--c:var(--azul)"><h4>Push block</h4><p>Lean ~⅓ s and it slides a tile. Never into a wall, gap, door or block. Re-enter the room to reset (no soft-locks).</p></div>
+    <div class="card" style="--c:var(--azul)"><h4>Plate</h4><p>Pressed while a block rests on it. Standing on it does nothing.</p></div>
+    <div class="card" style="--c:var(--morado)"><h4>Glyph</h4><p>Wakes after 2 s of beam. Stays glowing in the dark.</p></div>
+    <div class="card" style="--c:var(--rosa)"><h4>Winch</h4><p>Stand close and turn the <b>crank</b>. 3 turns (tuning). Sinks back if you stop.</p></div>
+    <div class="card" style="--c:var(--verde)"><h4>Gate</h4><p>A stone slab that blocks a gap until its flag is given, then blinks and goes for good.</p></div>
+    <div class="card" style="--c:var(--marigold)"><h4>Chest</h4><p>Big (Lazo) or small (a Loteria card, <b>La Mano</b>). A opens it once.</p><img class="shot" src="m4/07_card.png" alt="Card pickup"></div>
+    <div class="card" style="--c:var(--marigold)"><h4>Lazo + hook post</h4><p>Face a post in line, within 170 px, press <b>B</b>. Everywhere else B still rolls.</p><img class="shot" src="m4/05_lazo.png" alt="Lazo pickup"></div>
+    <div class="card" style="--c:var(--teal)"><h4>Door flag</h4><p>A door can give a flag when used. The exit from room E opens room A’s sealed door.</p></div>
+  </div>
+
+  <h3>Saving <small style="color:var(--light);font-weight:400">built</small></h3>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+    <img class="pixel" style="width:400px;max-width:100%" src="m4/08_title_continue.png" alt="Title screen with Continue / New game">
+    <div style="flex:1;min-width:260px">
+      <p><b>Autosave</b>: every room change and every flag (items, cards, cut vines, opened chests, solved puzzles), plus hearts, battery and the last room entrance. One slot.</p>
+      <p>The <b>title</b> shows <b>Continue / New game</b> when a save exists (up/down, A). With no save it still says “Press A to start”.</p>
+      <p><b>Dock the crank</b> still opens the Equipment screen (the pause), exactly as before. A winch only turns while the crank is out.</p>
+    </div>
+  </div>
+  <div class="note"><b>Tests:</b> <code>tools/playtest.ps1 -Script m4</code> plays the whole cave in the Simulator (push, glyphs, winch, chest, Lazo, saving, title menu): <b>50 checks pass</b>. Tiles are still the Valle’s placeholders. The browser build does not have the cave yet.</div>
+</section>
+
+<script>
+(function(){
+  /* ---- push-block toy: the same rules as the game ---- */
+  var cv=document.getElementById('blkDemo'); if(!cv) return; var g=cv.getContext('2d'), C=16;
+  var MAP=["####################",
+           "#..................#",
+           "#.....##...........#",
+           "#.....##...........#",
+           "#..................#",
+           "#..................#",
+           "#..................#",
+           "#..................#",
+           "#..................#",
+           "#..................#",
+           "#..................#",
+           "####################"];
+  var st;
+  function reset(){ st={px:3,py:4,bx:5,by:4,gate:true,face:'R',push:0}; }
+  function solid(x,y){return MAP[y][x]==='#';}
+  var PLATE={x:15,y:8}, GATE={x:17,y:5};
+  function step(dx,dy){
+    var nx=st.px+dx, ny=st.py+dy;
+    if(solid(nx,ny)) return;
+    if(nx===st.bx&&ny===st.by){
+      var tx=st.bx+dx, ty=st.by+dy;
+      if(solid(tx,ty)) return;
+      if(st.gate&&tx===GATE.x&&ty===GATE.y) return;
+      st.bx=tx; st.by=ty;
+    }
+    if(st.gate&&nx===GATE.x&&ny===GATE.y) return;
+    st.px=nx; st.py=ny;
+    st.gate = !(st.bx===PLATE.x&&st.by===PLATE.y);
+    draw();
+  }
+  function ink(x,y,w,h,c){g.fillStyle=c;g.fillRect(x*C,y*C,w*C,h*C);}
+  function draw(){
+    g.fillStyle='#000'; g.fillRect(0,0,320,192);
+    for(var y=0;y<12;y++)for(var x=0;x<20;x++){
+      if(solid(x,y)){ g.fillStyle='#fff'; g.fillRect(x*C+1,y*C+1,C-2,C-2); g.fillStyle='#000'; g.fillRect(x*C+4,y*C+4,C-8,C-8); }
+      else if((x*7+y*3)%11===0){ g.fillStyle='#fff'; g.fillRect(x*C+6,y*C+8,2,2); }
+    }
+    // plate
+    g.fillStyle='#fff'; g.fillRect(PLATE.x*C+1,PLATE.y*C+4,C-2,C-6); g.fillStyle='#000'; g.fillRect(PLATE.x*C+3,PLATE.y*C+6,C-6,C-10);
+    // gate: a dithered slab across a gap in the right wall column
+    if(st.gate){ for(var yy=0;yy<2;yy++){ for(var i=0;i<C*C;i++){ if(((i%C)+(i/C|0))%3===0){ g.fillStyle='#fff'; g.fillRect(GATE.x*C+(i%C),(GATE.y+yy)*C+(i/C|0),1,1);} } } }
+    // block
+    g.fillStyle='#fff'; g.fillRect(st.bx*C,st.by*C,C,C); g.fillStyle='#000'; g.fillRect(st.bx*C+1,st.by*C+1,C-2,C-2); g.fillStyle='#fff'; g.fillRect(st.bx*C+2,st.by*C+2,C-4,C-4);
+    // player
+    g.fillStyle='#fff'; g.fillRect(st.px*C+4,st.py*C+2,8,12); g.fillStyle='#000'; g.fillRect(st.px*C+6,st.py*C+5,2,2);
+    if(!st.gate){ g.fillStyle='#f2a516'; g.font='bold 12px system-ui'; g.fillText('gate open!',100,14); }
+  }
+  // the gate sits in a wall segment on the right: make the wall around it
+  MAP[5]=MAP[5].substr(0,17)+'.'+MAP[5].substr(18); MAP[4]=MAP[4].substr(0,17)+'#'+MAP[4].substr(18);
+  MAP[6]=MAP[6].substr(0,17)+'.'+MAP[6].substr(18); MAP[7]=MAP[7].substr(0,17)+'#'+MAP[7].substr(18);
+  MAP[3]=MAP[3].substr(0,17)+'#'+MAP[3].substr(18); MAP[2]=MAP[2].substr(0,17)+'#'+MAP[2].substr(18);
+  MAP[8]=MAP[8].substr(0,17)+'#'+MAP[8].substr(18); MAP[9]=MAP[9].substr(0,17)+'#'+MAP[9].substr(18);
+  GATE={x:17,y:5};
+  function key(k){ if(k==='L')step(-1,0); else if(k==='R')step(1,0); else if(k==='U')step(0,-1); else if(k==='D')step(0,1); else if(k==='X'){reset();draw();} }
+  document.getElementById('blkBtns').addEventListener('click',function(e){var k=e.target.getAttribute('data-k'); if(k)key(k);});
+  window.addEventListener('keydown',function(e){
+    var r=cv.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+    var m={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key]; if(m){e.preventDefault();key(m);} });
+  reset(); draw();
+
+  /* ---- winch toy ---- */
+  var wc=document.getElementById('wnDemo'), w=wc.getContext('2d'), sl=document.getElementById('wnCrank'), tx=document.getElementById('wnTxt');
+  function wdraw(){
+    var a=+sl.value, done=Math.min(1,a/1080);
+    w.fillStyle='#000'; w.fillRect(0,0,160,112);
+    // walls + alcove with a chest behind the gate
+    w.fillStyle='#fff'; w.fillRect(60,8,60,4); w.fillRect(60,8,4,70); w.fillRect(116,8,4,70);
+    w.fillRect(78,40,24,14); w.fillStyle='#000'; w.fillRect(80,42,20,4); w.fillStyle='#fff'; w.fillRect(88,46,4,4);
+    // gate rises
+    var gh=Math.max(1,Math.ceil(52*(1-done)));
+    for(var y=0;y<gh;y++)for(var x=0;x<52;x++) if(((x+y)%3)===0){ w.fillStyle='#fff'; w.fillRect(64+x,70-gh+y+8,1,1); }
+    w.fillStyle='#fff'; w.fillRect(64,76,52,2);
+    // winch
+    var cx=26,cy=70; w.strokeStyle='#fff'; w.lineWidth=2; w.beginPath(); w.arc(cx,cy,10,0,6.3); w.stroke();
+    var ang=-a*Math.PI/180; w.beginPath(); w.moveTo(cx,cy); w.lineTo(cx+Math.cos(ang)*13,cy+Math.sin(ang)*13); w.stroke();
+    w.fillStyle='#fff'; w.fillRect(cx-2,cy-2,4,4);
+    w.fillStyle='#f2a516'; w.font='bold 10px system-ui'; w.fillText(done>=1?'open for good!':'',44,104);
+    tx.textContent=(a/360).toFixed(1)+' turns';
+  }
+  var release=null;
+  sl.addEventListener('input',wdraw);
+  document.getElementById('wnRelease').addEventListener('click',function(){
+    if(release) return; release=setInterval(function(){ if(+sl.value<1080){ sl.value=Math.max(0,+sl.value-14); wdraw(); if(+sl.value===0){clearInterval(release);release=null;} } else {clearInterval(release);release=null;} },33);
+  });
+  wdraw();
+})();
+</script>
 
 <section id="gating">
   <h2>5 · Gear gating <small>draft progression graph</small></h2>
@@ -475,7 +618,7 @@
   <h3>Equipment screen</h3>
   <canvas id="mkEquip" width="400" height="240" class="pixel" style="width:800px"></canvas>
   <div class="note">The Menu button belongs to the Playdate system, so “Equipment” is also an entry we add to the system menu. <b>Docking the crank</b> opens the screen and pulling it out closes it. A + B opens the quick-item strip only (later).</div>
-  <p><b>Built (M3.5)</b>, real screens from the scripted playtest (400 × 240): Items, Status, Loteria, Journal. Left/right changes page, up/down picks an item, B or pulling the crank out closes it. The game is frozen underneath and the screen is full brightness. Loteria slots fill in when a card flag is given (nothing awards cards yet). Still to do: B-item assignment, Options, Save and quit.</p>
+  <p><b>Built (M3.5)</b>, real screens from the scripted playtest (400 × 240): Items, Status, Loteria, Journal. Left/right changes page, up/down picks an item, B or pulling the crank out closes it. The game is frozen underneath and the screen is full brightness. Loteria slots fill in when a card flag is given (the first cave’s small chest gives La Mano). Still to do: B-item assignment, Options, Save and quit.</p>
   <img class="pixel" style="width:820px;max-width:100%" src="equipment_preview.png" alt="Equipment screen: items, status, loteria, journal">
 </section>
 
@@ -630,7 +773,7 @@
         <img class="pixel" style="width:300px;image-rendering:pixelated" src="m3/16_c_low.png" alt="Low battery: the HUD dims with the light">
       </div></li>
     <li style="--c:var(--azul)"><b>M3.5</b> Title screen (<b>built</b>: animated intro, Press A) + Equipment/pause screen (<b>built</b>: dock the crank or Menu)</li>
-    <li style="--c:var(--azul)"><b>M4</b> First puzzle cave + chest + save/load</li>
+    <li style="--c:var(--verde)"><b>M4</b> First puzzle cave + chest + save/load — <b>built and scripted-playtested</b> (50 checks pass, <code>tools/playtest.ps1 -Script m4</code>): five rooms with push blocks and plates, glyphs, a crank winch, chests, the <b>Lazo</b>, a Lotería card, autosave with Continue / New game. See <a href="#cave" style="color:var(--marigold)">the first cave</a>. Placeholder tiles; human playtest pending.</li>
     <li style="--c:var(--morado)"><b>M5</b> First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec’s forge + bellows minigame)</li>
     <li style="--c:var(--morado)"><b>M6</b> Codex Lens + retroactive carvings + Journal</li>
     <li style="--c:var(--rosa)"><b>M7</b> Shops, potions, monarch jar, Lotería page</li>

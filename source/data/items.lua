@@ -15,4 +15,14 @@ Items = {
     icon = "flashlight",
     text = "It lights dark rooms but drains while lit. TURN THE CRANK to recharge it.",
   },
+  lazo = {
+    name = "LAZO",
+    icon = "lazo",
+    text = "Face a hook post and press B: the lasso catches it and pulls you across.",
+  },
+  card = { -- not gear: the icon a found Loteria card shows
+    name = "LOTERIA CARD",
+    icon = "card",
+    text = "",
+  },
 }

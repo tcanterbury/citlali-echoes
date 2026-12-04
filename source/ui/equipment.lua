@@ -17,6 +17,7 @@ local GEAR = {
   { id = "machete", tag = "A" },
   { id = "roll", tag = "B" },
   { id = "flashlight", tag = "AUTO" },
+  { id = "lazo", tag = "B" },
 }
 local SLOTS = 6 -- rows in the item list
 

@@ -15,6 +15,8 @@ Intro = {
   base = 0,         -- real-time ms when the intro started (minus any skip)
   manual = false,   -- tests set the time themselves (Intro.setTime)
   leaving = 0,      -- frames of the fade to black after A
+  hasSave = false,  -- a saved game exists: the prompt becomes Continue / New game
+  choice = 1,       -- 1 = Continue, 2 = New game (only when hasSave)
 }
 
 local BTN_A = 6 -- cell of the A button in images/ui/buttons-table-16-16.png
@@ -147,8 +149,29 @@ local function drawPrompt(clock)
   gfx.setFont(prevFont)
 end
 
+-- Continue / New game, centred under the subtitle; up/down picks, A confirms.
+local function drawMenu(clock)
+  local prevFont = gfx.getFont()
+  gfx.setFont(gfx.getSystemFont(gfx.font.kVariantBold))
+  gfx.setImageDrawMode(gfx.kDrawModeFillWhite)
+  local labels = { "Continue", "New game" }
+  local y = T.subY + 24
+  for i, label in ipairs(labels) do
+    local w = gfx.getTextSize(label)
+    local x = math.floor(T.subX + 105 - w / 2)
+    gfx.drawText(label, x, y + (i - 1) * 17)
+    if i == Intro.choice and (clock // 400) % 2 == 0 then
+      gfx.drawText(">", x - 14, y + (i - 1) * 17)
+    end
+  end
+  gfx.setImageDrawMode(gfx.kDrawModeCopy)
+  gfx.setFont(prevFont)
+end
+
 function Intro.start()
   load()
+  Intro.hasSave = Save.exists()
+  Intro.choice = 1
   Intro.active = true
   Intro.leaving = 0
   Intro.t, Intro.clock = 0, 0
@@ -166,6 +189,12 @@ local function finish()
   Intro.active = false
   gfx.setImageDrawMode(gfx.kDrawModeCopy)
   gfx.clear(gfx.kColorBlack)
+  if Intro.hasSave and Intro.choice == 1 and Save.apply() then
+    -- continued: the saved room is loaded and the flags are back
+  else
+    Save.wipe() -- new game: any old save is gone
+  end
+  Save.enabled = true
   Camera.reset() -- the next Camera.follow puts the draw offset back
   gfx.sprite.redrawBackground() -- the sprite engine does not know we drew over the screen
   RoomManager.wipeIn()
@@ -178,6 +207,10 @@ function Intro.update()
     Intro.t = math.min(Intro.clock, T.duration)
   end
 
+  if Intro.hasSave and Intro.clock >= promptStart() and Intro.leaving == 0 then
+    if playdate.buttonJustPressed(playdate.kButtonUp) then Intro.choice = 1 end
+    if playdate.buttonJustPressed(playdate.kButtonDown) then Intro.choice = 2 end
+  end
   local pressed = playdate.buttonJustPressed(playdate.kButtonA)
     or playdate.buttonJustPressed(playdate.kButtonB)
   if pressed and Intro.leaving == 0 then
@@ -192,7 +225,9 @@ function Intro.update()
   end
 
   Intro.draw(Intro.t)
-  if Intro.clock >= promptStart() then drawPrompt(Intro.clock) end
+  if Intro.clock >= promptStart() then
+    if Intro.hasSave then drawMenu(Intro.clock) else drawPrompt(Intro.clock) end
+  end
 
   if Intro.leaving > 0 then -- dither to black, then hand over to the game
     gfx.setColor(gfx.kColorBlack)
