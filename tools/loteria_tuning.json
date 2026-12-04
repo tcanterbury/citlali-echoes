@@ -2,7 +2,7 @@
  "defaults": {},
  "overrides": {
   "01_elgallo": {
-   "contrast": 0.77,
+   "contrast": 0.97,
    "gamma": 1.54,
    "brightness": 0.04,
    "bg": [
@@ -1148,6 +1148,20 @@
      255,
      250,
      141
+    ]
+   ],
+   "tol": 30,
+   "lv": [
+    50
+   ],
+   "outline": true
+  },
+  "01_elgallo": {
+   "picks": [
+    [
+     64,
+     162,
+     0
     ]
    ],
    "tol": 30,

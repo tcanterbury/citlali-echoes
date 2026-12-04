@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citlali launcher tuner</title>
+  <link rel="icon" type="image/png" href="../../source/launcher/icon.png">
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #f4f2eb; background: #171817; }
+    * { box-sizing: border-box; }
+    main { max-width: 1150px; margin: 0 auto; padding: clamp(20px, 5vw, 56px); }
+    h1 { font-size: clamp(25px, 4vw, 38px); margin: 0 0 8px; }
+    p { color: #c7c7bf; margin: 0 0 22px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 265px; gap: 24px; align-items: start; }
+    .stage { display: grid; justify-items: center; gap: 14px; }
+    canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; outline: 1px solid #55584e; cursor: grab; touch-action: none; }
+    canvas:active { cursor: grabbing; }
+    canvas.native { width: min(100%, 350px); }
+    aside { padding: 16px; background: #242623; border: 1px solid #41443c; border-radius: 9px; }
+    label { display: block; font-size: .875rem; }
+    select, input, button, textarea { font: inherit; }
+    select, input[type="number"], textarea { width: 100%; margin-top: 5px; border: 1px solid #686c60; border-radius: 5px; background: #171817; color: inherit; padding: 7px; }
+    .position { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    input[type="range"] { width: 100%; margin: 10px 0; accent-color: #dceba8; }
+    .options, .buttons { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .buttons { margin-top: 14px; }
+    button { border: 1px solid #686c60; border-radius: 5px; padding: 8px 12px; background: #282a26; color: inherit; cursor: pointer; }
+    button.primary { background: #dceba8; color: #1d2410; border-color: #dceba8; }
+    .share { margin-top: 22px; }
+    textarea { min-height: 70px; font: .875rem ui-monospace, monospace; resize: vertical; }
+    #status { display: block; min-height: 1.5em; margin-top: 6px; color: #dceba8; font-size: .875rem; }
+    @media (max-width: 780px) { .workspace { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Citlali launcher tuner</h1>
+    <p>Drag the portrait or lettering on the card, or select a layer and fine-tune its position and size.</p>
+    <div class="workspace">
+      <div class="stage">
+        <canvas id="card" width="350" height="155" aria-label="Playdate launcher card preview"></canvas>
+        <div class="options">
+          <label><input id="native" type="checkbox"> Actual size (350 × 155)</label>
+          <label><input id="invert" type="checkbox"> Invert card</label>
+        </div>
+      </div>
+      <aside aria-label="Layer controls">
+        <label>Layer <select id="layer">
+          <option value="portrait">Citlali portrait</option>
+          <option value="title">Citlali title</option>
+          <option value="subtitle">Echoes of the Future</option>
+        </select></label>
+        <div class="position">
+          <label>X <input type="number" id="x" min="-350" max="350"></label>
+          <label>Y <input type="number" id="y" min="-250" max="155"></label>
+        </div>
+        <label>Width in pixels <input type="number" id="width" min="8" max="350"></label>
+        <input type="range" id="width-slider" min="8" max="350" aria-label="Layer width">
+        <div class="buttons">
+          <button type="button" id="reset">Reset layout</button>
+          <button type="button" id="download" class="primary">Save PNG</button>
+        </div>
+      </aside>
+    </div>
+    <div class="share">
+      <label>Layout settings to send back <textarea id="settings" readonly spellcheck="false"></textarea></label>
+      <div class="buttons"><button type="button" id="copy">Copy settings</button></div>
+      <span id="status" role="status"></span>
+    </div>
+  </main>
+  <script src="art.js"></script>
+  <script src="tuner.js"></script>
+</body>
+</html>

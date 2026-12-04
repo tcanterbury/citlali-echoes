@@ -37,8 +37,7 @@ PROPS = {
     "k_pot": (12, 9),
 }
 ITEMS = {
-    "heart": (39, 10),
-    "heart_empty": (40, 10),
+    # heart and heart_empty are drawn by tools/make_heart.py (Aztec style), not cut from the sheet
     "sword": (33, 7),
     "key": (32, 11),
     "potion": (40, 11),

@@ -4,3 +4,4 @@ description=A top-down, gear-gated adventure celebrating Mexican-American cultur
 bundleID=com.example.citlali
 version=0.1.0
 buildNumber=1
+imagePath=launcher

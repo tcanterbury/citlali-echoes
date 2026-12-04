@@ -402,9 +402,9 @@
 
 <section id="items">
   <h2>9 · Health, items &amp; collectibles</h2>
-  <h3>Food is health</h3>
+  <h3>Hearts show health; food refills them</h3>
   <div class="grid">
-    <div class="card" style="--c:var(--marigold)"><span class="tag">SMALL</span><h4>🌮 Taco</h4><p>Quick refill. Common drop from pots and tall grass.</p></div>
+    <div class="card" style="--c:var(--marigold)"><span class="tag">SMALL</span><h4>🌵 Tuna</h4><p>Prickly pear. Quick refill. Common drop from pots and tall grass.</p></div>
     <div class="card" style="--c:var(--verde)"><span class="tag" style="--c:var(--verde)">MEDIUM</span><h4>🫔 Tamal</h4><p>Medium refill. Found in chests and sold at stalls.</p></div>
     <div class="card" style="--c:var(--rosa)"><span class="tag" style="--c:var(--rosa)">LARGE</span><h4>🍲 Pozole</h4><p>Big refill. Shops and boss rewards.</p></div>
     <div class="card" style="--c:var(--azul)"><span class="tag" style="--c:var(--azul)">SHOP</span><h4>🥐 Pan dulce</h4><p>Panadería item. Cheap, reliable.</p></div>
@@ -412,7 +412,7 @@
   </div>
   <h3>Icons already in the game <small style="color:var(--light);font-weight:400">16×16, shown at 4×</small></h3>
   <div class="icons">
-    <figure><img src="../source/images/items/heart.png" alt="heart"><span>heart</span></figure>
+    <figure><img src="../source/images/items/heart.png" alt="Aztec-style heart"><span>heart (Aztec)</span></figure>
     <figure><img src="../source/images/items/heart_empty.png" alt="empty heart"><span>empty</span></figure>
     <figure><img src="../source/images/items/apple.png" alt="apple"><span>apple</span></figure>
     <figure><img src="../source/images/items/cheese.png" alt="cheese"><span>cheese</span></figure>
@@ -423,7 +423,7 @@
     <figure><img src="../source/images/items/machete.png" alt="machete"><span>machete</span></figure>
     <figure><img src="../source/images/items/sword.png" alt="sword"><span>sword</span></figure>
   </div>
-  <p style="font-size:.85rem;color:var(--light)">Placeholder food art from the Kenney pack for now (apple, cheese); the taco, tamal, pozole and elote icons are still to be drawn.</p>
+  <p style="font-size:.85rem;color:var(--light)">The hearts are our own Aztec-style art (diamond lobes and point with a nested diamond in the middle; <code>tools/make_heart.py</code>). Food art is Kenney placeholder for now (apple, cheese); the tuna, tamal, pozole and elote icons are still to be drawn.</p>
   <h3>Fairies, potions, money</h3>
   <div class="grid">
     <div class="card" style="--c:#f2a516"><span class="tag">FAIRY ANALOGUE</span><h4>🦋 Monarch in a jar</h4><p>Auto-revives you. Echoes the Día de Muertos belief about monarchs and returning souls.</p></div>
@@ -449,8 +449,13 @@
 </section>
 
 <section id="bestiary">
+  <style>
+    .enemy-cycle { display:block; width:96px; height:96px; image-rendering:pixelated; background-size:384px 192px; animation:enemy-walk .533333s steps(4) infinite; }
+    @keyframes enemy-walk { to { background-position:-384px 0; } }
+    @media (prefers-reduced-motion:reduce) { .enemy-cycle { animation:none; } }
+  </style>
   <h2>9b · Bestiary &amp; bosses <small>draft • click a card to flip it</small></h2>
-  <p>Every enemy teaches or tests something you already own. Sprites are the real in-game ones where they exist; “art TBD” cards are still to be drawn. Names, behaviour and drops are working drafts (tuning).</p>
+  <p>Every enemy teaches or tests something you already own. Animated 1-bit art now covers these ten creatures plus four proposed additions: tarantula (cave pounce), horned lizard (desert brace/dash), beetle (armored charge), and owl (canyon swoop). Each sheet has four locomotion and four action-study cells, at 16 × 16 or 24 × 24 pixels. Tutorial snakes animate at 7.5 fps using shared image tables; other species' combat mechanics, drops and placements remain drafts. Gentle spirits are noncombat. Hardware performance still needs testing. Regenerate with <code>python tools/gen_enemies.py</code>; the full animated preview is <code>output/bestiary/bestiary.gif</code>.</p>
   <div class="grid" id="monGrid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))"></div>
   <h3>One boss per major cave</h3>
   <p>Each boss is built around the item you find in the middle of its cave. None is a deity or sacred figure: those get consultation first (see Cultural care).</p>
@@ -741,13 +746,16 @@ for(let i=0;i<60;i++){const e=document.createElement('i');e.style.setProperty('-
   dv.addEventListener('pointerup',()=>{drag=false;dv.style.cursor='grab';});
   function drawDial(){dg.clearRect(0,0,140,140);dg.save();dg.translate(70,70);dg.fillStyle='#26241e';dg.beginPath();dg.arc(0,0,64,0,7);dg.fill();dg.strokeStyle='#f2a516';dg.lineWidth=4;dg.stroke();
     dg.rotate(dAng);dg.fillStyle='#b1aea7';dg.fillRect(-4,-60,8,44);dg.beginPath();dg.arc(0,-56,9,0,7);dg.fillStyle='#f2a516';dg.fill();dg.fillStyle='#312f28';dg.beginPath();dg.arc(0,0,10,0,7);dg.fill();dg.restore();}
-  function icon(x,y,c,full){ // tiny taco
-    g.fillStyle=c;g.beginPath();g.arc(x+6,y+8,6,Math.PI,0);g.fill();g.fillRect(x,y+8,12,2);
-    g.fillStyle=D;if(full){g.fillRect(x+3,y+5,1,1);g.fillRect(x+7,y+4,1,1);g.fillRect(x+9,y+6,1,1);}}
+  const HEART=['    #      #    ','   ###    ###   ','  #####  #####  ',' ######  ###### ','###### ## ######',' #### #### #### ','  #### ## ####  ','   ####  ####   ','    ########    ','     ######     ','      ####      ','       ##       '];
+  function icon(x,y,f){ // Aztec-style heart (diamond lobes, a nested diamond in the middle): f = 1 full, .5 half, 0 empty (dim)
+    for(let r=0;r<HEART.length;r++)for(let q=0;q<16;q++){
+      if(HEART[r][q]!=='#')continue;
+      g.fillStyle=(f>=1||(f>=.5&&q<8))?L:'#4a473d';g.fillRect(x+q,y+r,1,1);
+    }}
   function drawHUD(){
     // backing
     g.fillStyle=D;g.fillRect(2,2,100,22);g.strokeStyle=L;g.lineWidth=1;g.strokeRect(2.5,2.5,99,21);
-    for(let i=0;i<5;i++){const f=st.hearts-i;icon(8+i*18,6,f>=1?L:(f>=.5?'#8a877f':'#4a473d'),f>=.5);}
+    for(let i=0;i<5;i++){const f=st.hearts-i;icon(8+i*18,6,Math.max(0,Math.min(1,f)));}
     g.fillStyle=D;g.fillRect(W-130,2,128,22);g.strokeStyle=L;g.strokeRect(W-129.5,2.5,127,21);
     g.fillStyle=L;g.font='bold 9px monospace';g.fillText('BAT',W-124,17);
     g.strokeStyle=L;g.strokeRect(W-98.5,8.5,60,9);
@@ -1062,7 +1070,7 @@ for(let i=0;i<60;i++){const e=document.createElement('i');e.style.setProperty('-
 (function(){
   var MON=[
    {n:'Snake',es:'víbora',r:'Valle',c:'#6aa84f',img:'snake',b:'Slow slither, bites on contact. <i>Built: 2 hits.</i>',k:'Machete',d:'Cacao'},
-   {n:'Crow',es:'cuervo',r:'Valle, Barranca',c:'#2f6fb5',b:'Circles, then dives. Vulnerable while it lands.',k:'Sword timing, roll',d:'Taco'},
+   {n:'Crow',es:'cuervo',r:'Valle, Barranca',c:'#2f6fb5',b:'Circles, then dives. Vulnerable while it lands.',k:'Sword timing, roll',d:'Tuna'},
    {n:'Coyote',es:'coyote',r:'Barranca, Nopalera',c:'#c8723c',img:'coyote',b:'Charges, then retreats.',k:'Roll aside, strike as it turns',d:'Cacao'},
    {n:'Alacrán',es:'scorpion',r:'Nopalera',c:'#c8723c',img:'alacran',b:'Scuttles sideways. Its tail strike has a short wind-up.',k:'Cuetes stun it, or hit from the side',d:'Tamal (rare)'},
    {n:'Bat',es:'murciélago',r:'Caves',c:'#7a4fb0',img:'bat',b:'Fast and erratic. Lives in dark rooms.',k:'Keep the beam on it, then sword',d:'Cacao'},
@@ -1070,12 +1078,18 @@ for(let i=0;i<60;i++){const e=document.createElement('i');e.style.setProperty('-
    {n:'Stone guardian',es:'',r:'Caves, obsidian fields',c:'#9fb4c2',b:'A statue that wakes when the room goes dark.',k:'Stay lit; mirror light stuns it',d:'Cacao, ore'},
    {n:'Light-shy shade',es:'',r:'Caves, obsidian fields',c:'#59554a',b:'Flees your beam. Takes damage <b>only while lit</b>.',k:'Flashlight plus sword',d:'Battery refill'},
    {n:'Gentle spirit',es:'espíritu',r:'Panteón',c:'#f2a516',img:'ghost',b:'Does not attack. Drifts, teases, can lead you to secrets.',k:'Talk to it',d:'A story line'},
-   {n:'Night mischief',es:'',r:'Outside, at night',c:'#d6336c',b:'Appears only after dark; vanishes when hit.',k:'Sword',d:'Cacao'}
+   {n:'Night mischief',es:'',r:'Outside, at night',c:'#d6336c',b:'Appears only after dark; vanishes when hit.',k:'Sword',d:'Cacao'},
+   {n:'Tarantula',es:'',r:'Caves · proposed',c:'#7a4fb0',b:'Crouches, then makes a short pounce (draft).',k:'Roll, then strike during recovery',d:'TBD'},
+   {n:'Horned lizard',es:'',r:'Nopalera · proposed',c:'#c8723c',b:'Braces before a short dash (draft).',k:'Step aside, strike the flank',d:'TBD'},
+   {n:'Beetle',es:'',r:'Valle · proposed',c:'#6aa84f',b:'An armored charge with a clear wind-up (draft).',k:'Bait into a wall, then strike',d:'TBD'},
+   {n:'Owl',es:'',r:'Barranca · proposed',c:'#2f6fb5',b:'Hovers before a swoop (draft).',k:'Roll, strike on landing',d:'TBD'}
   ];
   var grid=document.getElementById('monGrid');
-  MON.forEach(function(m){
+  var enemyArt=['snake','crow','coyote','alacran','bat','cave_crawler','stone_guardian','shade','gentle_spirit','night_mischief','tarantula','horned_lizard','beetle','owl'];
+  MON.forEach(function(m,index){
     var d=document.createElement('div');d.className='mon';d.tabIndex=0;d.style.setProperty('--c',m.c);
-    var art=m.img?'<div class="art"><img src="../source/images/sprites/'+m.img+'.png" alt="'+m.n+'"></div>':'<div class="art none">art TBD</div>';
+    var key=enemyArt[index], size=(key==='coyote'||key==='stone_guardian'||key==='owl')?24:16;
+    var art='<div class="art"><span class="enemy-cycle" role="img" aria-label="'+m.n+' animated sprite" style="background-image:url(../source/images/enemies/'+key+'-table-'+size+'-'+size+'.png)"></span></div>';
     d.innerHTML='<div class="in"><div class="f">'+art+'<h4>'+m.n+'</h4><small>'+(m.es?m.es+' · ':'')+m.r+'</small><span class="hintflip">flip ↻</span></div>'+
       '<div class="b"><h4>'+m.n+'</h4><p><b>Does:</b> '+m.b+'</p><p><b>Counter:</b> '+m.k+'</p><p><b>Drops:</b> '+m.d+'</p></div></div>';
     function flip(){d.classList.toggle('flip');}

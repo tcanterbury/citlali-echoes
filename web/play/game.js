@@ -54,6 +54,7 @@
   add('openingInv', names.opening, (i) => recolor(i, true));
   props.forEach((n) => add('p_' + n, 'props/' + n, (i) => recolor(i)));
   sprites.forEach((n) => add('s_' + n, 'sprites/' + n, (i) => recolor(i)));
+  add('snakeAnim', 'enemies/snake-table-16-16', (i) => slice(recolor(i), 16, 16));
   items.forEach((n) => add('i_' + n, 'items/' + n, (i) => recolor(i)));
   await Promise.all(jobs);
   A.tileCells = slice(A.tiles, T, T); A.heroCells = slice(A.hero, T, T); A.actionCells = slice(A.actions, T, T);
@@ -355,17 +356,18 @@
   }
 
   // ---- enemies
-  function newEnemy(d) { return { img: A['s_' + d.img], x: d.x, y: d.y, flip: false, visible: true, hp: d.hp || 2, dead: false, dx: 0, dy: 0, t: 0, knock: 0, kx: 0, ky: 0, flash: 0, lastHit: 0 }; }
+  function newEnemy(d) { return { img: d.img === 'snake' ? A.snakeAnim[0] : A['s_' + d.img], frames: d.img === 'snake' ? A.snakeAnim : null, animT: 0, x: d.x, y: d.y, flip: false, visible: true, hp: d.hp || 2, dead: false, dx: 0, dy: 0, t: 0, knock: 0, kx: 0, ky: 0, flash: 0, lastHit: 0 }; }
   function hitEnemy(e, dmg, fx, fy) {
     e.hp -= dmg; let dx = e.x - fx, dy = (e.y - 6) - (fy - 6), len = Math.hypot(dx, dy); if (len < 0.01) { dx = 0; dy = 1; len = 1; }
     e.kx = dx / len * 3; e.ky = dy / len * 3; e.knock = 6; e.flash = 12; if (e.hp <= 0) e.dead = true;
   }
   function enemyUpdate(e) {
+    if (e.dead) return;
     let mx = 0, my = 0;
     if (e.knock > 0) { e.knock--; mx = e.kx; my = e.ky; }
     else {
       const dx = P.x - e.x, dy = P.y - e.y, dist = Math.hypot(dx, dy);
-      if (dist < 80) { mx = dx / dist * 0.8; my = dy / dist * 0.8; }
+      if (dist > 0.01 && dist < 80) { mx = dx / dist * 0.8; my = dy / dist * 0.8; }
       else {
         if (--e.t <= 0) {
           if (Math.random() < 0.4) { e.dx = e.dy = 0; } else { const a = Math.random() * Math.PI * 2; e.dx = Math.cos(a) * 0.5; e.dy = Math.sin(a) * 0.5; }
@@ -375,6 +377,7 @@
       }
     }
     if (mx || my) { moveBox(e, -5, -6, 10, 6, e.x + mx, e.y + my); if (mx) e.flip = mx < 0; }
+    if (e.frames) { e.animT = (mx || my) ? e.animT + 1 : 0; e.img = e.frames[Math.floor(e.animT / 4) % 4]; }
     if (e.flash > 0) { e.flash--; e.visible = Math.floor(e.flash / 2) % 2 === 0; } else e.visible = true;
     if (Math.abs(P.x - e.x) < 9 && Math.abs(P.y - e.y) < 8) hurt(1, e.x, e.y);
   }

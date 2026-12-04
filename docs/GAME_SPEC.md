@@ -200,7 +200,7 @@ Metals are intermediate; **obsidian is the best**, a nod to Aztec craft (the mac
 
 | Role | Our version | Notes |
 |---|---|---|
-| Heart / health | **Tacos, tamales, pozole**... displayed as a row of food icons | Taco = small refill, tamal = medium, pozole = large. Exact HUD icon TBD. |
+| Heart / health | **Aztec-style hearts**: two diamond lobes and a diamond point (45-degree facets) with a nested diamond (ring round a core) in the middle, after Mesoamerican geometric ornament. **Built** (`tools/make_heart.py`) | Shown as a row of hearts in the HUD (not food). Food refills hearts: tuna (prickly pear) = small, tamal = medium, pozole = large. Food names are drafts. |
 | Heart container pieces | **Elote / tortilla pieces**, four make one extra | Hidden around the world |
 | Fairy | **Monarch butterfly** in a jar | Auto-revives you. Ties to the Dia de Muertos belief about monarchs and returning souls. |
 | Potions | **Remedios** from a *botanica* / curandera | Manzanilla tea (health), agua de jamaica (battery), and more TBD |
@@ -263,10 +263,12 @@ Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct styl
 
 Every enemy should teach or test something the player already owns. Names, behaviours and drops are working drafts to be playtested (tuning).
 
+**Animated art:** `tools/gen_enemies.py` generates original, binary black/white/transparent image tables for all ten creatures below, plus four proposed regional additions: **tarantula** (caves; short pounce), **horned lizard** (Nopalera; brace then dash), **beetle** (Valle; armored charge), and **owl** (Barranca; hover then swoop). These additions and mechanics are drafts. Each sheet has four locomotion cells and four action-study cells; coyote, owl and guardian are 24 x 24, the others 16 x 16. `output/bestiary/bestiary.gif` previews the set at native size and 4x. The tutorial snakes now use shared image tables at 7.5 animation frames/sec, with unchanged HP and feet collision. Other species' combat mechanics, drops and placements are not implemented; the gentle spirit remains a noncombat design. Hardware performance still needs testing.
+
 | Enemy | Where | Behaviour | Counter | Drop |
 |---|---|---|---|---|
 | **Snake** (*vibora*) | Valle | Slow slither, bites on contact. **Built** (2 hits). | Machete | Cacao |
-| **Crow** (*cuervo*) | Valle, Barranca | Circles, then dives. Vulnerable while it lands. | Sword timing, roll | Taco |
+| **Crow** (*cuervo*) | Valle, Barranca | Circles, then dives. Vulnerable while it lands. | Sword timing, roll | Tuna |
 | **Coyote** | Barranca, Nopalera | Charges, then retreats. | Roll aside, strike as it turns | Cacao |
 | **Alacran** (scorpion) | Nopalera | Scuttles sideways. Tail strike has a short wind-up. | Cuetes stun it, or hit from the side | Tamal (rare) |
 | **Bat** | Caves | Fast and erratic. Lives in dark rooms. | Keep the beam on it, then sword | Cacao |
@@ -336,7 +338,7 @@ Each boss is built around the item found in the middle of its cave. None of them
 
 - **Location:** `art/third_party/kenney-1-bit/` (`monochrome_transparent.png`, `monochrome.png`; 49 x 22 cells of 16 x 16 with 1 px gaps). Original unpacked folder: `C:\Loads\Claude\Assets\kenney_1-bit-pack`.
 - **Why:** it is on our 16 px grid and supplies what the Oracles tiles lack: people, animals, monsters, chests, signs, cacti, swords, keys, potions, hearts, food.
-- **How it is used:** `tools/slice_kenney.py` cuts named cells (col, row) into `source/images/sprites|props|items/`. Picks so far: hero (25,0), coyote (31,7), alacran (31,8), bat (26,8), snake (28,8), ghost (27,8), chest (9,6), sign (0,7), cactus (6,1), torch (3,15), pot (12,9), plus items for the future HUD (heart, sword, key, potion, cheese, apple). `docs/kenney_picks.png` is the contact sheet.
+- **How it is used:** `tools/slice_kenney.py` cuts named cells (col, row) into `source/images/sprites|props|items/`. Picks so far: hero (25,0), coyote (31,7), alacran (31,8), bat (26,8), snake (28,8), ghost (27,8), chest (9,6), sign (0,7), cactus (6,1), torch (3,15), pot (12,9), plus items for the future HUD (sword, key, potion, cheese, apple; the hearts are our own Aztec-style art from `tools/make_heart.py`). `docs/kenney_picks.png` is the contact sheet.
 - **In the room now:** the animated princess (section 13.4; the Kenney hero cell is no longer used), a chest, pots, a sign, torches at the south door, four cacti (a taste of the Nopalera), and five idle creatures (flip every half second; bat and ghost bob). No AI, damage or loot yet.
 - **Bountiful Bits** (10 x 10) was considered and dropped: the 10 px size does not fit the 16 px grid.
 

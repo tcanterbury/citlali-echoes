@@ -1,19 +1,35 @@
--- A weak wandering enemy (the tutorial snakes). It wanders, chases when the player
--- is close, hurts on contact, and dies in HP sword hits. Art: any 16x16 sprite.
+-- Tutorial enemy AI with shared, pre-rendered bestiary animation tables.
+-- Other species' art is ready; their specialised combat AI is future work.
 local gfx = playdate.graphics
 
 Enemy = {}
 
 local WANDER_SPEED, CHASE_SPEED, SIGHT = 0.5, 0.8, 80
+local animated = { snake=true, crow=true, coyote=true, alacran=true, bat=true,
+  cave_crawler=true, stone_guardian=true, shade=true, gentle_spirit=true,
+  night_mischief=true, tarantula=true, horned_lizard=true, beetle=true, owl=true }
+-- Weak values let old rooms' sheets be collected, while instances share a sheet.
+local sheets = setmetatable({}, { __mode = "v" })
+
+function Enemy.images(kind)
+  if not animated[kind] then return nil end
+  if not sheets[kind] then
+    sheets[kind] = gfx.imagetable.new("images/enemies/" .. kind)
+    assert(sheets[kind], "missing enemy animation " .. kind)
+  end
+  return sheets[kind]
+end
 
 function Enemy.new(def)
-  local img = gfx.image.new("images/sprites/" .. def.img)
+  local images = Enemy.images(def.img)
+  local img = images and images:getImage(1) or gfx.image.new("images/sprites/" .. def.img)
   assert(img, "missing enemy image " .. def.img)
   local s = gfx.sprite.new(img)
   s:setCenter(0.5, 1.0)
   s:moveTo(def.x, def.y)
   s:setZIndex(def.y)
-  s:setCollideRect(3, 10, 10, 6)
+  local w, h = img:getSize()
+  s:setCollideRect(w / 2 - 5, h - 6, 10, 6)
   s:setGroups({ GROUP_ENEMY })
   s:setCollidesWithGroups({ GROUP_WORLD })
   s:add()
@@ -23,6 +39,7 @@ function Enemy.new(def)
     knock = 0, kx = 0, ky = 0,   -- knockback
     flash = 0,                   -- blink after a hit
     lastHit = 0,                 -- swing id that last hit us (one hit per swing)
+    images = images, animT = 0, animFrame = 1, flip = gfx.kImageUnflipped,
   }
 end
 
@@ -44,6 +61,7 @@ function Enemy.hit(e, dmg, fx, fy)
 end
 
 function Enemy.update(e)
+  if e.dead then return end
   local s = e.sprite
   local px, py = Player.sprite.x, Player.sprite.y
   local mx, my = 0, 0
@@ -54,7 +72,7 @@ function Enemy.update(e)
   else
     local dx, dy = px - s.x, py - s.y
     local dist = math.sqrt(dx * dx + dy * dy)
-    if dist < SIGHT then
+    if dist > 0.01 and dist < SIGHT then
       mx, my = dx / dist * CHASE_SPEED, dy / dist * CHASE_SPEED
     else
       e.t = e.t - 1
@@ -74,10 +92,22 @@ function Enemy.update(e)
   if mx ~= 0 or my ~= 0 then
     s:moveWithCollisions(s.x + mx, s.y + my)
     if mx ~= 0 then
-      s:setImageFlip(mx < 0 and gfx.kImageFlippedX or gfx.kImageUnflipped)
+      e.flip = mx < 0 and gfx.kImageFlippedX or gfx.kImageUnflipped
+      s:setImageFlip(e.flip)
     end
   end
   s:setZIndex(math.floor(s.y))
+
+  -- 7.5 fps movement at the game's 30 Hz update; no new images or timers.
+  -- Pauses naturally with Room.update when equipment/dialog is open.
+  if e.images then
+    if mx ~= 0 or my ~= 0 then e.animT = e.animT + 1 else e.animT = 0 end
+    local cell = math.floor(e.animT / 4) % 4 + 1
+    if cell ~= e.animFrame then
+      e.animFrame = cell
+      s:setImage(e.images:getImage(cell), e.flip)
+    end
+  end
 
   if e.flash > 0 then
     e.flash = e.flash - 1
