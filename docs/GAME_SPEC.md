@@ -280,6 +280,8 @@ Logo with a **star (citlali) motif**, then: **Continue / New Game / Options**. S
 4. **Journal:** translated carvings (needs the Codex Lens) and Citlali's story so far
 5. **Options:** sound, crank sensitivity, text size, **Save and quit**
 
+**Planned (Tyler): selectable Loteria cards with a little history.** On the Loteria page the d-pad moves a cursor over the 54 slots; A on a card you own opens a detail view: the full 64 x 86 card on the left, its name and number, and a short note on its history or meaning on the right (left/right flips to the next card, B goes back). A slot you do not own yet shows "?". The page can open with a short "what is Loteria" intro. The notes are drafted in `source/data/loteria_lore.lua` (one entry per card id, plus `_intro`); the wording is draft and needs the cultural review in section 14, especially the older 1800s-style figures. Not built yet.
+
 ### 10.4 Dialog
 
 Nine-slice bordered box (CoreLibs `nineslice`). Typewriter text. A distinct style for carvings: glyph row on top; translated text appears below when the lens is owned.

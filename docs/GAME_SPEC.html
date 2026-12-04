@@ -618,6 +618,7 @@
   <h3>Equipment screen</h3>
   <canvas id="mkEquip" width="400" height="240" class="pixel" style="width:800px"></canvas>
   <div class="note">The Menu button belongs to the Playdate system, so “Equipment” is also an entry we add to the system menu. <b>Docking the crank</b> opens the screen and pulling it out closes it. A + B opens the quick-item strip only (later).</div>
+  <div class="note"><b>Planned (Tyler): selectable Loteria cards with a little history.</b> On the Loteria page the d-pad moves a cursor over the 54 slots; <b>A</b> on a card you own opens a detail view: the full card on the left, name and number, and a short note on its history or meaning on the right (left/right flips cards, B goes back). Unowned slots show “?”. The notes are drafted in <code>source/data/loteria_lore.lua</code> (one per card, plus a “what is Loteria” intro); wording is draft and needs the cultural review in section 12. Not built yet.</div>
   <p><b>Built (M3.5)</b>, real screens from the scripted playtest (400 × 240): Items, Status, Loteria, Journal. Left/right changes page, up/down picks an item, B or pulling the crank out closes it. The game is frozen underneath and the screen is full brightness. Loteria slots fill in when a card flag is given (the first cave’s small chest gives La Mano). Still to do: B-item assignment, Options, Save and quit.</p>
   <img class="pixel" style="width:820px;max-width:100%" src="equipment_preview.png" alt="Equipment screen: items, status, loteria, journal">
 </section>
