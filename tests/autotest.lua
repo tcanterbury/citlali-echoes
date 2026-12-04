@@ -599,6 +599,7 @@ local function scriptM5()
   check(Boss.active == nil and Flags.has("cave2_boss"), "the boss falls after being yanked off balance and hit")
   shot("m5_06_boss_down")
   closeDialog(); wait(40)
+  check(Wallet.cacao >= 5, "kills and the boss drop cacao")
   check(#Cave.gates == 0, "the east gate opens")
   path({ { 300, 120 } }); walkTo(392, 112, 200); untilIdle(); wait(5)
   check(room() == "cave2_d", "the east door leads to the treasure room")
@@ -616,13 +617,88 @@ local function scriptM5()
   log("== DONE: %d passed, %d failed", passes, fails)
 end
 
+local function scriptM6()
+  wait(5)
+  Flags.give("roll"); Flags.give("machete"); Flags.give("flashlight")
+  log("== the Valle north door")
+  RoomManager.jumpDoor("valle_2x2", "north"); wait(3)
+  check(room() == "valle_2x2", "the Valle has the new north door")
+  shot("m6_00_valle_door")
+  walkTo(400, 6, 200); untilIdle(); wait(5)
+  check(room() == "tianguis", "the north door leads to the tianguis")
+
+  log("== a cold forge")
+  shot("m6_01_shuttered")
+  path({ { 210, 126 } }); face("up"); tap("a"); wait(3)
+  check(Dialog.active(), "A on the shuttered forge reads the note")
+  closeDialog()
+
+  log("== the forge burns once the ore is found")
+  Flags.give("found_copper_ore")
+  RoomManager.jumpDoor("tianguis", "south"); wait(3)
+  shot("m6_02_forge")
+  path({ { 186, 126 } }); face("up"); tap("a"); wait(3)
+  check(Dialog.active(), "A on the smith speaks")
+  closeDialog()
+  check(not Bellows.active and Player.damage() == 1, "no cacao: no forging yet")
+  Wallet.cacao = Config.FORGE_PRICE[1]
+  tap("a"); wait(3)
+  check(Dialog.active(), "the smith names his price")
+  shot("m6_03_offer")
+  closeDialog(); wait(2)
+  check(Bellows.active, "paying opens the bellows")
+  crank(9, 45)
+  check(Bellows.heat >= 0.45 and Bellows.heat <= 0.8, "a steady crank holds the heat in the band")
+  shot("m6_04_bellows")
+  crankDeg = 9
+  for _ = 1, 400 do if not Bellows.active then break end wait(1) end
+  crankDeg = 0
+  check(not Bellows.active, "the work finishes while the heat is held")
+  wait(3)
+  check(Flags.has("sword_t1") and Player.damage() == 2, "the sword is now tier 1 (2 damage)")
+  check(Flags.has("ore_spent") and Wallet.cacao == 0, "the ore and the cacao are spent")
+  check(Dialog.active(), "the smith says it is done")
+  shot("m6_05_done")
+  closeDialog(); wait(3)
+  tap("a"); wait(3)
+  check(Dialog.active(), "he has nothing more to forge yet")
+  closeDialog()
+  local d = playdate.datastore.read("save")
+  check(d and d.flags.sword_t1 and d.cacao == 0, "the game saved the new sword")
+  log("== DONE: %d passed, %d failed", passes, fails)
+end
+
+local function scriptDark()
+  wait(5)
+  Flags.give("roll"); Flags.give("machete"); Flags.give("flashlight"); Flags.give("lazo")
+  Light.battery = Config.BATTERY_CAPACITY
+  log("== the dark branch")
+  RoomManager.jumpDoor("cave1_b", "south"); wait(3)
+  check(room() == "cave1_b", "cave1_b has the new south door")
+  walkTo(Player.sprite.x, 224, 200); untilIdle(); wait(5)
+  check(room() == "cave3_a" and Room.current.dark, "the south door leads to the dark cave3_a")
+  for _, n in ipairs({ "a", "b", "c", "d" }) do
+    RoomManager.jumpDoor("cave3_" .. n, n == "a" and "north" or "west"); wait(10)
+    check(room() == "cave3_" .. n and Room.current.dark, "cave3_" .. n .. " is dark")
+    log("  gates=%d glyphs=%d blocks=%d", #Cave.gates, #Cave.glyphs, #Cave.blocks)
+    shot("dark_" .. n)
+  end
+  RoomManager.jumpDoor("cave3_c", "west"); wait(3)
+  check(#Cave.glyphs == 3 and #Cave.gates == 1 and #Room.enemies == 3, "cave3_c: 3 glyphs, a gate, 3 enemies")
+  closeDialog(); Player.invuln = 100000; Flags.give("cave3_c"); wait(120); status("c")
+  check(#Cave.gates == 0, "waking the glyphs opens the gate")
+  RoomManager.jumpDoor("cave3_d", "west"); wait(3)
+  check(#Cave.chests == 1, "cave3_d has the chest")
+  log("== DONE: %d passed, %d failed", passes, fails)
+end
+
 -- ---- driver -----------------------------------------------------------------------
 function AutoTest.install()
   local f = playdate.file.open(LOG, playdate.file.kFileWrite)
   if f then f:write("AUTOTEST log\n"); f:close() end
   installInput()
   playdate.display.setRefreshRate(0) -- as fast as possible
-  co = coroutine.create(AUTOTEST_SCRIPT == "m4" and scriptM4 or AUTOTEST_SCRIPT == "m5" and scriptM5 or script)
+  co = coroutine.create(AUTOTEST_SCRIPT == "m4" and scriptM4 or AUTOTEST_SCRIPT == "m5" and scriptM5 or AUTOTEST_SCRIPT == "m6" and scriptM6 or AUTOTEST_SCRIPT == "dark" and scriptDark or script)
   local realUpdate = playdate.update
   local finished = false
   playdate.update = function()

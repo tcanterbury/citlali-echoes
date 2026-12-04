@@ -410,9 +410,21 @@
     <div class="step" style="--c:var(--morado)"><div class="k">ROOM B</div><h4>Bats &amp; scorpions</h4><p>Erratic bats, sideways scorpions. Clear the room, the gate opens for good.</p><img class="shot" src="m5/02_bats.png" alt="Bats and scorpions"></div>
     <div class="step" style="--c:var(--marigold)"><div class="k">ROOM C · BOSS</div><h4>Piedra Grande</h4><p>Its arm <b>glows</b>. Press B: the Lazo drags it off balance.</p><img class="shot" src="m5/03_boss.png" alt="Piedra Grande"></div>
     <div class="step" style="--c:var(--azul)"><div class="k">OFF BALANCE</div><h4>Now strike</h4><p>Only now does the sword hurt it (8 hits). Slam circles: step or roll out.</p><img class="shot" src="m5/04_stagger.png" alt="The boss on its knees"></div>
-    <div class="step" style="--c:var(--verde)"><div class="k">ROOM D</div><h4>Copper ore</h4><p>The prize, and a shortcut out. Xipe Tótec will forge it (next slice).</p><img class="shot" src="m5/05_ore.png" alt="Copper ore pickup"></div>
+    <div class="step" style="--c:var(--verde)"><div class="k">ROOM D</div><h4>Copper ore</h4><p>The prize, and a shortcut out. Xipe Tótec forges it (see <a href="#forge">the forge</a>).</p><img class="shot" src="m5/05_ore.png" alt="Copper ore pickup"></div>
   </div>
-  <div class="note"><b>Built:</b> cleared rooms stay cleared (<code>clear_&lt;room&gt;</code> flags), enemy behaviours (<code>AI.coyote / bat / alacran</code>), sword damage tiers 1-2-3-4-6 as data. <b>Not yet:</b> the hub, <b>Xipe Tótec</b>, cacao, the bellows crank minigame, so the ore does nothing yet. <b>Tests:</b> <code>tools/playtest.ps1 -Script m5</code>, 23 checks pass.</div>
+  <div class="note"><b>Built:</b> cleared rooms stay cleared (<code>clear_&lt;room&gt;</code> flags), enemy behaviours (<code>AI.coyote / bat / alacran</code>), sword damage tiers 1-2-3-4-6 as data. The ore is forged in <a href="#forge">the next section</a>. <b>Tests:</b> <code>tools/playtest.ps1 -Script m5</code>, 23 checks pass.</div>
+</section>
+
+<section id="forge">
+  <h2>4d · The forge &amp; the dark caves <small>M5 slice 2 • built and scripted-playtested</small></h2>
+  <div class="flow">
+    <div class="step" style="--c:var(--rosa)"><div class="k">BEFORE THE ORE</div><h4>Shuttered &amp; cold</h4><p>The tianguis forge is locked. A note: bring ore.</p><img class="shot" src="m6/m6_01_shuttered.png" alt="Shuttered forge"></div>
+    <div class="step" style="--c:var(--marigold)"><div class="k">AFTER THE ORE</div><h4>The forge burns</h4><p>The smith stands at its left (placeholder Xipe Tótec).</p><img class="shot" src="m6/m6_02_forge.png" alt="Lit forge and smith"></div>
+    <div class="step" style="--c:var(--azul)"><div class="k">BELLOWS</div><h4>Turn the crank</h4><p>Hold the heat in the bright band for about 5 s. B skips it.</p><img class="shot" src="m6/m6_04_bellows.png" alt="Bellows minigame"></div>
+    <div class="step" style="--c:var(--verde)"><div class="k">DONE</div><h4>Sword tier 1</h4><p>Costs the ore and 8 cacao. Damage 1 to 2.</p><img class="shot" src="m6/m6_05_done.png" alt="Forged"></div>
+    <div class="step" style="--c:var(--morado)"><div class="k">DARK CAVES</div><h4>cave3_a to d</h4><p>No torches at all: the flashlight and crank only. South door of cave1_b.</p><img class="shot" src="m6/dark_c.png" alt="A dark cave room"></div>
+  </div>
+  <div class="note"><b>Cacao:</b> +1 per kill, +5 for the boss; the HUD shows a pod and the count. <b>Tests:</b> <code>-Script m6</code> 14 checks, <code>-Script dark</code> 9 checks. Xipe Tótec's art and words are placeholders pending the cultural review (section 14).</div>
 </section>
 
 <section id="gating">
@@ -787,7 +799,7 @@
       </div></li>
     <li style="--c:var(--azul)"><b>M3.5</b> Title screen (<b>built</b>: animated intro, Press A) + Equipment/pause screen (<b>built</b>: dock the crank or Menu)</li>
     <li style="--c:var(--verde)"><b>M4</b> First puzzle cave + chest + save/load — <b>built and scripted-playtested</b> (50 checks pass, <code>tools/playtest.ps1 -Script m4</code>): five rooms with push blocks and plates, glyphs, a crank winch, chests, the <b>Lazo</b>, a Lotería card, autosave with Continue / New game. See <a href="#cave" style="color:var(--marigold)">the first cave</a>. Placeholder tiles; human playtest pending.</li>
-    <li style="--c:var(--azul)"><b>M5</b> <b>Slice 1 built and scripted-playtested</b> (23 checks): combat cave, enemy behaviours, <b>Piedra Grande</b> boss, copper ore, sword tiers as data — see <a href="#cave2" style="color:var(--marigold)">the combat cave</a>. <b>Still to do:</b> hub, Xipe Tótec, cacao, bellows minigame, forging. Full goal: First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec’s forge + bellows minigame)</li>
+    <li style="--c:var(--azul)"><b>M5</b> <b>Slice 1 built and scripted-playtested</b> (23 checks): combat cave, enemy behaviours, <b>Piedra Grande</b> boss, copper ore, sword tiers as data — see <a href="#cave2" style="color:var(--marigold)">the combat cave</a>. <b>Slice 2 built</b> (14 + 9 checks): the tianguis hub, smith, cacao, bellows minigame, forging tier 1, four more dark caves — see <a href="#forge" style="color:var(--marigold)">the forge</a>. <b>Still to do:</b> tiers 2–4, shops, cultural review. Full goal: First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec’s forge + bellows minigame)</li>
     <li style="--c:var(--morado)"><b>M6</b> Codex Lens + retroactive carvings + Journal</li>
     <li style="--c:var(--rosa)"><b>M7</b> Shops, potions, monarch jar, Lotería page</li>
     <li style="--c:var(--marigold)"><b>Later</b> Obsidian arc, endgame, polish, localization + cultural review</li>

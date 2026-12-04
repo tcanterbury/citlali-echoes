@@ -25,6 +25,8 @@ The project has two layers per level:
             Winch(flag)                          - turn the CRANK next to it: the gates with the
                                                    same flag rise, then open for good.
           Boss(kind)                           - a boss (pivot bottom-centre); kind "piedra" = Piedra Grande.
+          Smith(-)                             - the forge (M5): a cold shuttered stall until the copper ore is
+                                                   found, then a forge with the smith standing at its left.
           Door also has an optional flag: using the door gives that flag (a shortcut).
 Level field: dark (Bool) - the room is dark and needs the flashlight.
 
@@ -42,11 +44,11 @@ TILESET_CELLS = (13, 2)  # columns, rows of the 208 x 32 tile table
 UID_TILESET, UID_L_TILES, UID_L_ENT = 1, 2, 3
 UID_E = {"Door": 10, "Spawn": 11, "Prop": 12, "Creature": 13, "Sign": 14, "Pedestal": 15,
          "Pit": 16, "Vine": 17, "Enemy": 18, "Chest": 19, "Block": 20, "Switch": 21,
-         "Gate": 22, "Glyph": 23, "Hook": 24, "Winch": 25, "Boss": 26}
+         "Gate": 22, "Glyph": 23, "Hook": 24, "Winch": 25, "Boss": 26, "Smith": 27}
 COLORS = {"Door": "#FFB703", "Spawn": "#2EC4B6", "Prop": "#8AC926", "Creature": "#E63946",
           "Sign": "#8ECAE6", "Pedestal": "#FFD166", "Pit": "#6D597A", "Vine": "#52B788",
           "Enemy": "#D00000", "Chest": "#F4A261", "Block": "#ADB5BD", "Switch": "#4CC9F0",
-          "Gate": "#B5179E", "Glyph": "#FFFB8F", "Hook": "#7209B7", "Winch": "#FF9E00", "Boss": "#9D0208"}
+          "Gate": "#B5179E", "Glyph": "#FFFB8F", "Hook": "#7209B7", "Winch": "#FF9E00", "Boss": "#9D0208", "Smith": "#E85D04"}
 UID_LEVEL_DARK = 900
 # entity -> (default w, default h, pivotX, pivotY, resizable, fields)
 ENTITY_DEFS = {
@@ -68,6 +70,7 @@ ENTITY_DEFS = {
     "Hook": (16, 16, 0, 0, False, []),
     "Winch": (16, 16, 0, 0, False, [("flag", "String")]),
     "Boss": (32, 32, 0.5, 1, False, [("kind", "String")]),
+    "Smith": (16, 16, 0.5, 1, False, []),
 }
 
 

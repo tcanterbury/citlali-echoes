@@ -57,6 +57,8 @@ Rooms.cave1_d = {
   },
   bosses = {
   },
+  smiths = {
+  },
   winches = {
     { x = 80, y = 128, flag = "cave1_d" },
   },

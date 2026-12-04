@@ -95,6 +95,7 @@ function Boss.hit(e, dmg, fx, fy)
     teleSprite:remove()
     Boss.active = nil
     Flags.give("cave2_boss")
+    Wallet.add(5)
     Dialog.show(Strings.boss_down)
     return true
   end

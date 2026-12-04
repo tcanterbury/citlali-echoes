@@ -236,9 +236,23 @@ Working name **Cueva 2**. A new west door in the Valle (with a sign). Four rooms
 
 - **Cleared rooms stay cleared:** when the last enemy of a room falls, `clear_<room>` is given (and saved); gates with that flag open, and the enemies do not come back. A beaten boss stays beaten (`cave2_boss`).
 - **Piedra Grande** (stone giant, `entities/boss.lua`): it walks slowly after you and, now and then, **slams** (a dithered circle shows where, for about 1.3 s: step out or roll). Its sword-proof body just clangs. Every few seconds **one arm glows** (a hook ring floats there): face it and press **B**: the **Lazo** catches the arm and drags it off balance for 5 s, on its knees. **Only now do sword hits hurt it** (8 hit points). Touching its feet costs a heart. This is the Lazo's first combat use (spec section 11).
-- **Sword tiers:** damage now comes from `Config.SWORD_DAMAGE` = 1, 2, 3, 4, 6 by tier (spec 6.4). The tier comes from flags `sword_t1` to `sword_t4`, which the forge will set. **The forge, Xipe Tótec and the bellows minigame are not built yet**, so the copper ore does nothing for now; it is just carried. They are the next M5 slice, with the hub and cacao.
+- **Sword tiers:** damage now comes from `Config.SWORD_DAMAGE` = 1, 2, 3, 4, 6 by tier (spec 6.4). The tier comes from flags `sword_t1` to `sword_t4`, which the forge sets (5.4).
 - **Enemy behaviour** lives in `entities/enemy.lua` (`AI.coyote`, `AI.bat`, `AI.alacran`); other species still use the plain wander and chase.
 - **Tests:** `tools/playtest.ps1 -Script m5`: **23 checks pass** (the dash, clearing rooms, the clang, the lazo yank, the kill, the ore, saving the win). Screens in `docs/m5/`. The browser build does not have the cave.
+
+### 5.4 The forge and the dark caves (M5 slice 2, as built)
+
+**The forge (hub `tianguis`).** A new north door in the Valle (sign beside it) leads to the market, one lit room. Before the copper ore is found (`found_copper_ore`) the forge is **shuttered and cold**; reading it says the smith wants ore. After, the forge burns and the **smith** stands at its left (placeholder art and words: Xipe Tótec's real look and voice need the cultural consultation in section 14). Talking to him:
+
+- not enough cacao: he names the price (**8 cacao** for tier 1, `Config.FORGE_PRICE`) and how many you carry;
+- enough: the **bellows minigame** opens: **turn the crank** to pump the fire. Turning heats it, it cools by itself, so a steady turn (about 9° a frame) holds the heat in the bright band; about 5 s in the band finishes the blade. Too cold or too hot only pauses the work, and **B skips** it. Then the ore and the cacao are spent and `sword_t1` is given: **sword damage 1 to 2**;
+- after that he has nothing more to forge until a rarer ore exists.
+
+**Cacao.** `Wallet.cacao` (saved) goes up by 1 for every enemy killed and 5 for the boss. The HUD shows a pod icon and the count once you own any.
+
+**More dark caves.** A south door in `cave1_b` leads to `cave3_a` to `cave3_d` (`tools/gen_cave3.py`): four **unlit** rooms with no torches, so the flashlight (and the crank) is all you have. A: three glyphs. B: two blocks and two plates in the dark. C: bats and a snake while you wake three glyphs. D: a chest with the card **La Luna**.
+
+**Tests:** `-Script m6` (14 checks: the door, the cold forge, the price, the bellows, the new sword, the save) and `-Script dark` (9 checks). Screens in `docs/m6/`.
 
 ## 7. Health, consumables, currency
 
@@ -462,7 +476,7 @@ Each boss is built around the item found in the middle of its cave. None of them
 | M3 | Tutorial (Valle -> A -> B -> C), flashlight + crank, **HUD brightness follows the flashlight level**. **Built and scripted-playtested** (27 checks pass in the Simulator: `tools/playtest.ps1`); a human playtest on the Simulator and the device is still pending. Rooms A/B/C are placeholders in look and layout; the crank is only tested with a simulated crank |
 | M3.5 | Title screen (**built**: animated intro, Press A) + Equipment/pause screen (**built**: dock the crank or Menu; items, status, Loteria, journal) |
 | M4 | First real cave (puzzle) + chest + save/load. **Built and scripted-playtested** (50 checks pass: `tools/playtest.ps1 -Script m4`): five rooms, push blocks and plates, glyphs, a crank winch, chests, the **Lazo**, a Loteria card, autosave with Continue / New game (section 5.2). Rooms are placeholder tiles; human playtest pending. The browser build does not have the cave yet |
-| M5 | First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec's forge + bellows minigame). **Slice 1 built and scripted-playtested** (23 checks, `-Script m5`): combat cave with coyote / bat / scorpion behaviour, the **Piedra Grande** boss (Lazo yank, then sword), copper ore, sword damage tiers as data (section 5.3). **Still to do:** the hub, Xipe Tótec, cacao, the bellows crank minigame and actually forging tier 1 |
+| M5 | First combat cave + boss + sword tiers (copper ore pickup, Xipe Tótec's forge + bellows minigame). **Slice 1 built and scripted-playtested** (23 checks, `-Script m5`): combat cave with coyote / bat / scorpion behaviour, the **Piedra Grande** boss (Lazo yank, then sword), copper ore, sword damage tiers as data (section 5.3). **Slice 2 built and scripted-playtested** (`-Script m6`, 14 checks): the tianguis hub, the smith (placeholder Xipe Tótec), cacao drops and HUD count, the bellows crank minigame, forging tier 1 (section 5.4), plus four more dark cave rooms (`cave3_*`). **Still to do:** tiers 2 to 4 (more ores), shops, cultural review of Xipe Tótec |
 | M6 | Codex Lens + retroactive carvings + Journal |
 | M7 | Shops, potions, monarch jar, Loteria page |
 | Later | Obsidian arc, endgame, polish, localization pass, cultural review |

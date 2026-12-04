@@ -55,6 +55,8 @@ Rooms.cave2_c = {
   bosses = {
     { x = 200, y = 112, kind = "piedra" },
   },
+  smiths = {
+  },
   winches = {
   },
   hooks = {

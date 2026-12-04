@@ -6,6 +6,14 @@ Flags = { set = {} }
 -- and the cave winches both use it; playdate.getCrankChange() only reports a change once).
 Crank = { change = 0 }
 
+-- Cacao beans: what the forge charges (spec 6.6). Enemies drop them. Saved with the game.
+Wallet = { cacao = 0 }
+
+function Wallet.add(n)
+  Wallet.cacao = math.max(0, Wallet.cacao + n)
+  if Save then Save.dirty = true end
+end
+
 function Flags.has(key)
   return Flags.set[key] == true
 end

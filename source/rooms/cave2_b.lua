@@ -58,6 +58,8 @@ Rooms.cave2_b = {
   },
   bosses = {
   },
+  smiths = {
+  },
   winches = {
   },
   hooks = {

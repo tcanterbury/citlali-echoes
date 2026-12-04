@@ -139,6 +139,7 @@ def cave_rooms():
     b.wall(19, 2, 20, 5); b.wall(19, 9, 20, 12)      # the east passage
     b.door("west", 0, 6, 2, 2, "cave1_a", "east")
     b.door("east", 23, 6, 2, 2, "cave1_c", "west")
+    b.door("south", 13, 13, 2, 2, "cave3_a", "north")  # the dark branch (gen_cave3.py)
     b.gate(19, 6, 2, 3, "cave1_b")
     b.block(6, 4); b.block(6, 10)
     b.switch(14, 6, "cave1_b"); b.switch(14, 8, "cave1_b")

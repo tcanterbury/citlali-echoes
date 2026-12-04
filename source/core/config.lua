@@ -17,6 +17,7 @@ Config = {
   BATTERY_CAPACITY = 20,   -- seconds of light (tuning; spec 6.3)
   CRANK_SECONDS_PER_REV = 1.5, -- seconds of light per crank revolution (tuning)
   SWORD_DAMAGE = { 1, 2, 3, 4, 6 }, -- by sword tier 0..4 (spec 6.4); the forge sets the tier (not built yet)
+  FORGE_PRICE = { 8 },    -- cacao to forge sword tier 1 (index = tier)
   WINCH_TURNS = 3,         -- crank revolutions that raise a winch gate (tuning)
   HUD_FLOOR = 0.25,        -- the HUD never dims below this density (spec 10.1)
 }

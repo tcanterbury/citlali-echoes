@@ -55,6 +55,8 @@ Rooms.room_a = {
   },
   bosses = {
   },
+  smiths = {
+  },
   winches = {
   },
   hooks = {

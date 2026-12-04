@@ -61,6 +61,10 @@ local function renderHud(dens, blinkOff)
       for i = 0, segs - 1 do gfx.fillRect(8 + i * 6, 26, 5, 7) end
     end
   end
+  if Wallet.cacao > 0 then
+    icon("cacao"):draw(W - 98, 6)
+    gfx.drawText(tostring(Wallet.cacao), W - 80, 8)
+  end
   drawBox(W - 62, "A", Flags.has("machete") and "machete" or nil)
   drawBox(W - 32, "B", Flags.has("roll") and "huaraches" or nil)
   gfx.popContext()
@@ -74,6 +78,7 @@ local function renderHud(dens, blinkOff)
   gfx.fillRect(0, 0, 62, 22)                       -- hearts backing
   if Flags.has("flashlight") then gfx.fillRect(0, 22, 46, 15) end -- battery backing
   gfx.fillRect(W - 64, 2, 28 + 30, 38)              -- item boxes backing
+  if Wallet.cacao > 0 then gfx.fillRect(W - 100, 4, 36, 20) end -- cacao backing
   fg:draw(0, 0)
   gfx.popContext()
   hudSprite:setImage(img)
@@ -156,7 +161,7 @@ function HUD.update()
   local blinkOff = Flags.has("flashlight") and Light.charge < 0.25 and (HUD.frame // 8) % 2 == 0
   local segs = math.ceil(Light.charge * 5 - 0.001)
   local key = table.concat({ Player.hp, dens, segs, tostring(blinkOff),
-    tostring(Flags.has("flashlight")), tostring(Flags.has("machete")), tostring(Flags.has("roll")) }, ",")
+    tostring(Flags.has("flashlight")), tostring(Flags.has("machete")), tostring(Flags.has("roll")), Wallet.cacao }, ",")
   if key ~= lastKey then
     lastKey = key
     renderHud(dens, blinkOff)

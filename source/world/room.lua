@@ -229,6 +229,12 @@ function Room.load(def)
     }
   end
 
+  -- The forge (M5): a shuttered, cold stall until the copper ore is found; then the forge burns and
+  -- the smith (A) will work it. world/forge.lua holds what he says and does.
+  for _, g in ipairs(def.smiths or {}) do
+    Forge.build(g, image, world, track)
+  end
+
   -- Pedestals: an item floats above (and hums), A takes it.
   for _, g in ipairs(def.pedestals or {}) do
     local base = gfx.sprite.new(image("images/props/pedestal"))

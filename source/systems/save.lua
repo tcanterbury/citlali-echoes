@@ -36,7 +36,7 @@ function Save.write()
     v = VERSION,
     flags = flags,
     hp = Player.hp, maxHp = Player.maxHp,
-    battery = Light.battery,
+    battery = Light.battery, cacao = Wallet.cacao,
     room = a.room, door = a.door, spawn = a.spawn,
     x = a.x, y = a.y, dx = a.dx, dy = a.dy,
   }, FILE)
@@ -62,6 +62,7 @@ function Save.apply()
   Player.maxHp = d.maxHp or Player.maxHp
   Player.hp = math.max(1, math.min(d.hp or Player.maxHp, Player.maxHp))
   Light.battery = d.battery or Light.battery
+  Wallet.cacao = d.cacao or 0
   RoomManager.resume(d)
   return true
 end

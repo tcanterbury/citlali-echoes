@@ -73,6 +73,8 @@ Rooms.valle_east = {
   },
   bosses = {
   },
+  smiths = {
+  },
   winches = {
   },
   hooks = {

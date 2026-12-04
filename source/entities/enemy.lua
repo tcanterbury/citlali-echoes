@@ -105,6 +105,7 @@ function Enemy.hit(e, dmg, fx, fy)
   if e.hp <= 0 then
     e.dead = true
     s:remove()
+    Wallet.add(1)
     return true
   end
   return false

@@ -19,6 +19,8 @@ import "ui/intro"
 import "ui/equipment"
 import "world/room"
 import "world/cave"
+import "world/forge"
+import "ui/bellows"
 import "world/camera"
 import "world/room_manager"
 import "entities/boss"
@@ -44,6 +46,10 @@ function playdate.update()
   end
   if Equipment.active then -- pause screen (system Menu > Equipment): the game is frozen
     Equipment.update()
+    return
+  end
+  if Bellows.active then -- the forge minigame: the world waits
+    Bellows.update()
     return
   end
   -- paused: a dialog box is open, or a room change / wipe is running

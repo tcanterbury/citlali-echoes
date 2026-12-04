@@ -1,0 +1,26 @@
+AUTOTEST log
+== the Valle north door
+PASS  the Valle has the new north door
+  [shot] m6_00_valle_door
+PASS  the north door leads to the tianguis
+== a cold forge
+  [shot] m6_01_shuttered
+PASS  A on the shuttered forge reads the note
+== the forge burns once the ore is found
+  [shot] m6_02_forge
+PASS  A on the smith speaks
+PASS  no cacao: no forging yet
+PASS  the smith names his price
+  [shot] m6_03_offer
+PASS  paying opens the bellows
+PASS  a steady crank holds the heat in the band
+  [shot] m6_04_bellows
+PASS  the work finishes while the heat is held
+PASS  the sword is now tier 1 (2 damage)
+PASS  the ore and the cacao are spent
+PASS  the smith says it is done
+  [shot] m6_05_done
+PASS  he has nothing more to forge yet
+PASS  the game saved the new sword
+== DONE: 14 passed, 0 failed
+== finished after 412 frames: 14 passed, 0 failed

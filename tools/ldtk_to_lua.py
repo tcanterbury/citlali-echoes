@@ -107,7 +107,7 @@ def convert_level(lv, errors):
     room = {"name": name, "w": w, "h": h, "tiles": tiles, "spawns": {}, "props": [],
             "creatures": [], "doors": [], "signs": [], "pedestals": [], "pits": [], "vines": [],
             "enemies": [], "dark": bool(lvf.get("dark")),
-            "chests": [], "blocks": [], "switches": [], "gates": [], "glyphs": [], "hooks": [], "winches": [], "bosses": []}
+            "chests": [], "blocks": [], "switches": [], "gates": [], "glyphs": [], "hooks": [], "winches": [], "bosses": [], "smiths": []}
     for e in layers["Entities"]["entityInstances"]:
         kind, f = e["__identifier"], fields_of(e)
         x, y = e["px"]
@@ -180,6 +180,8 @@ def convert_level(lv, errors):
                     room["winches"].append({"x": x, "y": y, "flag": flag})
                 else:
                     room["gates"].append({"x": x, "y": y, "w": e["width"], "h": e["height"], "flag": flag})
+        elif kind == "Smith":
+            room["smiths"].append({"x": x, "y": y})
         elif kind == "Boss":
             if f.get("kind") not in ("piedra",):
                 errors.append("level %s: unknown boss kind '%s'" % (name, f.get("kind")))
@@ -270,6 +272,9 @@ def lua_room(r):
     L += ["  },", "  bosses = {"]
     for g in r["bosses"]:
         L.append('    { x = %d, y = %d, kind = "%s" },' % (g["x"], g["y"], g["kind"]))
+    L += ["  },", "  smiths = {"]
+    for g in r["smiths"]:
+        L.append("    { x = %d, y = %d }," % (g["x"], g["y"]))
     L += ["  },", "  winches = {"]
     for g in r["winches"]:
         L.append('    { x = %d, y = %d, flag = "%s" },' % (g["x"], g["y"], g["flag"]))
