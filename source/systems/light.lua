@@ -15,7 +15,7 @@ Light = {
   on = true,
 }
 
-local AMBIENT_R = 12 -- faint outline around the player even with no light
+local AMBIENT_R = 9  -- faint outline around the player even with no light
 local darkImg, darkSprite
 
 local function ensure()
@@ -68,7 +68,7 @@ local FACE = { down = { 0, 1 }, up = { 0, -1 }, left = { -1, 0 }, right = { 1, 0
 -- player)? Same discs as Light.render, a little tighter. Glyphs wake when this is true.
 function Light.lit(x, y)
   if Light.level <= 0 then return false end
-  local R = 18 + 46 * Light.level
+  local R = 12 + 30 * Light.level -- smaller glow (was 18 + 46 * level)
   local f = FACE[Player.facing]
   local px, py = Player.sprite.x, Player.sprite.y - 8
   local sizes = { 0.5, 0.65, 0.85 }
@@ -95,7 +95,7 @@ function Light.render()
   local px, py = Player.sprite.x - Camera.x, Player.sprite.y - 8 - Camera.y
   hole(px, py, AMBIENT_R)
   if Light.level > 0 then -- the beam: three growing discs along the facing direction
-    local R = 18 + 46 * Light.level
+    local R = 12 + 30 * Light.level -- smaller glow (was 18 + 46 * level)
     local f = FACE[Player.facing]
     local sizes = { 0.5, 0.65, 0.85 }
     for k = 0, 2 do
